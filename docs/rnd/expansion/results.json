@@ -1,0 +1,201 @@
+{
+  "sizes": [
+    2999,
+    2638,
+    1945
+  ],
+  "discovery": {
+    "density": {
+      "cores": 18,
+      "themes": 2,
+      "routines": 2,
+      "top": {
+        "hits": 13,
+        "extra": 77,
+        "valid_core_candidates": 20,
+        "thematic_candidates": 10,
+        "thematic_hits": 5,
+        "extended": 18,
+        "clean_extensions": 1
+      },
+      "moderate": {
+        "hits": 13,
+        "extra": 60,
+        "valid_core_candidates": 16,
+        "thematic_candidates": 6,
+        "thematic_hits": 5,
+        "extended": 18,
+        "clean_extensions": 1
+      },
+      "strict": {
+        "hits": 13,
+        "extra": 36,
+        "valid_core_candidates": 15,
+        "thematic_candidates": 5,
+        "thematic_hits": 5,
+        "extended": 13,
+        "clean_extensions": 1
+      }
+    },
+    "average": {
+      "cores": 18,
+      "themes": 3,
+      "routines": 2,
+      "top": {
+        "hits": 17,
+        "extra": 73,
+        "valid_core_candidates": 25,
+        "thematic_candidates": 15,
+        "thematic_hits": 8,
+        "extended": 18,
+        "clean_extensions": 2
+      },
+      "moderate": {
+        "hits": 15,
+        "extra": 57,
+        "valid_core_candidates": 18,
+        "thematic_candidates": 8,
+        "thematic_hits": 6,
+        "extended": 18,
+        "clean_extensions": 2
+      },
+      "strict": {
+        "hits": 14,
+        "extra": 34,
+        "valid_core_candidates": 16,
+        "thematic_candidates": 6,
+        "thematic_hits": 5,
+        "extended": 14,
+        "clean_extensions": 2
+      }
+    },
+    "density_filtered": {
+      "cores": 18,
+      "themes": 9,
+      "routines": 3,
+      "top": {
+        "hits": 28,
+        "extra": 62,
+        "valid_core_candidates": 60,
+        "thematic_candidates": 45,
+        "thematic_hits": 24,
+        "extended": 18,
+        "clean_extensions": 1
+      },
+      "moderate": {
+        "hits": 24,
+        "extra": 36,
+        "valid_core_candidates": 40,
+        "thematic_candidates": 28,
+        "thematic_hits": 20,
+        "extended": 16,
+        "clean_extensions": 3
+      },
+      "strict": {
+        "hits": 19,
+        "extra": 13,
+        "valid_core_candidates": 23,
+        "thematic_candidates": 17,
+        "thematic_hits": 15,
+        "extended": 11,
+        "clean_extensions": 5
+      }
+    },
+    "average_filtered": {
+      "cores": 18,
+      "themes": 6,
+      "routines": 4,
+      "top": {
+        "hits": 25,
+        "extra": 65,
+        "valid_core_candidates": 50,
+        "thematic_candidates": 30,
+        "thematic_hits": 18,
+        "extended": 18,
+        "clean_extensions": 1
+      },
+      "moderate": {
+        "hits": 22,
+        "extra": 39,
+        "valid_core_candidates": 38,
+        "thematic_candidates": 21,
+        "thematic_hits": 15,
+        "extended": 17,
+        "clean_extensions": 2
+      },
+      "strict": {
+        "hits": 18,
+        "extra": 14,
+        "valid_core_candidates": 24,
+        "thematic_candidates": 14,
+        "thematic_hits": 12,
+        "extended": 11,
+        "clean_extensions": 3
+      }
+    },
+    "unique": {
+      "cores": 49,
+      "themes": 13,
+      "routines": 8,
+      "top": {
+        "hits": 57,
+        "extra": 188,
+        "valid_core_candidates": 105,
+        "thematic_candidates": 65,
+        "thematic_hits": 36,
+        "extended": 49,
+        "clean_extensions": 3
+      },
+      "moderate": {
+        "hits": 51,
+        "extra": 137,
+        "valid_core_candidates": 78,
+        "thematic_candidates": 41,
+        "thematic_hits": 30,
+        "extended": 47,
+        "clean_extensions": 5
+      },
+      "strict": {
+        "hits": 44,
+        "extra": 77,
+        "valid_core_candidates": 54,
+        "thematic_candidates": 28,
+        "thematic_hits": 24,
+        "extended": 35,
+        "clean_extensions": 7
+      }
+    }
+  },
+  "guided": {
+    "0_sleep": {
+      "hits": 9,
+      "outside": 1,
+      "outside_hits": 0
+    },
+    "0_random": {
+      "hits": 8,
+      "outside": 0,
+      "outside_hits": 0
+    },
+    "1_random": {
+      "hits": 8,
+      "outside": 0,
+      "outside_hits": 0
+    },
+    "1_voice": {
+      "hits": 7,
+      "outside": 2,
+      "outside_hits": 0
+    },
+    "2_anime": {
+      "hits": 6,
+      "outside": 4,
+      "outside_hits": 1
+    },
+    "2_dota": {
+      "hits": 10,
+      "outside": 1,
+      "outside_hits": 1
+    }
+  }
+}
