@@ -1,0 +1,121 @@
+{
+  "A_overlap": 0,
+  "A1": {
+    "inventory": {
+      "messages": 59578,
+      "groups": 5521,
+      "in_groups": 13946,
+      "max_group": 13
+    },
+    "all": {
+      "pairs": 8425,
+      "other": 2771,
+      "five_minutes": 4293,
+      "previous_1": 2353,
+      "rank_1": 3002,
+      "previous_5": 6548,
+      "rank_5": 6679,
+      "previous_20": 7993,
+      "rank_20": 7984,
+      "previous_50": 8319,
+      "rank_50": 8319,
+      "unavailable": 81
+    }
+  },
+  "A2": {
+    "inventory": {
+      "messages": 10865,
+      "groups": 961,
+      "in_groups": 2403,
+      "max_group": 13
+    },
+    "all": {
+      "pairs": 1442,
+      "other": 560,
+      "five_minutes": 645,
+      "previous_1": 495,
+      "rank_1": 582,
+      "previous_5": 1207,
+      "rank_5": 1205,
+      "previous_20": 1400,
+      "rank_20": 1379,
+      "previous_50": 1428,
+      "rank_50": 1428,
+      "unavailable": 5
+    }
+  },
+  "B_overlap": 59576,
+  "B1": {
+    "inventory": {
+      "messages": 133123,
+      "groups": 12448,
+      "in_groups": 31905,
+      "max_group": 25
+    },
+    "all": {
+      "pairs": 19457,
+      "other": 5526,
+      "five_minutes": 13135,
+      "previous_1": 4379,
+      "rank_1": 6107,
+      "previous_5": 14674,
+      "rank_5": 15128,
+      "previous_20": 18380,
+      "rank_20": 18338,
+      "previous_50": 19120,
+      "rank_50": 19120,
+      "unavailable": 311
+    },
+    "new_targets": {
+      "pairs": 11010,
+      "other": 2776,
+      "five_minutes": 8831,
+      "previous_1": 2047,
+      "rank_1": 3121,
+      "previous_5": 8160,
+      "rank_5": 8483,
+      "previous_20": 10399,
+      "rank_20": 10360,
+      "previous_50": 10790,
+      "rank_50": 10790,
+      "unavailable": 252
+    }
+  },
+  "B2": {
+    "inventory": {
+      "messages": 26342,
+      "groups": 2133,
+      "in_groups": 5019,
+      "max_group": 10
+    },
+    "all": {
+      "pairs": 2886,
+      "other": 1008,
+      "five_minutes": 1702,
+      "previous_1": 766,
+      "rank_1": 1074,
+      "previous_5": 2334,
+      "rank_5": 2365,
+      "previous_20": 2750,
+      "rank_20": 2712,
+      "previous_50": 2817,
+      "rank_50": 2817,
+      "unavailable": 2
+    },
+    "new_targets": {
+      "pairs": 2886,
+      "other": 1008,
+      "five_minutes": 1702,
+      "previous_1": 766,
+      "rank_1": 1074,
+      "previous_5": 2334,
+      "rank_5": 2365,
+      "previous_20": 2750,
+      "rank_20": 2712,
+      "previous_50": 2817,
+      "rank_50": 2817,
+      "unavailable": 2
+    }
+  },
+  "unique": 170332
+}

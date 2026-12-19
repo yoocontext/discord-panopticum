@@ -1,0 +1,133 @@
+{
+  "texts": 7794,
+  "retrieval": {
+    "A1": {
+      "n": 200,
+      "in50": 198,
+      "previous_1": 55,
+      "previous_5": 150,
+      "structure_1": 64,
+      "structure_5": 149,
+      "cosine_1": 32,
+      "cosine_5": 67,
+      "mixed_1": 79,
+      "mixed_5": 160
+    },
+    "all": {
+      "n": 800,
+      "in50": 793,
+      "previous_1": 223,
+      "previous_5": 631,
+      "structure_1": 268,
+      "structure_5": 638,
+      "cosine_1": 93,
+      "cosine_5": 221,
+      "mixed_1": 310,
+      "mixed_5": 664
+    },
+    "A2": {
+      "n": 200,
+      "in50": 199,
+      "previous_1": 56,
+      "previous_5": 163,
+      "structure_1": 68,
+      "structure_5": 165,
+      "cosine_1": 25,
+      "cosine_5": 64,
+      "mixed_1": 85,
+      "mixed_5": 168
+    },
+    "B1": {
+      "n": 200,
+      "in50": 197,
+      "previous_1": 44,
+      "previous_5": 148,
+      "structure_1": 54,
+      "structure_5": 152,
+      "cosine_1": 23,
+      "cosine_5": 47,
+      "mixed_1": 57,
+      "mixed_5": 161
+    },
+    "B2": {
+      "n": 200,
+      "in50": 199,
+      "previous_1": 68,
+      "previous_5": 170,
+      "structure_1": 82,
+      "structure_5": 172,
+      "cosine_1": 13,
+      "cosine_5": 43,
+      "mixed_1": 89,
+      "mixed_5": 175
+    }
+  },
+  "windows": {
+    "tag": {
+      "n": 384,
+      "cosine_sum": 370.08264350891113,
+      "changed": 70,
+      "positive": 1156.6755111813545,
+      "same": 1356,
+      "negative": 829.723634660244,
+      "different": 982
+    },
+    "name": {
+      "n": 384,
+      "cosine_sum": 356.0553970336914,
+      "changed": 63,
+      "positive": 1131.792079925537,
+      "same": 1356,
+      "negative": 806.29317933321,
+      "different": 982
+    },
+    "core+0.4": {
+      "tp": 1356,
+      "tn": 0,
+      "fp": 982,
+      "fn": 0
+    },
+    "core+0.5": {
+      "tp": 1356,
+      "tn": 0,
+      "fp": 982,
+      "fn": 0
+    },
+    "core+0.6": {
+      "tp": 1356,
+      "tn": 0,
+      "fp": 982,
+      "fn": 0
+    },
+    "core+0.7": {
+      "tp": 1356,
+      "tn": 0,
+      "fp": 982,
+      "fn": 0
+    },
+    "core+0.8": {
+      "tp": 927,
+      "tn": 425,
+      "fp": 557,
+      "fn": 429
+    },
+    "text": {
+      "positive": 1103.9488783478737,
+      "same": 1356,
+      "negative": 793.5830058455467,
+      "different": 982
+    },
+    "shift": {
+      "positive": 1158.1336896419525,
+      "same": 1356,
+      "negative": 831.0792195796967,
+      "different": 982
+    },
+    "rename": {
+      "positive": 1134.0776417851448,
+      "same": 1356,
+      "negative": 807.8411177396774,
+      "different": 982
+    }
+  }
+}
