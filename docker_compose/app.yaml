@@ -1,20 +1,20 @@
-name: discord
+name: discord-panopticum
 
 services:
-  discord:
-    container_name: discord
+  discord-panopticum:
+    container_name: discord-panopticum
     build:
       context: ..
       dockerfile: Dockerfile
-    image: discord
+    image: discord-panopticum
     env_file:
       - ../.dev.env
     environment:
-      PG__HOST: discord-pg
+      PG__HOST: discord-panopticum-pg
       PG__PORT: "5432"
-      REDIS__HOST: discord-redis
+      REDIS__HOST: discord-panopticum-redis
       REDIS__PORT: "6379"
-      S3__ENDPOINT_URL: http://discord-minio:9000
+      S3__ENDPOINT_URL: http://discord-panopticum-minio:9000
     ports:
       - "${APP_PORT}:8003"
     command: "./.venv/bin/uvicorn bootstrap.main:create_app --host 0.0.0.0 --port 8003 --factory"

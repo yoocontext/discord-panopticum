@@ -43,7 +43,7 @@ class BillingUseCasesProvider(Provider):
 - Provide the interface, not the implementation: `provides=IPaymentDm`.
 - Use `Scope.APP` for settings, engine, session factory, and clients.
 - Use `Scope.REQUEST` for the session and everything that depends on it:
-  transaction manager, dm, queries, services, use cases.
+  dm, queries, services, use cases.
 - A provider that opens a resource yields it and closes it after `yield`.
 - Add every new provider to `create_container()`.
 - Do not add constructor arguments to providers for tests; tests replace

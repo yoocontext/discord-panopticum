@@ -1,9 +1,9 @@
-name: discord
+name: discord-panopticum
 
 services:
-  discord-minio:
+  discord-panopticum-minio:
     image: quay.io/minio/minio:latest
-    container_name: discord-minio
+    container_name: discord-panopticum-minio
     env_file:
       - ../.dev.env
     command: server /data --console-address ":${MINIO__CONSOLE_PORT}"
@@ -14,13 +14,13 @@ services:
       - "${MINIO__API_PORT}:9000"
       - "${MINIO__CONSOLE_PORT}:9001"
     volumes:
-      - discord_minio_data:/data
+      - discord_panopticum_minio_data:/data
     networks:
       - backend
 
 volumes:
-  discord_minio_data:
-    name: docker_compose_discord_minio
+  discord_panopticum_minio_data:
+    name: docker_compose_discord_panopticum_minio
 
 networks:
   backend:

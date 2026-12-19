@@ -1,5 +1,5 @@
 [project]
-name = "discord"
+name = "discord-panopticum"
 version = "0.1.0"
 description = "Паноптикум"
 requires-python = ">=3.15"
@@ -12,7 +12,6 @@ dependencies = [
   "pydantic-settings>=2.14.1",
   "redis>=7.1.0",
   "sqlalchemy>=2.0.41",
-  "uuid-utils>=0.12,<1",
 ]
 
 [dependency-groups]
@@ -45,35 +44,35 @@ omit = ["*/tests/*", "*/migrations/*"]
 show_missing = true
 skip_covered = false
 
-[[tool.discord.agents]]
+[[tool.discord_panopticum.agents]]
 template = "agents/application.md"
 target = "src/modules/{module_name}/application"
 
-[[tool.discord.agents]]
+[[tool.discord_panopticum.agents]]
 template = "agents/entities.md"
 target = "src/modules/{module_name}/application/entities"
 
-[[tool.discord.agents]]
+[[tool.discord_panopticum.agents]]
 template = "agents/use_cases.md"
 target = "src/modules/{module_name}/application/use_cases"
 
-[[tool.discord.agents]]
+[[tool.discord_panopticum.agents]]
 template = "agents/services.md"
 target = "src/modules/{module_name}/application/services"
 
-[[tool.discord.agents]]
+[[tool.discord_panopticum.agents]]
 template = "agents/delivery.md"
 target = "src/modules/{module_name}/delivery"
 
-[[tool.discord.agents]]
+[[tool.discord_panopticum.agents]]
 template = "agents/dm.md"
 target = "src/modules/{module_name}/infra/dm"
 
-[[tool.discord.agents]]
+[[tool.discord_panopticum.agents]]
 template = "agents/queries.md"
 target = "src/modules/{module_name}/infra/queries"
 create = true
 
-[[tool.discord.agents]]
+[[tool.discord_panopticum.agents]]
 template = "agents/orm.md"
 target = "src/modules/{module_name}/infra/orm"

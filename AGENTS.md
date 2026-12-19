@@ -62,13 +62,10 @@ Commit every generated `AGENTS.md` file with the new module.
 - Modules may also communicate through HTTP or event bus contracts.
 
 ## Transaction boundaries
-- Use cases, services, and other components may be called by other components.
-  By default, they share one database session per request. A `commit()` or
-  `rollback()` in a nested component affects the caller's entire transaction
-  and may break the atomicity of a higher-level scenario.
-- Choose transaction boundaries with the calling scenario in mind. When a
-  component needs an independent commit or rollback, use a separate session
-  and make that transaction ownership explicit in its contract.
+- Application code may inject SQLAlchemy’s `AsyncSession` directly for
+  transaction control. Keep queries and persistence in infra.
+- The outer use case owns commit and rollback for the shared request session.
+  Use a separate session for independent transactions.
 
 ## src/bootstrap
 - Assembly layer, entrypoint.

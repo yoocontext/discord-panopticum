@@ -1,4 +1,4 @@
-# Discord — Паноптикум
+# discord-panopticum
 
 A Python 3.15 foundation for modular backend applications. It provides the
 project structure, dependency rules, Docker Compose infrastructure, dependency
@@ -11,7 +11,7 @@ the layer or module an agent is currently working with.
 
 ## Synchronizing agent instructions
 
-`scripts/sync_agents.py` reads the `[[tool.discord.agents]]` configuration
+`scripts/sync_agents.py` reads the `[[tool.discord_panopticum.agents]]` configuration
 from `pyproject.toml`, renders templates from `agents/`, and keeps the generated
 `AGENTS.md` files in sync. It only generates module guides for configured
 directories that already exist, unless the rule sets `create = true`.
