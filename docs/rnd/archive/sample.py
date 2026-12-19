@@ -46,7 +46,7 @@ def turns(
     return result
 
 
-def sample() -> list:
+def sample(*, offset: int = 0) -> list:
     home = Path.home() / "Downloads"
     old = home / "dump.backup"
     new = home / "open-influence-sldr.backup"
@@ -86,7 +86,9 @@ def sample() -> list:
         blocks.sort(
             key=lambda b: hashlib.sha256(str(b[0][0][0].key).encode()).digest()
         )
-        chosen.extend(t for block in blocks[:20] for t in block)
+        chosen.extend(
+            t for block in blocks[offset : offset + 20] for t in block
+        )
 
     return sorted(chosen, key=lambda t: (t[0][0].time, t[0][0].key))
 
