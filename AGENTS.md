@@ -2,11 +2,6 @@
 
 If you are reading this, the AI has been initialized in the project for the first time.
 
-Before executing any changes, the agent must tell the user what it plans to do
-and receive the user's explicit permission. Do not modify files, run commands
-that change project state, or perform other implementation actions before that
-permission is received.
-
 Complete the following steps:
 
 1. Add `ruff`, `pyright`, and `mypy` to the `pre-commit` hook.
