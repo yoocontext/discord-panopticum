@@ -1,0 +1,187 @@
+{
+  "dev": {
+    "excluded": {
+      "uncertain": 35,
+      "empty": 12
+    },
+    "methods": {
+      "keep": {
+        "noise": 100,
+        "useful": 237,
+        "flagged_noise": 0,
+        "flagged_useful": 0,
+        "short_useful": 64,
+        "flagged_short_useful": 0,
+        "short_useful_reply": 7,
+        "flagged_short_useful_reply": 0,
+        "precision": null,
+        "recall": 0.0
+      },
+      "short": {
+        "noise": 100,
+        "useful": 237,
+        "flagged_noise": 72,
+        "flagged_useful": 64,
+        "short_useful": 64,
+        "flagged_short_useful": 64,
+        "short_useful_reply": 7,
+        "flagged_short_useful_reply": 7,
+        "precision": 0.5294,
+        "recall": 0.72
+      },
+      "obvious": {
+        "noise": 100,
+        "useful": 237,
+        "flagged_noise": 23,
+        "flagged_useful": 1,
+        "short_useful": 64,
+        "flagged_short_useful": 1,
+        "short_useful_reply": 7,
+        "flagged_short_useful_reply": 0,
+        "precision": 0.9583,
+        "recall": 0.23
+      },
+      "repeat": {
+        "noise": 100,
+        "useful": 237,
+        "flagged_noise": 36,
+        "flagged_useful": 2,
+        "short_useful": 64,
+        "flagged_short_useful": 2,
+        "short_useful_reply": 7,
+        "flagged_short_useful_reply": 0,
+        "precision": 0.9474,
+        "recall": 0.36
+      },
+      "guarded": {
+        "noise": 100,
+        "useful": 237,
+        "flagged_noise": 36,
+        "flagged_useful": 2,
+        "short_useful": 64,
+        "flagged_short_useful": 2,
+        "short_useful_reply": 7,
+        "flagged_short_useful_reply": 0,
+        "precision": 0.9474,
+        "recall": 0.36
+      },
+      "aggressive": {
+        "noise": 100,
+        "useful": 237,
+        "flagged_noise": 83,
+        "flagged_useful": 64,
+        "short_useful": 64,
+        "flagged_short_useful": 64,
+        "short_useful_reply": 7,
+        "flagged_short_useful_reply": 7,
+        "precision": 0.5646,
+        "recall": 0.83
+      },
+      "guarded_short": {
+        "noise": 100,
+        "useful": 237,
+        "flagged_noise": 80,
+        "flagged_useful": 55,
+        "short_useful": 64,
+        "flagged_short_useful": 55,
+        "short_useful_reply": 7,
+        "flagged_short_useful_reply": 0,
+        "precision": 0.5926,
+        "recall": 0.8
+      }
+    }
+  },
+  "selected": "repeat",
+  "test": {
+    "excluded": {
+      "uncertain": 42,
+      "empty": 9
+    },
+    "methods": {
+      "keep": {
+        "noise": 62,
+        "useful": 271,
+        "flagged_noise": 0,
+        "flagged_useful": 0,
+        "short_useful": 43,
+        "flagged_short_useful": 0,
+        "short_useful_reply": 6,
+        "flagged_short_useful_reply": 0,
+        "precision": null,
+        "recall": 0.0
+      },
+      "short": {
+        "noise": 62,
+        "useful": 271,
+        "flagged_noise": 43,
+        "flagged_useful": 43,
+        "short_useful": 43,
+        "flagged_short_useful": 43,
+        "short_useful_reply": 6,
+        "flagged_short_useful_reply": 6,
+        "precision": 0.5,
+        "recall": 0.6935
+      },
+      "obvious": {
+        "noise": 62,
+        "useful": 271,
+        "flagged_noise": 20,
+        "flagged_useful": 0,
+        "short_useful": 43,
+        "flagged_short_useful": 0,
+        "short_useful_reply": 6,
+        "flagged_short_useful_reply": 0,
+        "precision": 1.0,
+        "recall": 0.3226
+      },
+      "repeat": {
+        "noise": 62,
+        "useful": 271,
+        "flagged_noise": 22,
+        "flagged_useful": 0,
+        "short_useful": 43,
+        "flagged_short_useful": 0,
+        "short_useful_reply": 6,
+        "flagged_short_useful_reply": 0,
+        "precision": 1.0,
+        "recall": 0.3548
+      },
+      "guarded": {
+        "noise": 62,
+        "useful": 271,
+        "flagged_noise": 22,
+        "flagged_useful": 0,
+        "short_useful": 43,
+        "flagged_short_useful": 0,
+        "short_useful_reply": 6,
+        "flagged_short_useful_reply": 0,
+        "precision": 1.0,
+        "recall": 0.3548
+      },
+      "aggressive": {
+        "noise": 62,
+        "useful": 271,
+        "flagged_noise": 47,
+        "flagged_useful": 43,
+        "short_useful": 43,
+        "flagged_short_useful": 43,
+        "short_useful_reply": 6,
+        "flagged_short_useful_reply": 6,
+        "precision": 0.5222,
+        "recall": 0.7581
+      },
+      "guarded_short": {
+        "noise": 62,
+        "useful": 271,
+        "flagged_noise": 44,
+        "flagged_useful": 34,
+        "short_useful": 43,
+        "flagged_short_useful": 34,
+        "short_useful_reply": 6,
+        "flagged_short_useful_reply": 0,
+        "precision": 0.5641,
+        "recall": 0.7097
+      }
+    }
+  }
+}

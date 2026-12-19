@@ -1,0 +1,123 @@
+{
+  "first": {
+    "size": 44,
+    "clusters": {
+      "refit": {
+        "ari": 0.286,
+        "pair_f1": 0.375,
+        "groups": 4,
+        "isolated": 0,
+        "true_singletons_kept": 0
+      },
+      "fixed": {
+        "ari": 0.286,
+        "pair_f1": 0.375,
+        "groups": 4,
+        "isolated": 0,
+        "true_singletons_kept": 0
+      }
+    },
+    "layout": {
+      "refit": {
+        "recall5": 0.5636
+      },
+      "transform": {
+        "recall5": 0.5636
+      }
+    }
+  },
+  "growth": {
+    "size": 71,
+    "clusters": {
+      "refit": {
+        "ari": 0.3362,
+        "pair_f1": 0.4236,
+        "groups": 4,
+        "isolated": 0,
+        "true_singletons_kept": 0,
+        "new_pair_f1": 0.4146,
+        "old_points": {
+          "ari": 0.6001,
+          "jaccard": 0.5338,
+          "broken": 66,
+          "added": 72
+        }
+      },
+      "fixed": {
+        "ari": 0.2746,
+        "pair_f1": 0.3702,
+        "groups": 4,
+        "isolated": 0,
+        "true_singletons_kept": 0,
+        "new_pair_f1": 0.3674,
+        "old_points": {
+          "ari": 1.0,
+          "jaccard": 1.0,
+          "broken": 0,
+          "added": 0
+        }
+      }
+    },
+    "layout": {
+      "refit": {
+        "recall5": 0.5662,
+        "old_retention5": 0.5545,
+        "relative_motion": 0.7128,
+        "new_recall5": 0.5481
+      },
+      "transform": {
+        "recall5": 0.3268,
+        "old_retention5": 1.0,
+        "relative_motion": 0.0,
+        "new_recall5": 0.2296
+      }
+    }
+  },
+  "arrival": {
+    "size": 110,
+    "clusters": {
+      "refit": {
+        "ari": 0.4229,
+        "pair_f1": 0.4798,
+        "groups": 7,
+        "isolated": 0,
+        "true_singletons_kept": 0,
+        "new_pair_f1": 0.4515,
+        "old_points": {
+          "ari": 0.5694,
+          "jaccard": 0.4845,
+          "broken": 279,
+          "added": 70
+        }
+      },
+      "fixed": {
+        "ari": 0.2938,
+        "pair_f1": 0.3692,
+        "groups": 6,
+        "isolated": 0,
+        "true_singletons_kept": 0,
+        "new_pair_f1": 0.3681,
+        "old_points": {
+          "ari": 1.0,
+          "jaccard": 1.0,
+          "broken": 0,
+          "added": 0
+        }
+      }
+    },
+    "layout": {
+      "refit": {
+        "recall5": 0.5182,
+        "old_retention5": 0.5859,
+        "relative_motion": 0.7633,
+        "new_recall5": 0.5744
+      },
+      "transform": {
+        "recall5": 0.2091,
+        "old_retention5": 1.0,
+        "relative_motion": 0.0,
+        "new_recall5": 0.1385
+      }
+    }
+  }
+}

@@ -1,0 +1,554 @@
+{
+  "Document": {
+    "first": {
+      "size": 44,
+      "quality": {
+        "kmeans": {
+          "ari": 0.3745,
+          "pair_f1": 0.439,
+          "groups": 8,
+          "isolated": 0,
+          "true_singletons_kept": 0
+        },
+        "average": {
+          "ari": 0.2151,
+          "pair_f1": 0.3187,
+          "groups": 5,
+          "isolated": 3,
+          "true_singletons_kept": 1
+        },
+        "hdbscan": {
+          "ari": 0.3374,
+          "pair_f1": 0.3893,
+          "groups": 5,
+          "isolated": 16,
+          "true_singletons_kept": 1
+        },
+        "leiden": {
+          "ari": 0.286,
+          "pair_f1": 0.375,
+          "groups": 4,
+          "isolated": 0,
+          "true_singletons_kept": 0
+        }
+      },
+      "old_points": {}
+    },
+    "growth": {
+      "size": 71,
+      "quality": {
+        "kmeans": {
+          "ari": 0.3105,
+          "pair_f1": 0.3912,
+          "groups": 8,
+          "isolated": 0,
+          "true_singletons_kept": 0
+        },
+        "average": {
+          "ari": 0.067,
+          "pair_f1": 0.2106,
+          "groups": 6,
+          "isolated": 2,
+          "true_singletons_kept": 0
+        },
+        "hdbscan": {
+          "ari": 0.2432,
+          "pair_f1": 0.3348,
+          "groups": 4,
+          "isolated": 23,
+          "true_singletons_kept": 4
+        },
+        "leiden": {
+          "ari": 0.3362,
+          "pair_f1": 0.4236,
+          "groups": 4,
+          "isolated": 0,
+          "true_singletons_kept": 0
+        }
+      },
+      "old_points": {
+        "kmeans": {
+          "ari": 0.4561,
+          "jaccard": 0.3587,
+          "broken": 59,
+          "added": 59
+        },
+        "average": {
+          "ari": 0.1917,
+          "jaccard": 0.3415,
+          "broken": 75,
+          "added": 328
+        },
+        "hdbscan": {
+          "ari": 0.273,
+          "jaccard": 0.213,
+          "broken": 23,
+          "added": 147
+        },
+        "leiden": {
+          "ari": 0.6001,
+          "jaccard": 0.5338,
+          "broken": 66,
+          "added": 72
+        }
+      }
+    },
+    "arrival": {
+      "size": 110,
+      "quality": {
+        "kmeans": {
+          "ari": 0.2688,
+          "pair_f1": 0.3431,
+          "groups": 8,
+          "isolated": 0,
+          "true_singletons_kept": 0
+        },
+        "average": {
+          "ari": 0.0949,
+          "pair_f1": 0.2102,
+          "groups": 6,
+          "isolated": 2,
+          "true_singletons_kept": 0
+        },
+        "hdbscan": {
+          "ari": 0.2195,
+          "pair_f1": 0.2641,
+          "groups": 6,
+          "isolated": 57,
+          "true_singletons_kept": 10
+        },
+        "leiden": {
+          "ari": 0.4229,
+          "pair_f1": 0.4798,
+          "groups": 7,
+          "isolated": 0,
+          "true_singletons_kept": 0
+        }
+      },
+      "old_points": {
+        "kmeans": {
+          "ari": 0.4414,
+          "jaccard": 0.3585,
+          "broken": 211,
+          "added": 154
+        },
+        "average": {
+          "ari": 0.4261,
+          "jaccard": 0.5304,
+          "broken": 493,
+          "added": 226
+        },
+        "hdbscan": {
+          "ari": 0.2338,
+          "jaccard": 0.1677,
+          "broken": 376,
+          "added": 26
+        },
+        "leiden": {
+          "ari": 0.5694,
+          "jaccard": 0.4845,
+          "broken": 279,
+          "added": 70
+        }
+      }
+    },
+    "seed_ari": {
+      "kmeans": [
+        0.2633,
+        0.3377,
+        0.3196,
+        0.2577,
+        0.4553
+      ],
+      "average": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "hdbscan": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "leiden": [
+        0.6265,
+        0.6467,
+        0.6733,
+        0.8353,
+        0.7416
+      ]
+    }
+  },
+  "SentenceSimilarity": {
+    "first": {
+      "size": 44,
+      "quality": {
+        "kmeans": {
+          "ari": 0.3439,
+          "pair_f1": 0.4084,
+          "groups": 8,
+          "isolated": 0,
+          "true_singletons_kept": 0
+        },
+        "average": {
+          "ari": 0.2905,
+          "pair_f1": 0.3684,
+          "groups": 7,
+          "isolated": 1,
+          "true_singletons_kept": 0
+        },
+        "hdbscan": {
+          "ari": 0.1295,
+          "pair_f1": 0.2387,
+          "groups": 3,
+          "isolated": 13,
+          "true_singletons_kept": 1
+        },
+        "leiden": {
+          "ari": 0.2882,
+          "pair_f1": 0.3746,
+          "groups": 5,
+          "isolated": 0,
+          "true_singletons_kept": 0
+        }
+      },
+      "old_points": {}
+    },
+    "growth": {
+      "size": 71,
+      "quality": {
+        "kmeans": {
+          "ari": 0.2966,
+          "pair_f1": 0.3698,
+          "groups": 8,
+          "isolated": 0,
+          "true_singletons_kept": 0
+        },
+        "average": {
+          "ari": 0.0318,
+          "pair_f1": 0.1874,
+          "groups": 2,
+          "isolated": 6,
+          "true_singletons_kept": 2
+        },
+        "hdbscan": {
+          "ari": 0.3266,
+          "pair_f1": 0.3664,
+          "groups": 5,
+          "isolated": 39,
+          "true_singletons_kept": 6
+        },
+        "leiden": {
+          "ari": 0.2435,
+          "pair_f1": 0.3343,
+          "groups": 6,
+          "isolated": 0,
+          "true_singletons_kept": 0
+        }
+      },
+      "old_points": {
+        "kmeans": {
+          "ari": 0.4651,
+          "jaccard": 0.358,
+          "broken": 53,
+          "added": 51
+        },
+        "average": {
+          "ari": 0.0997,
+          "jaccard": 0.1994,
+          "broken": 6,
+          "added": 564
+        },
+        "hdbscan": {
+          "ari": 0.0761,
+          "jaccard": 0.076,
+          "broken": 211,
+          "added": 20
+        },
+        "leiden": {
+          "ari": 0.8415,
+          "jaccard": 0.7729,
+          "broken": 43,
+          "added": 4
+        }
+      }
+    },
+    "arrival": {
+      "size": 110,
+      "quality": {
+        "kmeans": {
+          "ari": 0.2299,
+          "pair_f1": 0.3051,
+          "groups": 8,
+          "isolated": 0,
+          "true_singletons_kept": 0
+        },
+        "average": {
+          "ari": 0.0112,
+          "pair_f1": 0.1453,
+          "groups": 5,
+          "isolated": 3,
+          "true_singletons_kept": 2
+        },
+        "hdbscan": {
+          "ari": 0.2553,
+          "pair_f1": 0.2921,
+          "groups": 7,
+          "isolated": 58,
+          "true_singletons_kept": 9
+        },
+        "leiden": {
+          "ari": 0.2138,
+          "pair_f1": 0.2956,
+          "groups": 6,
+          "isolated": 0,
+          "true_singletons_kept": 0
+        }
+      },
+      "old_points": {
+        "kmeans": {
+          "ari": 0.2408,
+          "jaccard": 0.2016,
+          "broken": 202,
+          "added": 210
+        },
+        "average": {
+          "ari": 0.6234,
+          "jaccard": 0.784,
+          "broken": 344,
+          "added": 67
+        },
+        "hdbscan": {
+          "ari": 0.9174,
+          "jaccard": 0.8534,
+          "broken": 10,
+          "added": 7
+        },
+        "leiden": {
+          "ari": 0.5337,
+          "jaccard": 0.4464,
+          "broken": 171,
+          "added": 170
+        }
+      }
+    },
+    "seed_ari": {
+      "kmeans": [
+        0.2056,
+        0.38,
+        0.1921,
+        0.4819,
+        0.2225
+      ],
+      "average": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "hdbscan": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "leiden": [
+        0.7207,
+        0.7854,
+        0.8029,
+        0.948,
+        0.7932
+      ]
+    }
+  },
+  "Clustering": {
+    "first": {
+      "size": 44,
+      "quality": {
+        "kmeans": {
+          "ari": 0.4553,
+          "pair_f1": 0.5153,
+          "groups": 8,
+          "isolated": 0,
+          "true_singletons_kept": 0
+        },
+        "average": {
+          "ari": 0.3074,
+          "pair_f1": 0.3933,
+          "groups": 6,
+          "isolated": 2,
+          "true_singletons_kept": 0
+        },
+        "hdbscan": {
+          "ari": 0.0884,
+          "pair_f1": 0.2177,
+          "groups": 2,
+          "isolated": 10,
+          "true_singletons_kept": 0
+        },
+        "leiden": {
+          "ari": 0.2826,
+          "pair_f1": 0.3746,
+          "groups": 4,
+          "isolated": 0,
+          "true_singletons_kept": 0
+        }
+      },
+      "old_points": {}
+    },
+    "growth": {
+      "size": 71,
+      "quality": {
+        "kmeans": {
+          "ari": 0.2983,
+          "pair_f1": 0.3828,
+          "groups": 7,
+          "isolated": 1,
+          "true_singletons_kept": 0
+        },
+        "average": {
+          "ari": 0.1483,
+          "pair_f1": 0.2722,
+          "groups": 5,
+          "isolated": 3,
+          "true_singletons_kept": 0
+        },
+        "hdbscan": {
+          "ari": 0.3736,
+          "pair_f1": 0.4138,
+          "groups": 6,
+          "isolated": 33,
+          "true_singletons_kept": 4
+        },
+        "leiden": {
+          "ari": 0.3595,
+          "pair_f1": 0.4348,
+          "groups": 6,
+          "isolated": 0,
+          "true_singletons_kept": 0
+        }
+      },
+      "old_points": {
+        "kmeans": {
+          "ari": 0.5845,
+          "jaccard": 0.486,
+          "broken": 45,
+          "added": 65
+        },
+        "average": {
+          "ari": 0.3463,
+          "jaccard": 0.3684,
+          "broken": 59,
+          "added": 217
+        },
+        "hdbscan": {
+          "ari": 0.1311,
+          "jaccard": 0.122,
+          "broken": 365,
+          "added": 2
+        },
+        "leiden": {
+          "ari": 0.4578,
+          "jaccard": 0.3937,
+          "broken": 138,
+          "added": 36
+        }
+      }
+    },
+    "arrival": {
+      "size": 110,
+      "quality": {
+        "kmeans": {
+          "ari": 0.3073,
+          "pair_f1": 0.3774,
+          "groups": 8,
+          "isolated": 0,
+          "true_singletons_kept": 0
+        },
+        "average": {
+          "ari": 0.1551,
+          "pair_f1": 0.2577,
+          "groups": 6,
+          "isolated": 2,
+          "true_singletons_kept": 0
+        },
+        "hdbscan": {
+          "ari": 0.351,
+          "pair_f1": 0.3892,
+          "groups": 7,
+          "isolated": 53,
+          "true_singletons_kept": 8
+        },
+        "leiden": {
+          "ari": 0.3228,
+          "pair_f1": 0.3928,
+          "groups": 6,
+          "isolated": 0,
+          "true_singletons_kept": 0
+        }
+      },
+      "old_points": {
+        "kmeans": {
+          "ari": 0.5142,
+          "jaccard": 0.425,
+          "broken": 198,
+          "added": 143
+        },
+        "average": {
+          "ari": 0.8126,
+          "jaccard": 0.7885,
+          "broken": 128,
+          "added": 89
+        },
+        "hdbscan": {
+          "ari": 0.6116,
+          "jaccard": 0.4632,
+          "broken": 36,
+          "added": 66
+        },
+        "leiden": {
+          "ari": 0.6928,
+          "jaccard": 0.5932,
+          "broken": 108,
+          "added": 106
+        }
+      }
+    },
+    "seed_ari": {
+      "kmeans": [
+        0.4367,
+        0.4707,
+        0.5608,
+        0.5181,
+        0.6131
+      ],
+      "average": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "hdbscan": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "leiden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  }
+}

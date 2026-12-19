@@ -1,0 +1,67 @@
+{
+  "model": "qwen3:1.7b",
+  "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7",
+  "ollama": "0.14.1",
+  "dev": {
+    "fallback": 0,
+    "methods": {
+      "bridge60": {
+        "tp": 1129,
+        "tn": 370,
+        "fp": 468,
+        "fn": 373,
+        "predicted": 4,
+        "windows": 24,
+        "returns": 24,
+        "joined": 21,
+        "clean": 0,
+        "macro_f1": 0.59834,
+        "return_f1": 0.0
+      },
+      "local": {
+        "tp": 688,
+        "tn": 437,
+        "fp": 401,
+        "fn": 814,
+        "predicted": 146,
+        "windows": 24,
+        "returns": 24,
+        "joined": 11,
+        "clean": 1,
+        "macro_f1": 0.47473,
+        "return_f1": 0.01176
+      }
+    }
+  },
+  "test": {
+    "fallback": 0,
+    "methods": {
+      "bridge60": {
+        "tp": 1402,
+        "tn": 299,
+        "fp": 319,
+        "fn": 350,
+        "predicted": 9,
+        "windows": 24,
+        "returns": 18,
+        "joined": 15,
+        "clean": 0,
+        "macro_f1": 0.63968,
+        "return_f1": 0.0
+      },
+      "local": {
+        "tp": 799,
+        "tn": 325,
+        "fp": 293,
+        "fn": 953,
+        "predicted": 187,
+        "windows": 24,
+        "returns": 18,
+        "joined": 10,
+        "clean": 3,
+        "macro_f1": 0.45236,
+        "return_f1": 0.02927
+      }
+    }
+  }
+}
