@@ -10,8 +10,13 @@ from sample import inputs
 def prepare(
     *,
     cache: Path | None,
+    start: int = 0,
+    count: int = 3,
 ) -> tuple:
-    data = histories()
+    data = histories(
+        start=start,
+        count=count,
+    )
     panels = []
 
     for turns in data:

@@ -10,7 +10,11 @@ from sample import (
 )
 
 
-def histories() -> list:
+def histories(
+    *,
+    start: int = 0,
+    count: int = 3,
+) -> list:
     channels = read_channels(
         archive=Path.home() / "Downloads/open-influence-sldr.backup",
         prefix="ds_",
@@ -29,7 +33,7 @@ def histories() -> list:
         authors.values(),
         key=len,
         reverse=True,
-    )[:3]
+    )[start : start + count]
 
 
 def candidates(

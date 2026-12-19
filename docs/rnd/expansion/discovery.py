@@ -39,6 +39,7 @@ def exemplars(
 
 def discover(
     *,
+    limit: int | None = 6,
     scores: np.ndarray,
     stamps: np.ndarray,
     weights: np.ndarray,
@@ -82,7 +83,9 @@ def discover(
                 weakest = min(scores[i, j] for i, j in combinations(core, 2))
                 ranked.append((weakest, core))
 
-        result[name] = [core for _, core in sorted(ranked, reverse=True)[:6]]
+        result[name] = [
+            core for _, core in sorted(ranked, reverse=True)[:limit]
+        ]
 
     return result
 
@@ -116,6 +119,7 @@ def expand(
 
 def filtered(
     *,
+    limit: int | None = 6,
     scores: np.ndarray,
     stamps: np.ndarray,
     weights: np.ndarray,
@@ -130,6 +134,7 @@ def filtered(
     ]
 
     groups = discover(
+        limit=limit,
         scores=scores[np.ix_(ix, ix)],
         stamps=stamps[ix],
         weights=weights[ix],
