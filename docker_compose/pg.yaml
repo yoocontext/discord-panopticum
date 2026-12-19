@@ -1,9 +1,9 @@
-name: discord
+name: discord-panopticum
 
 services:
-  discord-pg:
+  discord-panopticum-pg:
     image: pgvector/pgvector:pg17
-    container_name: discord-pg
+    container_name: discord-panopticum-pg
     env_file:
       - ../.dev.env
     environment:
@@ -13,30 +13,30 @@ services:
     ports:
       - "${PG__PORT}:5432"
     volumes:
-      - discord_pg:/var/lib/postgresql/data
+      - discord_panopticum_pg:/var/lib/postgresql/data
     networks:
       - backend
 
-  discord-pgadmin:
+  discord-panopticum-pgadmin:
     image: dpage/pgadmin4:latest
-    container_name: discord-pgadmin
+    container_name: discord-panopticum-pgadmin
     environment:
       PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL}
       PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD}
     ports:
       - "${PGADMIN_PORT}:80"
     depends_on:
-      - discord-pg
+      - discord-panopticum-pg
     volumes:
-      - discord_pgadmin:/var/lib/pgadmin
+      - discord_panopticum_pgadmin:/var/lib/pgadmin
     networks:
       - backend
 
 volumes:
-  discord_pg:
-    name: docker_compose_discord_pg
-  discord_pgadmin:
-    name: docker_compose_discord_pgadmin
+  discord_panopticum_pg:
+    name: docker_compose_discord_panopticum_pg
+  discord_panopticum_pgadmin:
+    name: docker_compose_discord_panopticum_pgadmin
 
 networks:
   backend:

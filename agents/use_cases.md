@@ -11,7 +11,7 @@ class ExpireSubscriptionsUc(
     BaseUc[ExpireSubscriptionsCm, ExpireSubscriptionsRs],
 ):
     _subscription_dm: ISubscriptionDm
-    _transaction_manager: ITransactionManager
+    _session: AsyncSession
 
     async def act(
         self,

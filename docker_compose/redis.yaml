@@ -1,9 +1,9 @@
-name: discord
+name: discord-panopticum
 
 services:
-  discord-redis:
+  discord-panopticum-redis:
     image: redis:7.2
-    container_name: discord-redis
+    container_name: discord-panopticum-redis
     restart: unless-stopped
     ports:
       - "${REDIS__PORT}:6379"
@@ -13,13 +13,13 @@ services:
       redis-server --appendonly yes --appendfsync everysec --maxmemory 512mb
       --maxmemory-policy allkeys-lru --requirepass ${REDIS__PASSWORD}
     volumes:
-      - discord_redis_data:/data
+      - discord_panopticum_redis_data:/data
     networks:
       - backend
 
 volumes:
-  discord_redis_data:
-    name: docker_compose_discord_redis_data
+  discord_panopticum_redis_data:
+    name: docker_compose_discord_panopticum_redis_data
 
 networks:
   backend:

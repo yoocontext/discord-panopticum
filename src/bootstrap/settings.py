@@ -10,9 +10,9 @@ class PgSettings(BaseSettings):
 
     host: str = "localhost"
     port: int = 5432
-    db: str = "discord"
-    user: str = "discord"
-    password: str = "discord"
+    db: str = "discord_panopticum"
+    user: str = "discord_panopticum"
+    password: str = "discord_panopticum"
 
     @property
     def sqlalchemy_url(self) -> str:
