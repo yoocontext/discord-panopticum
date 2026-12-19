@@ -1,9 +1,9 @@
-name: project-name
+name: discord
 
 services:
-  project-name-minio:
+  discord-minio:
     image: quay.io/minio/minio:latest
-    container_name: project-name-minio
+    container_name: discord-minio
     env_file:
       - ../.dev.env
     command: server /data --console-address ":${MINIO__CONSOLE_PORT}"
@@ -14,13 +14,13 @@ services:
       - "${MINIO__API_PORT}:9000"
       - "${MINIO__CONSOLE_PORT}:9001"
     volumes:
-      - project_name_minio_data:/data
+      - discord_minio_data:/data
     networks:
       - backend
 
 volumes:
-  project_name_minio_data:
-    name: docker_compose_project_name_minio
+  discord_minio_data:
+    name: docker_compose_discord_minio
 
 networks:
   backend:

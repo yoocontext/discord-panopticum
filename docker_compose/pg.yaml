@@ -1,9 +1,9 @@
-name: project-name
+name: discord
 
 services:
-  project-name-pg:
+  discord-pg:
     image: pgvector/pgvector:pg17
-    container_name: project-name-pg
+    container_name: discord-pg
     env_file:
       - ../.dev.env
     environment:
@@ -13,30 +13,30 @@ services:
     ports:
       - "${PG__PORT}:5432"
     volumes:
-      - project_name_pg:/var/lib/postgresql/data
+      - discord_pg:/var/lib/postgresql/data
     networks:
       - backend
 
-  project-name-pgadmin:
+  discord-pgadmin:
     image: dpage/pgadmin4:latest
-    container_name: project-name-pgadmin
+    container_name: discord-pgadmin
     environment:
       PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL}
       PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD}
     ports:
       - "${PGADMIN_PORT}:80"
     depends_on:
-      - project-name-pg
+      - discord-pg
     volumes:
-      - project_name_pgadmin:/var/lib/pgadmin
+      - discord_pgadmin:/var/lib/pgadmin
     networks:
       - backend
 
 volumes:
-  project_name_pg:
-    name: docker_compose_project_name_pg
-  project_name_pgadmin:
-    name: docker_compose_project_name_pgadmin
+  discord_pg:
+    name: docker_compose_discord_pg
+  discord_pgadmin:
+    name: docker_compose_discord_pgadmin
 
 networks:
   backend:

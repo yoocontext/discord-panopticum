@@ -1,6 +1,6 @@
-# Modular Agent Template
+# Discord — Паноптикум
 
-A Python 3.12 foundation for modular backend applications. It provides the
+A Python 3.15 foundation for modular backend applications. It provides the
 project structure, dependency rules, Docker Compose infrastructure, dependency
 injection, and code-quality checks; the application itself is added on top of
 this foundation.
@@ -11,7 +11,7 @@ the layer or module an agent is currently working with.
 
 ## Synchronizing agent instructions
 
-`scripts/sync_agents.py` reads the `[[tool.project_name.agents]]` configuration
+`scripts/sync_agents.py` reads the `[[tool.discord.agents]]` configuration
 from `pyproject.toml`, renders templates from `agents/`, and keeps the generated
 `AGENTS.md` files in sync. It only generates module guides for configured
 directories that already exist, unless the rule sets `create = true`.

@@ -1,8 +1,8 @@
 [project]
-name = "project-name"
+name = "discord"
 version = "0.1.0"
-description = "Add your description here"
-requires-python = ">=3.12"
+description = "Паноптикум"
+requires-python = ">=3.15"
 dependencies = [
   "aiobotocore>=2.25.2",
   "asyncpg>=0.30.0",
@@ -45,35 +45,35 @@ omit = ["*/tests/*", "*/migrations/*"]
 show_missing = true
 skip_covered = false
 
-[[tool.project_name.agents]]
+[[tool.discord.agents]]
 template = "agents/application.md"
 target = "src/modules/{module_name}/application"
 
-[[tool.project_name.agents]]
+[[tool.discord.agents]]
 template = "agents/entities.md"
 target = "src/modules/{module_name}/application/entities"
 
-[[tool.project_name.agents]]
+[[tool.discord.agents]]
 template = "agents/use_cases.md"
 target = "src/modules/{module_name}/application/use_cases"
 
-[[tool.project_name.agents]]
+[[tool.discord.agents]]
 template = "agents/services.md"
 target = "src/modules/{module_name}/application/services"
 
-[[tool.project_name.agents]]
+[[tool.discord.agents]]
 template = "agents/delivery.md"
 target = "src/modules/{module_name}/delivery"
 
-[[tool.project_name.agents]]
+[[tool.discord.agents]]
 template = "agents/dm.md"
 target = "src/modules/{module_name}/infra/dm"
 
-[[tool.project_name.agents]]
+[[tool.discord.agents]]
 template = "agents/queries.md"
 target = "src/modules/{module_name}/infra/queries"
 create = true
 
-[[tool.project_name.agents]]
+[[tool.discord.agents]]
 template = "agents/orm.md"
 target = "src/modules/{module_name}/infra/orm"
