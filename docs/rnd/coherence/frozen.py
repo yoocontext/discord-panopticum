@@ -41,7 +41,10 @@ def membership(
                     matches[key] = None
                     continue
 
-                links = {k: v[i] == v[j] for k, v in labels.items()}
+                links = {
+                    k: v[i] == v[j] if v.ndim == 1 else bool(v[i] @ v[j])
+                    for k, v in labels.items()
+                }
                 links["supported"] = links["lexical"] and links["compact"]
                 matches[key] = links
 
