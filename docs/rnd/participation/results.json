@@ -1,0 +1,105 @@
+{
+  "counts": {
+    "additional_inputs": 321,
+    "eligible": [
+      51,
+      42,
+      36
+    ],
+    "groups": 692,
+    "joined_by_reply": 83,
+    "multi_author": 141,
+    "multiple_own": 66,
+    "panels": [
+      66,
+      51,
+      47
+    ],
+    "turns": 1050
+  },
+  "methods": {
+    "anchor": {
+      "grades": {
+        "0": 6,
+        "2": 3,
+        "?": 3
+      },
+      "own_by_author": [
+        0,
+        0,
+        0
+      ],
+      "own_full": 0,
+      "shared_anchor": 12,
+      "shown": 12,
+      "with_context": 0
+    },
+    "context": {
+      "grades": {
+        "0": 6,
+        "2": 3,
+        "?": 2,
+        "E": 1
+      },
+      "own_by_author": [
+        0,
+        0,
+        0
+      ],
+      "own_full": 0,
+      "shared_anchor": 2,
+      "shown": 12,
+      "with_context": 1
+    },
+    "discussion": {
+      "grades": {
+        "0": 8,
+        "3": 1,
+        "?": 1,
+        "E": 2
+      },
+      "own_by_author": [
+        0,
+        0,
+        1
+      ],
+      "own_full": 1,
+      "shared_anchor": 1,
+      "shown": 12,
+      "with_context": 3
+    },
+    "own": {
+      "grades": {
+        "0": 6,
+        "2": 5,
+        "?": 1
+      },
+      "own_by_author": [
+        0,
+        0,
+        0
+      ],
+      "own_full": 0,
+      "shared_anchor": 3,
+      "shown": 12,
+      "with_context": 0
+    },
+    "participation": {
+      "grades": {
+        "0": 6,
+        "2": 5,
+        "?": 1
+      },
+      "own_by_author": [
+        0,
+        0,
+        0
+      ],
+      "own_full": 0,
+      "shared_anchor": 2,
+      "shown": 12,
+      "with_context": 0
+    }
+  },
+  "unique": 43
+}
