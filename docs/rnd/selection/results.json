@@ -1,0 +1,119 @@
+{
+  "methods": {
+    "all": {
+      "authors": 4,
+      "authors_with_full": 1,
+      "baseline_full": 3,
+      "grades": {
+        "0": 22,
+        "2": 11,
+        "3": 3,
+        "?": 4
+      },
+      "selected": 40
+    },
+    "combined": {
+      "authors": 4,
+      "authors_with_full": 1,
+      "baseline_full": 2,
+      "grades": {
+        "0": 8,
+        "2": 8,
+        "3": 2,
+        "?": 2
+      },
+      "selected": 20
+    },
+    "confidence": {
+      "authors": 4,
+      "authors_with_full": 1,
+      "baseline_full": 3,
+      "grades": {
+        "0": 17,
+        "2": 11,
+        "3": 3,
+        "?": 4
+      },
+      "selected": 35
+    },
+    "top3_confidence": {
+      "authors": 4,
+      "authors_with_full": 1,
+      "baseline_full": 2,
+      "grades": {
+        "0": 6,
+        "2": 4,
+        "3": 1,
+        "?": 1
+      },
+      "selected": 12
+    },
+    "top3_gap": {
+      "authors": 4,
+      "authors_with_full": 1,
+      "baseline_full": 2,
+      "grades": {
+        "0": 8,
+        "2": 2,
+        "3": 1,
+        "?": 1
+      },
+      "selected": 12
+    },
+    "top3_strength": {
+      "authors": 4,
+      "authors_with_full": 1,
+      "baseline_full": 2,
+      "grades": {
+        "0": 7,
+        "2": 2,
+        "3": 2,
+        "?": 1
+      },
+      "selected": 12
+    },
+    "top3_weight": {
+      "authors": 4,
+      "authors_with_full": 0,
+      "baseline_full": 2,
+      "grades": {
+        "0": 4,
+        "2": 7,
+        "?": 1
+      },
+      "selected": 12
+    },
+    "week": {
+      "authors": 4,
+      "authors_with_full": 1,
+      "baseline_full": 3,
+      "grades": {
+        "0": 17,
+        "2": 8,
+        "3": 3,
+        "?": 4
+      },
+      "selected": 32
+    },
+    "weight": {
+      "authors": 4,
+      "authors_with_full": 1,
+      "baseline_full": 2,
+      "grades": {
+        "0": 13,
+        "2": 11,
+        "3": 2,
+        "?": 2
+      },
+      "selected": 28
+    }
+  },
+  "sizes": [
+    164,
+    221,
+    167,
+    245
+  ],
+  "turns": 1400,
+  "unique": 40
+}

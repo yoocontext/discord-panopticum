@@ -67,7 +67,9 @@ def select(*, data: list, matrix: np.ndarray) -> dict:
     }
 
 
-def triples(*, texts: list, mask: np.ndarray, scores: np.ndarray) -> list:
+def triples(
+    *, texts: list, mask: np.ndarray, scores: np.ndarray, limit: int = 3
+) -> list:
     # the first edge that closes a triangle maximizes its weakest link
     i, j = np.nonzero(np.triu(mask, 1))
     seen = np.zeros_like(mask)
@@ -85,7 +87,7 @@ def triples(*, texts: list, mask: np.ndarray, scores: np.ndarray) -> list:
             rows.append(tuple(texts[p] for p in sorted((a, b, c))))
             used.update((a, b, c))
             seen[:, [a, b, c]] = False
-            if len(rows) == 3:
+            if len(rows) == limit:
                 break
         else:
             seen[a, b] = seen[b, a] = True
