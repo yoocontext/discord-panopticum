@@ -1,0 +1,121 @@
+{
+  "inputs": {
+    "empty": 41,
+    "fragments": 803,
+    "split": 105,
+    "turns": 637
+  },
+  "methods": {
+    "agreement": {
+      "baseline_full": 3,
+      "full_by_author": [
+        0,
+        2,
+        1
+      ],
+      "grades": {
+        "0": 1,
+        "2": 3,
+        "3": 3,
+        "?": 1
+      },
+      "shared_with_raw": 8,
+      "shown": 8
+    },
+    "both": {
+      "baseline_full": 4,
+      "full_by_author": [
+        1,
+        2,
+        1
+      ],
+      "grades": {
+        "0": 7,
+        "2": 4,
+        "3": 4
+      },
+      "shared_with_raw": 7,
+      "shown": 15
+    },
+    "both_concept": {
+      "baseline_full": 4,
+      "full_by_author": [
+        1,
+        2,
+        0
+      ],
+      "grades": {
+        "0": 7,
+        "2": 5,
+        "3": 3
+      },
+      "shared_with_raw": 5,
+      "shown": 15
+    },
+    "clean": {
+      "baseline_full": 4,
+      "full_by_author": [
+        0,
+        2,
+        2
+      ],
+      "grades": {
+        "0": 6,
+        "2": 4,
+        "3": 4,
+        "?": 1
+      },
+      "shared_with_raw": 8,
+      "shown": 15
+    },
+    "raw": {
+      "baseline_full": 4,
+      "full_by_author": [
+        1,
+        2,
+        1
+      ],
+      "grades": {
+        "0": 4,
+        "2": 4,
+        "3": 4,
+        "?": 3
+      },
+      "shared_with_raw": 15,
+      "shown": 15
+    },
+    "raw_concept": {
+      "baseline_full": 4,
+      "full_by_author": [
+        0,
+        2,
+        0
+      ],
+      "grades": {
+        "0": 7,
+        "2": 6,
+        "3": 2
+      },
+      "shared_with_raw": 6,
+      "shown": 15
+    },
+    "split": {
+      "baseline_full": 4,
+      "full_by_author": [
+        0,
+        2,
+        1
+      ],
+      "grades": {
+        "0": 7,
+        "2": 4,
+        "3": 3,
+        "?": 1
+      },
+      "shared_with_raw": 9,
+      "shown": 15
+    }
+  },
+  "sample": 1200,
+  "unique": 42
+}
