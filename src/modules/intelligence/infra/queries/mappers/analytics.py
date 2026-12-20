@@ -43,6 +43,7 @@ def rank(
     row: RowMapping,
 ) -> TopicRank:
     return TopicRank(
+        direction=row.direction,
         status=row.status,
         title=row.title,
         revision=row.revision,

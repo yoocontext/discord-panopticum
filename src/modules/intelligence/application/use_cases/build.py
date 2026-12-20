@@ -1,3 +1,4 @@
+from asyncio import to_thread
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 
@@ -16,6 +17,7 @@ from modules.intelligence.application.interfaces.queries.analytics import (
 from modules.intelligence.application.interfaces.queries.months import IMonths
 from modules.intelligence.application.interfaces.queries.topics import ITopics
 from modules.intelligence.application.interfaces.queries.turns import ITurns
+from modules.intelligence.application.services.directions import directions
 from modules.intelligence.application.services.discussions import discuss
 from modules.intelligence.application.services.turns import join_lines
 from seedwork.application.command import BaseCm
@@ -172,4 +174,37 @@ class BuildUc(BaseUc[BuildCm, BuildRs]):
                     threshold=self._policy.topic_similarity,
                 )
 
+            if len(months) == len(pending) and (
+                months
+                or not await self._queries.ready(
+                    build=build,
+                    version=self._policy.direction_version,
+                )
+            ):
+                await self._publish_directions(build=build)
+
             return len(months)
+
+    async def _publish_directions(
+        self,
+        *,
+        build: int,
+    ) -> None:
+        evidence = await self._months.evidence(
+            build=build,
+            words=min(self._policy.direction_words, self._policy.neighbors),
+        )
+
+        membership = await to_thread(
+            directions,
+            evidence=evidence,
+            similarity=self._policy.direction_similarity,
+            support=self._policy.direction_support,
+            neighbors=self._policy.neighbors,
+        )
+
+        await self._months.replace_directions(
+            build=build,
+            version=self._policy.direction_version,
+            membership=membership,
+        )

@@ -93,7 +93,10 @@ class LabelUc(BaseUc[LabelCm, LabelRs]):
         async with self._session.begin():
             build = await self._queries.find(publication=publication)
 
-            if build is None or not await self._queries.ready(build=build):
+            if build is None or not await self._queries.ready(
+                build=build,
+                version=self._policy.direction_version,
+            ):
                 raise PermissionError
 
             revision = await self._review.decide(

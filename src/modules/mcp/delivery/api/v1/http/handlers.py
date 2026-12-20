@@ -39,7 +39,8 @@ tools: dict[str, tuple[type[items.Item], str]] = {
     "server_overview": (
         items.ServerOverview,
         "Prepared server activity, distinct authors and UTC timeline. "
-        "Ranked topics and shares including noise in denominators. "
+        "Ranked topics and precomputed top_directions grouping stable topics. "
+        "Shares include noise in denominators. "
         "Monthly changes in percentage points and semantic distances. "
         "Optional compare_to=previous_period for equal-duration baseline. "
         "Check coverage and topics readiness.",

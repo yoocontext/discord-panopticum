@@ -4,7 +4,9 @@ from datetime import date, datetime
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from modules.intelligence.application.contracts.analytics import TopicEvidence
 from modules.intelligence.application.contracts.evolution import TopicMonth
+from modules.intelligence.infra.queries.directions import evidence
 from modules.intelligence.infra.queries.lineage import alerts, links
 from modules.intelligence.infra.queries.mappers import months as mapper
 
@@ -149,3 +151,65 @@ class Months:
         )
 
         return [mapper.month(row=row) for row in rows.mappings()]
+
+    async def evidence(
+        self,
+        *,
+        build: int,
+        words: int,
+    ) -> list[TopicEvidence]:
+        rows = await self.session.execute(
+            text(evidence),
+            dict(
+                build=build,
+                words=words,
+            ),
+        )
+
+        return [
+            TopicEvidence(
+                topic=r.topic,
+                early=r.early,
+                late=r.late,
+            )
+            for r in rows
+        ]
+
+    async def replace_directions(
+        self,
+        *,
+        build: int,
+        version: str,
+        membership: dict[int, int],
+    ) -> None:
+        await self.session.execute(
+            text(
+                "DELETE FROM intelligence.direction_member WHERE build=:build"
+            ),
+            dict(build=build),
+        )
+
+        if membership:
+            await self.session.execute(
+                text("""
+                INSERT INTO intelligence.direction_member(build,topic,direction)
+                SELECT :build,* FROM unnest(CAST(:topics AS bigint[]),
+                    CAST(:directions AS bigint[]))
+            """),
+                dict(
+                    build=build,
+                    topics=list(membership),
+                    directions=list(membership.values()),
+                ),
+            )
+
+        await self.session.execute(
+            text("""
+            UPDATE intelligence.analytics_build SET direction_version=:version
+            WHERE id=:build
+        """),
+            dict(
+                build=build,
+                version=version,
+            ),
+        )

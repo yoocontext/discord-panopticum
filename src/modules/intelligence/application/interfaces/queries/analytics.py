@@ -7,6 +7,7 @@ from typing import Protocol
 from modules.intelligence.application.contracts.analytics import (
     Activity,
     CoverageDay,
+    DirectionTopic,
     Overview,
     Publication,
     TopicRank,
@@ -67,6 +68,7 @@ class IAnalytics(Protocol):
         self,
         *,
         build: int,
+        version: str,
     ) -> bool: ...
 
     async def ranking(
@@ -81,3 +83,11 @@ class IAnalytics(Protocol):
     async def volume(
         self, *, build: int, window: Overview, topics: list[int]
     ) -> dict[int, int]: ...
+
+    async def directions(
+        self,
+        *,
+        build: int,
+        window: Overview,
+        limit: int,
+    ) -> list[DirectionTopic]: ...

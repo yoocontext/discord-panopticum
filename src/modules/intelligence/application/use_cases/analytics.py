@@ -17,6 +17,7 @@ from modules.intelligence.application.contracts.analytics import (
     Activity,
     AnalyticsPolicy,
     CoverageDay,
+    DirectionTopic,
     Overview,
     Publication,
     TopicRank,
@@ -82,6 +83,7 @@ class AnalyticsRs(BaseRs):
     outside: bool
     ready: bool
     ranking: list[TopicRank]
+    directions: list[DirectionTopic]
     quotes: list[Quote]
     seed: int | None
 
@@ -127,6 +129,7 @@ class AnalyticsUc(BaseUc[AnalyticsCm, AnalyticsRs]):
         activity: list[Activity] = []
 
         ranking: list[TopicRank] = []
+        directions: list[DirectionTopic] = []
         quotes: list[Quote] = []
         cards: list[Card] = []
         baseline = None
@@ -143,7 +146,10 @@ class AnalyticsUc(BaseUc[AnalyticsCm, AnalyticsRs]):
         async with self._session.begin():
             await self._queries.snapshot()
             build = await self._queries.find(publication=publication)
-            ready = build is not None and await self._queries.ready(build=build)
+            ready = build is not None and await self._queries.ready(
+                build=build,
+                version=self._policy.direction_version,
+            )
             days = (
                 await self._queries.coverage(
                     build=build,
@@ -184,6 +190,13 @@ class AnalyticsUc(BaseUc[AnalyticsCm, AnalyticsRs]):
                         limit=command.limit,
                     )
 
+                    if command.topic is None:
+                        directions = await self._queries.directions(
+                            build=build,
+                            window=window,
+                            limit=command.limit,
+                        )
+
                     baseline = await self._baseline(
                         command=command,
                         window=window,
@@ -211,6 +224,7 @@ class AnalyticsUc(BaseUc[AnalyticsCm, AnalyticsRs]):
             raise StaleCursorError
 
         return AnalyticsRs(
+            directions=directions,
             months=months,
             baseline=baseline,
             cards=cards,

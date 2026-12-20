@@ -45,6 +45,9 @@ class Publication:
 class AnalyticsPolicy:
     sources: frozenset[Source]
     days: int
+    direction_words: int
+    direction_similarity: float
+    direction_support: float
     topic_similarity: float
     single_similarity: float
     single_contrast: float
@@ -56,6 +59,14 @@ class AnalyticsPolicy:
     turn_ms: int
     batch: int
     enabled: bool
+
+    @property
+    def direction_version(self) -> str:
+        return (
+            f"directions/v1/{min(self.direction_words, self.neighbors)}/"
+            f"{self.direction_similarity}/"
+            f"{self.direction_support}/{self.neighbors}"
+        )
 
     @property
     def algorithm(self) -> str:
@@ -145,6 +156,7 @@ def boundary(
     kw_only=True,
 )
 class TopicRank:
+    direction: int | None
     status: str | None
     title: str | None
     revision: int | None
@@ -164,3 +176,20 @@ def day_start(
     day: date,
 ) -> int:
     return boundary(at=datetime.combine(day, time.min, tzinfo=UTC))
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class TopicEvidence:
+    topic: int
+    early: list[float]
+    late: list[float]
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class DirectionTopic:
+    direction: int
+    topic: int
+    title: str | None
+    status: str
+    turns: int
+    volume: dict[str, int]

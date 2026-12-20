@@ -1155,6 +1155,10 @@ async def _lineage(*, monkeypatch: pytest.MonkeyPatch, database: str) -> None:
 
         await _verify_transitions(container=container, engine=engine)
         await _verify_topic_boundaries(container=container, engine=engine)
+        await _verify_directions(
+            container=container,
+            engine=engine,
+        )
 
     finally:
         await container.close()
@@ -1304,3 +1308,99 @@ async def _verify_topic_boundaries(
 
         assert first is not None and first == bridge
         assert last is not None and last != first
+
+
+async def _verify_directions(
+    *,
+    container: AsyncContainer,
+    engine: AsyncEngine,
+) -> None:
+    profile = await container.get(Profile)
+    base = _arguments(topic="1")["items"][0]
+    base.pop("seed")
+    base.pop("topic_id")
+    base.update(
+        period=dict(
+            start="2025-07-01T00:00:00Z",
+            end="2025-09-01T00:00:00Z",
+        ),
+        limit=1,
+    )
+
+    async with engine.begin() as conn:
+        await conn.execute(
+            text("""
+            INSERT INTO discord.message
+                (channel_id,message_id,author_id,first_seen_at,kind,
+                    first_source,content)
+            SELECT 11,intelligence.day_id(make_date(2025,m,d)),1,now(),0,1,
+                CASE d WHEN 1 THEN 'alpha moon lander'
+                    WHEN 2 THEN 'bridge orbit mission'
+                    ELSE 'gamma star flight' END
+            FROM generate_series(7,8) m,generate_series(1,3) d
+        """)
+        )
+
+        await conn.execute(
+            text("""
+            INSERT INTO intelligence.embedding
+                (channel_id,message_id,version,profile,embedding)
+            SELECT channel_id,message_id,sha256(convert_to(content,'UTF8')),
+                :profile,(CASE split_part(content,' ',1)
+                    WHEN 'alpha' THEN ARRAY[0,0,0,0,1,0]
+                    WHEN 'bridge' THEN ARRAY[0,0,0,0,0.65,0.7599]
+                    ELSE ARRAY[0,0,0,0,-0.2,0.9798] END ||
+                    array_fill(0,ARRAY[762]))::vector
+            FROM discord.message
+            WHERE message_id>=intelligence.day_id('2025-07-01')
+        """),
+            dict(profile=profile.text_key),
+        )
+
+    async with container() as request:
+        job = await request.get(BuildUc)
+        await job.act(command=BuildCm(guild_id=10))
+        handler = await request.get(Handlers)
+        response = await handler.call(
+            name="server_overview",
+            arguments=dict(items=[base]),
+        )
+        overview = response["items"][0]
+        assert len(overview["top_topics"]) == 1
+        (direction,) = overview["top_directions"]
+        assert direction["turns_by_bucket"] == [2, 2]
+        assert direction["share"] == 0.666667
+        assert len(direction["topics"]) == 2
+
+        for member in direction["topics"]:
+            details = await handler.call(
+                name="topic_details",
+                arguments=_arguments(topic=member["topic_id"]),
+            )
+            assert (
+                details["items"][0]["topic"]["direction_id"]
+                == direction["direction_id"]
+            )
+
+    async with engine.begin() as conn:
+        await conn.execute(
+            text("""
+            DELETE FROM discord.message
+            WHERE message_id=intelligence.day_id('2025-08-02')
+        """)
+        )
+
+    async with container() as request:
+        handler = await request.get(Handlers)
+        response = await handler.call(
+            name="server_overview",
+            arguments=dict(items=[base]),
+        )
+        assert "top_directions" not in response["items"][0]
+        job = await request.get(BuildUc)
+        await job.act(command=BuildCm(guild_id=10))
+        response = await handler.call(
+            name="server_overview",
+            arguments=dict(items=[base]),
+        )
+        assert response["items"][0]["top_directions"] == []

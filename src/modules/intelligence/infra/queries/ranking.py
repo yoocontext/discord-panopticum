@@ -52,12 +52,39 @@ ranking_sql = f"""
         FROM daily ORDER BY topic,turns DESC,day
     )
     SELECT s.topic,s.volume,s.turns,t.discussions,t.authors,t.days,t.channels,
-        p.day peak,k.kind,r.status,r.title,r.revision
+        p.day peak,k.kind,r.status,r.title,r.revision,g.direction
     FROM series s JOIN top t USING(topic) JOIN peaks p USING(topic)
     JOIN intelligence.topic k ON k.build=:build AND k.topic=s.topic
     JOIN intelligence.topic_review r ON r.build=:build AND r.topic=s.topic
+    LEFT JOIN intelligence.direction_member g
+        ON g.build=:build AND g.topic=s.topic
     UNION ALL
-    SELECT NULL,volume,turns,0,0,0,ARRAY[]::bigint[],:first,NULL,NULL,NULL,NULL
+    SELECT NULL,volume,turns,0,0,0,ARRAY[]::bigint[],:first,
+        NULL,NULL,NULL,NULL,NULL
     FROM series WHERE topic IS NULL
     ORDER BY turns DESC,topic NULLS FIRST
+"""
+
+directions_sql = f"""
+    {facts_sql}, volumes AS MATERIALIZED (
+        SELECT g.direction,g.topic,
+            date_trunc(:unit,f.day::timestamp)::date bucket,
+            sum(f.turns)::bigint turns
+        FROM facts f JOIN intelligence.direction_member g
+            ON g.build=:build AND g.topic=f.topic
+        GROUP BY g.direction,g.topic,bucket
+    ), leaders AS (
+        SELECT direction,sum(turns) total FROM volumes GROUP BY direction
+        ORDER BY total DESC,direction LIMIT :limit
+    ), members AS (
+        SELECT direction,topic,sum(turns) turns,
+            jsonb_object_agg(bucket,turns) volume
+        FROM volumes JOIN leaders USING(direction) GROUP BY direction,topic
+    )
+    SELECT g.direction,g.topic,r.title,r.status,m.turns,m.volume
+    FROM intelligence.direction_member g JOIN leaders USING(direction)
+    JOIN intelligence.topic_review r USING(build,topic)
+    LEFT JOIN members m USING(direction,topic)
+    WHERE g.build=:build
+    ORDER BY total DESC,g.direction,m.turns DESC NULLS LAST,g.topic
 """

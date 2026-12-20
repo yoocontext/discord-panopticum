@@ -10,13 +10,18 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from modules.intelligence.application.contracts.analytics import (
     Activity,
     CoverageDay,
+    DirectionTopic,
     Overview,
     Publication,
     TopicRank,
     boundary,
 )
 from modules.intelligence.infra.queries.mappers import analytics as mapper
-from modules.intelligence.infra.queries.ranking import baseline_sql, ranking_sql
+from modules.intelligence.infra.queries.ranking import (
+    baseline_sql,
+    directions_sql,
+    ranking_sql,
+)
 
 partial_days = """
     UNION ALL
@@ -313,15 +318,26 @@ class Analytics:
 
         return [mapper.activity(row=row) for row in rows.mappings()]
 
-    async def ready(self, *, build: int) -> bool:
+    async def ready(
+        self,
+        *,
+        build: int,
+        version: str,
+    ) -> bool:
         return await self.catalogue_ready(
             build=build
         ) and not await self.session.scalar(
             text("""
                 SELECT EXISTS(SELECT FROM intelligence.analytics_month
                     WHERE build=:build AND published_at IS NULL)
+                    OR EXISTS(SELECT FROM intelligence.analytics_build
+                        WHERE id=:build AND direction_version IS DISTINCT
+                            FROM :version)
             """),
-            dict(build=build),
+            dict(
+                build=build,
+                version=version,
+            ),
         )
 
     async def catalogue_ready(
@@ -384,3 +400,36 @@ class Analytics:
 
         # zero is reserved for the remainder including noise
         return {topic or 0: count for topic, count in rows}
+
+    async def directions(
+        self,
+        *,
+        build: int,
+        window: Overview,
+        limit: int,
+    ) -> list[DirectionTopic]:
+        rows = await self.session.execute(
+            text(directions_sql),
+            dict(
+                build=build,
+                limit=limit,
+                first=window.first,
+                last=window.last,
+                unit=window.bucket,
+                edges=window.edges,
+                lo=boundary(at=window.period.start),
+                hi=boundary(at=window.period.end),
+            ),
+        )
+
+        return [
+            DirectionTopic(
+                direction=row.direction,
+                topic=row.topic,
+                title=row.title,
+                status=row.status,
+                turns=int(row.turns or 0),
+                volume=row.volume or {},
+            )
+            for row in rows
+        ]

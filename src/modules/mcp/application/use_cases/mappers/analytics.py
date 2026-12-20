@@ -154,6 +154,16 @@ def overview(
                 else [],
             )
 
+            data["top_directions"] = (
+                direction_summaries(
+                    result=result,
+                    total=total,
+                    dates=dates,
+                )
+                if total
+                else []
+            )
+
             if result.baseline:
                 dynamics.compare(result=result, data=data)
 
@@ -180,6 +190,7 @@ def topic_summary(
 ) -> dict[str, Any]:
     return dict(
         topic_id=str(rank.topic),
+        direction_id=str(rank.direction) if rank.direction else None,
         kind=rank.kind,
         status=rank.status,
         title=rank.title,
@@ -215,6 +226,7 @@ def details(
     if not result.activity or not result.ready:
         return data
 
+    data.pop("top_directions", None)
     topics = data.pop("top_topics")
 
     if not topics:
@@ -351,3 +363,40 @@ def evolution(
         )
 
     return data
+
+
+def direction_summaries(
+    *,
+    result: AnalyticsRs,
+    total: TopicRank,
+    dates: list[str],
+) -> list[dict[str, Any]]:
+    groups: dict[int, dict[str, Any]] = {}
+
+    for member in result.directions:
+        group = groups.setdefault(
+            member.direction,
+            dict(
+                direction_id=str(member.direction),
+                turns=0,
+                turns_by_bucket=[0] * len(dates),
+                topics=[],
+            ),
+        )
+        group["topics"].append(
+            dict(
+                topic_id=str(member.topic),
+                title=member.title,
+                status=member.status,
+                turns=member.turns,
+            )
+        )
+        group["turns"] += member.turns
+
+        for i, day in enumerate(dates):
+            group["turns_by_bucket"][i] += member.volume.get(day, 0)
+
+    for group in groups.values():
+        group["share"] = round(group["turns"] / total.turns, 6)
+
+    return list(groups.values())
