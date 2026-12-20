@@ -1,5 +1,6 @@
 import argparse
 import json
+from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
@@ -51,25 +52,30 @@ def summarize(
     return report
 
 
-def main() -> None:
-    verify()
+@dataclass(kw_only=True)
+class Dataset:
+    texts: list
+    panels: list
+    clean: list
+    vectors: list
+    changed: int
+    grades: dict
+    selections: list
+    reviewed: int
+    extra: list
+    header: str
 
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--cache", required=True, type=Path)
-    parser.add_argument("--review", action="store_true")
-    args = parser.parse_args()
 
-    _, panels, vectors = prepare(
-        cache=args.cache / "full.npz", start=3, count=6
-    )
+def dataset(*, cache: Path) -> Dataset:
+    _, panels, vectors = prepare(cache=cache / "full.npz", start=3, count=6)
 
     texts = [inputs(data=p) for p in panels]
     clean, updated, changed = clean_vectors(
-        texts=texts, vectors=vectors, cache=args.cache
+        texts=texts, vectors=vectors, cache=cache
     )
 
     _, keys, signature = review_set(
-        panels=panels, vectors=vectors, texts=texts, cache=args.cache
+        panels=panels, vectors=vectors, texts=texts, cache=cache
     )
 
     grades = read(
@@ -92,23 +98,52 @@ def main() -> None:
     extra = sorted(shown - grades.keys(), key=lambda x: digest(value=x))
     header = digest(value=(signature, extra))
 
-    if args.review:
-        print(header)
+    return Dataset(
+        texts=texts,
+        panels=panels,
+        clean=clean,
+        vectors=updated,
+        changed=changed,
+        grades=grades,
+        selections=selections,
+        reviewed=len(shown),
+        extra=extra,
+        header=header,
+    )
 
-        for n, (a, core) in enumerate(extra):
+
+def main() -> None:
+    verify()
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--cache", required=True, type=Path)
+    parser.add_argument("--review", action="store_true")
+    args = parser.parse_args()
+
+    data = dataset(cache=args.cache)
+
+    if args.review:
+        print(data.header)
+
+        for n, (a, core) in enumerate(data.extra):
             print(
-                n, " | ".join(" ".join(texts[a][i].split())[:90] for i in core)
+                n,
+                " | ".join(
+                    " ".join(data.texts[a][i].split())[:90] for i in core
+                ),
             )
 
         return
 
-    grades.update(read(path=Path("labels.txt"), keys=extra, signature=header))
+    data.grades.update(
+        read(path=Path("labels.txt"), keys=data.extra, signature=data.header)
+    )
 
     report = {
-        "changed": changed,
-        "reviewed": len(shown),
-        "new": len(extra),
-        "methods": summarize(selections=selections, grades=grades),
+        "changed": data.changed,
+        "reviewed": data.reviewed,
+        "new": len(data.extra),
+        "methods": summarize(selections=data.selections, grades=data.grades),
     }
 
     print(json.dumps(report, indent=2))
