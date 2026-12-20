@@ -1,0 +1,132 @@
+{
+  "counts": {
+    "anchor": 255,
+    "both": 491,
+    "both_overlap": 104,
+    "both_pairs": 495,
+    "cohort_turns": 1549,
+    "compact": 698,
+    "eligible": 995,
+    "fragment": 473,
+    "fragment_overlap": 116,
+    "fragment_pairs": 541,
+    "joined": 550,
+    "style": 734
+  },
+  "groups": {
+    "methods": {
+      "anchor": {
+        "available": 93,
+        "full": 3,
+        "judged_turns": 40,
+        "none": 8,
+        "partial": 1,
+        "reviewed": 12,
+        "shared_turns": 15
+      },
+      "both": {
+        "available": 103,
+        "full": 2,
+        "judged_turns": 29,
+        "none": 2,
+        "partial": 4,
+        "reviewed": 12,
+        "shared_turns": 17,
+        "unclear": 4
+      },
+      "compact": {
+        "available": 122,
+        "full": 3,
+        "judged_turns": 35,
+        "none": 6,
+        "partial": 2,
+        "reviewed": 12,
+        "shared_turns": 13,
+        "unclear": 1
+      },
+      "fragment": {
+        "available": 109,
+        "full": 2,
+        "judged_turns": 32,
+        "none": 1,
+        "partial": 5,
+        "reviewed": 12,
+        "shared_turns": 19,
+        "unclear": 4
+      },
+      "style": {
+        "available": 122,
+        "full": 1,
+        "judged_turns": 41,
+        "none": 5,
+        "partial": 4,
+        "reviewed": 12,
+        "shared_turns": 12,
+        "unclear": 2
+      }
+    },
+    "unique": 51
+  },
+  "pairs": {
+    "anchor": {
+      "+": 3,
+      "0": 1,
+      "?": 1,
+      "~": 2
+    },
+    "both": {
+      "+": 9,
+      "0": 4,
+      "?": 9,
+      "~": 5
+    },
+    "compact": {
+      "+": 15,
+      "0": 5,
+      "?": 19,
+      "~": 14
+    },
+    "context": {
+      "+": 15,
+      "0": 5,
+      "?": 18,
+      "~": 17
+    },
+    "fragment": {
+      "+": 9,
+      "0": 3,
+      "?": 10,
+      "~": 8
+    },
+    "lexical": {
+      "+": 14,
+      "0": 6,
+      "?": 13,
+      "~": 14
+    },
+    "style": {
+      "+": 14,
+      "0": 5,
+      "?": 18,
+      "~": 11
+    },
+    "supported": {
+      "+": 13,
+      "0": 4,
+      "?": 11,
+      "~": 10
+    },
+    "total": {
+      "+": 16,
+      "0": 7,
+      "?": 26,
+      "~": 19
+    },
+    "union": {
+      "+": 13,
+      "0": 3,
+      "?": 17,
+      "~": 14
+    }
+  }
+}

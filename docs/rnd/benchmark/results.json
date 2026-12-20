@@ -1,0 +1,4567 @@
+{
+  "device": "mps",
+  "inputs": {
+    "labels.tsv": "0d32506731e8e02053e00c41afb1fe36ad968d89ea0e3be237d6397702a84160",
+    "queries.tsv": "fbee3b32cc7c48c1de335487f6422b0006150d87c7e4a3773efd8dc616813fe3"
+  },
+  "dev": {
+    "fingerprint": "9b8bdd8765f3753826051b4af1d610b226906f55cd8a6cb68b25c436f4666fae",
+    "searchable": 1798,
+    "search": {
+      "fts": {
+        "n": 36,
+        "hit1": 12,
+        "hit5": 13,
+        "mrr100": 0.35405
+      },
+      "message": {
+        "n": 36,
+        "hit1": 21,
+        "hit5": 26,
+        "mrr100": 0.63768
+      },
+      "previous": {
+        "n": 36,
+        "hit1": 17,
+        "hit5": 28,
+        "mrr100": 0.60932
+      },
+      "trigrams": {
+        "n": 36,
+        "hit1": 14,
+        "hit5": 18,
+        "mrr100": 0.44075
+      },
+      "rrf": {
+        "n": 36,
+        "hit1": 18,
+        "hit5": 25,
+        "mrr100": 0.58286
+      },
+      "rrf3": {
+        "n": 36,
+        "hit1": 20,
+        "hit5": 26,
+        "mrr100": 0.6371
+      },
+      "lexical_boost": {
+        "n": 36,
+        "hit1": 23,
+        "hit5": 27,
+        "mrr100": 0.6753
+      },
+      "spelling": {
+        "n": 36,
+        "hit1": 21,
+        "hit5": 26,
+        "mrr100": 0.64624
+      },
+      "context": {
+        "n": 36,
+        "hit1": 22,
+        "hit5": 28,
+        "mrr100": 0.65735
+      },
+      "mix": {
+        "n": 36,
+        "hit1": 22,
+        "hit5": 27,
+        "mrr100": 0.6662
+      },
+      "mix_fts": {
+        "n": 36,
+        "hit1": 22,
+        "hit5": 27,
+        "mrr100": 0.66701
+      },
+      "message_preview": {
+        "n": 36,
+        "hit1": 21,
+        "hit5": 26,
+        "mrr100": 0.63007
+      },
+      "lexical_boost_preview": {
+        "n": 36,
+        "hit1": 23,
+        "hit5": 26,
+        "mrr100": 0.67006
+      },
+      "context_preview": {
+        "n": 36,
+        "hit1": 22,
+        "hit5": 25,
+        "mrr100": 0.64787
+      }
+    },
+    "by_query": {
+      "context": {
+        "fts": {
+          "n": 10,
+          "hit1": 0,
+          "hit5": 0,
+          "mrr100": 0.02361
+        },
+        "message": {
+          "n": 10,
+          "hit1": 2,
+          "hit5": 2,
+          "mrr100": 0.20897
+        },
+        "previous": {
+          "n": 10,
+          "hit1": 3,
+          "hit5": 4,
+          "mrr100": 0.3569
+        },
+        "trigrams": {
+          "n": 10,
+          "hit1": 0,
+          "hit5": 2,
+          "mrr100": 0.1
+        },
+        "rrf": {
+          "n": 10,
+          "hit1": 2,
+          "hit5": 2,
+          "mrr100": 0.20385
+        },
+        "rrf3": {
+          "n": 10,
+          "hit1": 2,
+          "hit5": 3,
+          "mrr100": 0.22934
+        },
+        "lexical_boost": {
+          "n": 10,
+          "hit1": 2,
+          "hit5": 2,
+          "mrr100": 0.20776
+        },
+        "spelling": {
+          "n": 10,
+          "hit1": 2,
+          "hit5": 2,
+          "mrr100": 0.20702
+        },
+        "context": {
+          "n": 10,
+          "hit1": 2,
+          "hit5": 3,
+          "mrr100": 0.23562
+        },
+        "mix": {
+          "n": 10,
+          "hit1": 2,
+          "hit5": 3,
+          "mrr100": 0.23435
+        },
+        "mix_fts": {
+          "n": 10,
+          "hit1": 2,
+          "hit5": 3,
+          "mrr100": 0.22916
+        },
+        "message_preview": {
+          "n": 10,
+          "hit1": 2,
+          "hit5": 3,
+          "mrr100": 0.22802
+        },
+        "lexical_boost_preview": {
+          "n": 10,
+          "hit1": 2,
+          "hit5": 3,
+          "mrr100": 0.22793
+        },
+        "context_preview": {
+          "n": 10,
+          "hit1": 2,
+          "hit5": 3,
+          "mrr100": 0.23484
+        }
+      },
+      "meaning": {
+        "fts": {
+          "n": 13,
+          "hit1": 1,
+          "hit5": 2,
+          "mrr100": 0.09231
+        },
+        "message": {
+          "n": 13,
+          "hit1": 9,
+          "hit5": 12,
+          "mrr100": 0.77179
+        },
+        "previous": {
+          "n": 13,
+          "hit1": 7,
+          "hit5": 12,
+          "mrr100": 0.69316
+        },
+        "trigrams": {
+          "n": 13,
+          "hit1": 1,
+          "hit5": 3,
+          "mrr100": 0.14361
+        },
+        "rrf": {
+          "n": 13,
+          "hit1": 5,
+          "hit5": 10,
+          "mrr100": 0.54701
+        },
+        "rrf3": {
+          "n": 13,
+          "hit1": 6,
+          "hit5": 11,
+          "mrr100": 0.65196
+        },
+        "lexical_boost": {
+          "n": 13,
+          "hit1": 9,
+          "hit5": 12,
+          "mrr100": 0.77179
+        },
+        "spelling": {
+          "n": 13,
+          "hit1": 7,
+          "hit5": 11,
+          "mrr100": 0.6688
+        },
+        "context": {
+          "n": 13,
+          "hit1": 9,
+          "hit5": 12,
+          "mrr100": 0.75449
+        },
+        "mix": {
+          "n": 13,
+          "hit1": 8,
+          "hit5": 11,
+          "mrr100": 0.71587
+        },
+        "mix_fts": {
+          "n": 13,
+          "hit1": 8,
+          "hit5": 11,
+          "mrr100": 0.70929
+        },
+        "message_preview": {
+          "n": 13,
+          "hit1": 9,
+          "hit5": 11,
+          "mrr100": 0.74432
+        },
+        "lexical_boost_preview": {
+          "n": 13,
+          "hit1": 9,
+          "hit5": 11,
+          "mrr100": 0.74432
+        },
+        "context_preview": {
+          "n": 13,
+          "hit1": 9,
+          "hit5": 10,
+          "mrr100": 0.7391
+        }
+      },
+      "terms": {
+        "fts": {
+          "n": 13,
+          "hit1": 11,
+          "hit5": 11,
+          "mrr100": 0.86996
+        },
+        "message": {
+          "n": 13,
+          "hit1": 10,
+          "hit5": 12,
+          "mrr100": 0.83333
+        },
+        "previous": {
+          "n": 13,
+          "hit1": 7,
+          "hit5": 12,
+          "mrr100": 0.71966
+        },
+        "trigrams": {
+          "n": 13,
+          "hit1": 13,
+          "hit5": 13,
+          "mrr100": 1.0
+        },
+        "rrf": {
+          "n": 13,
+          "hit1": 11,
+          "hit5": 13,
+          "mrr100": 0.91026
+        },
+        "rrf3": {
+          "n": 13,
+          "hit1": 12,
+          "hit5": 12,
+          "mrr100": 0.9359
+        },
+        "lexical_boost": {
+          "n": 13,
+          "hit1": 12,
+          "hit5": 13,
+          "mrr100": 0.93846
+        },
+        "spelling": {
+          "n": 13,
+          "hit1": 12,
+          "hit5": 13,
+          "mrr100": 0.96154
+        },
+        "context": {
+          "n": 13,
+          "hit1": 11,
+          "hit5": 13,
+          "mrr100": 0.88462
+        },
+        "mix": {
+          "n": 13,
+          "hit1": 12,
+          "hit5": 13,
+          "mrr100": 0.94872
+        },
+        "mix_fts": {
+          "n": 13,
+          "hit1": 12,
+          "hit5": 13,
+          "mrr100": 0.96154
+        },
+        "message_preview": {
+          "n": 13,
+          "hit1": 10,
+          "hit5": 12,
+          "mrr100": 0.82509
+        },
+        "lexical_boost_preview": {
+          "n": 13,
+          "hit1": 12,
+          "hit5": 12,
+          "mrr100": 0.9359
+        },
+        "context_preview": {
+          "n": 13,
+          "hit1": 11,
+          "hit5": 12,
+          "mrr100": 0.87436
+        }
+      }
+    },
+    "ranks": {
+      "fts": [
+        null,
+        1,
+        null,
+        1,
+        null,
+        null,
+        1,
+        1,
+        null,
+        null,
+        7,
+        null,
+        1,
+        null,
+        1,
+        8,
+        null,
+        1,
+        1,
+        null,
+        null,
+        null,
+        1,
+        5,
+        6,
+        null,
+        null,
+        null,
+        1,
+        null,
+        1,
+        9,
+        null,
+        1,
+        null,
+        null
+      ],
+      "message": [
+        1,
+        1,
+        null,
+        1,
+        3,
+        null,
+        1,
+        1,
+        1,
+        1,
+        6,
+        1,
+        1,
+        null,
+        3,
+        1,
+        2,
+        3,
+        1,
+        null,
+        1,
+        17,
+        1,
+        1,
+        1,
+        61,
+        null,
+        1,
+        1,
+        null,
+        1,
+        1,
+        5,
+        1,
+        1,
+        69
+      ],
+      "previous": [
+        1,
+        1,
+        null,
+        2,
+        9,
+        null,
+        1,
+        2,
+        1,
+        2,
+        2,
+        1,
+        2,
+        29,
+        45,
+        2,
+        1,
+        1,
+        2,
+        null,
+        1,
+        1,
+        3,
+        1,
+        1,
+        29,
+        null,
+        1,
+        1,
+        5,
+        1,
+        1,
+        5,
+        1,
+        2,
+        1
+      ],
+      "trigrams": [
+        null,
+        1,
+        null,
+        1,
+        9,
+        null,
+        1,
+        1,
+        null,
+        3,
+        1,
+        14,
+        1,
+        null,
+        1,
+        2,
+        null,
+        1,
+        1,
+        null,
+        4,
+        null,
+        1,
+        17,
+        1,
+        null,
+        null,
+        null,
+        1,
+        55,
+        1,
+        2,
+        89,
+        1,
+        78,
+        null
+      ],
+      "rrf": [
+        3,
+        1,
+        null,
+        1,
+        9,
+        null,
+        1,
+        1,
+        1,
+        3,
+        3,
+        3,
+        1,
+        null,
+        1,
+        1,
+        3,
+        1,
+        1,
+        null,
+        1,
+        26,
+        1,
+        1,
+        2,
+        null,
+        null,
+        2,
+        1,
+        null,
+        1,
+        1,
+        6,
+        1,
+        1,
+        null
+      ],
+      "rrf3": [
+        2,
+        1,
+        null,
+        1,
+        6,
+        null,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        1,
+        64,
+        6,
+        1,
+        2,
+        1,
+        1,
+        null,
+        1,
+        5,
+        1,
+        1,
+        1,
+        45,
+        null,
+        2,
+        1,
+        17,
+        1,
+        1,
+        4,
+        1,
+        1,
+        18
+      ],
+      "lexical_boost": [
+        1,
+        1,
+        null,
+        1,
+        3,
+        null,
+        1,
+        1,
+        1,
+        1,
+        5,
+        1,
+        1,
+        null,
+        1,
+        1,
+        2,
+        1,
+        1,
+        null,
+        1,
+        21,
+        1,
+        1,
+        1,
+        63,
+        null,
+        1,
+        1,
+        null,
+        1,
+        1,
+        5,
+        1,
+        1,
+        71
+      ],
+      "spelling": [
+        2,
+        1,
+        null,
+        1,
+        3,
+        null,
+        1,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        null,
+        1,
+        1,
+        4,
+        1,
+        1,
+        null,
+        1,
+        21,
+        1,
+        1,
+        1,
+        83,
+        null,
+        1,
+        1,
+        null,
+        1,
+        1,
+        9,
+        1,
+        2,
+        95
+      ],
+      "context": [
+        1,
+        1,
+        null,
+        1,
+        4,
+        null,
+        1,
+        1,
+        1,
+        1,
+        4,
+        1,
+        1,
+        72,
+        4,
+        1,
+        3,
+        1,
+        1,
+        null,
+        1,
+        4,
+        1,
+        1,
+        1,
+        39,
+        null,
+        1,
+        1,
+        40,
+        1,
+        1,
+        5,
+        1,
+        1,
+        15
+      ],
+      "mix": [
+        1,
+        1,
+        null,
+        1,
+        3,
+        null,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        77,
+        3,
+        1,
+        3,
+        1,
+        1,
+        null,
+        1,
+        4,
+        1,
+        1,
+        1,
+        46,
+        null,
+        1,
+        1,
+        35,
+        1,
+        1,
+        9,
+        1,
+        2,
+        17
+      ],
+      "mix_fts": [
+        1,
+        1,
+        null,
+        1,
+        3,
+        null,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        84,
+        2,
+        1,
+        4,
+        1,
+        1,
+        null,
+        1,
+        5,
+        1,
+        1,
+        1,
+        48,
+        null,
+        1,
+        1,
+        38,
+        1,
+        1,
+        9,
+        1,
+        2,
+        17
+      ],
+      "message_preview": [
+        1,
+        1,
+        null,
+        1,
+        5,
+        null,
+        1,
+        1,
+        1,
+        1,
+        7,
+        1,
+        1,
+        null,
+        4,
+        1,
+        3,
+        3,
+        1,
+        null,
+        1,
+        4,
+        1,
+        1,
+        1,
+        62,
+        null,
+        1,
+        1,
+        null,
+        1,
+        1,
+        7,
+        1,
+        1,
+        71
+      ],
+      "lexical_boost_preview": [
+        1,
+        1,
+        null,
+        1,
+        5,
+        null,
+        1,
+        1,
+        1,
+        1,
+        6,
+        1,
+        1,
+        null,
+        1,
+        1,
+        3,
+        1,
+        1,
+        null,
+        1,
+        4,
+        1,
+        1,
+        1,
+        64,
+        null,
+        1,
+        1,
+        null,
+        1,
+        1,
+        7,
+        1,
+        1,
+        73
+      ],
+      "context_preview": [
+        1,
+        1,
+        null,
+        1,
+        6,
+        null,
+        1,
+        1,
+        1,
+        1,
+        6,
+        1,
+        1,
+        72,
+        5,
+        1,
+        4,
+        1,
+        1,
+        null,
+        1,
+        4,
+        1,
+        1,
+        1,
+        39,
+        null,
+        1,
+        1,
+        40,
+        1,
+        1,
+        6,
+        1,
+        1,
+        17
+      ]
+    },
+    "joins": {
+      "unguarded": {
+        "tp": 88,
+        "tn": 3,
+        "fp": 10,
+        "fn": 12,
+        "macro_f1": 0.55159,
+        "precision": 0.89796,
+        "recall": 0.88,
+        "f1": 0.88889
+      },
+      "join15": {
+        "tp": 77,
+        "tn": 7,
+        "fp": 6,
+        "fn": 23,
+        "macro_f1": 0.58356,
+        "precision": 0.92771,
+        "recall": 0.77,
+        "f1": 0.84153
+      },
+      "join30": {
+        "tp": 83,
+        "tn": 4,
+        "fp": 9,
+        "fn": 17,
+        "macro_f1": 0.54994,
+        "precision": 0.90217,
+        "recall": 0.83,
+        "f1": 0.86458
+      },
+      "join60": {
+        "tp": 91,
+        "tn": 1,
+        "fp": 12,
+        "fn": 9,
+        "macro_f1": 0.49175,
+        "precision": 0.8835,
+        "recall": 0.91,
+        "f1": 0.89655
+      },
+      "join120": {
+        "tp": 92,
+        "tn": 1,
+        "fp": 12,
+        "fn": 8,
+        "macro_f1": 0.49643,
+        "precision": 0.88462,
+        "recall": 0.92,
+        "f1": 0.90196
+      }
+    },
+    "groups": {
+      "all": {
+        "tp": 1502,
+        "tn": 0,
+        "fp": 838,
+        "fn": 0,
+        "macro_f1": 0.39094,
+        "precision": 0.64188,
+        "recall": 1.0,
+        "f1": 0.78188
+      },
+      "gap15": {
+        "tp": 670,
+        "tn": 623,
+        "fp": 215,
+        "fn": 832,
+        "macro_f1": 0.55238,
+        "precision": 0.75706,
+        "recall": 0.44607,
+        "f1": 0.56137
+      },
+      "gap60": {
+        "tp": 1155,
+        "tn": 361,
+        "fp": 477,
+        "fn": 347,
+        "macro_f1": 0.60204,
+        "precision": 0.70772,
+        "recall": 0.76897,
+        "f1": 0.73708
+      },
+      "gap120": {
+        "tp": 1283,
+        "tn": 281,
+        "fp": 557,
+        "fn": 219,
+        "macro_f1": 0.59392,
+        "precision": 0.69728,
+        "recall": 0.85419,
+        "f1": 0.7678
+      },
+      "reply": {
+        "tp": 43,
+        "tn": 837,
+        "fp": 1,
+        "fn": 1459,
+        "macro_f1": 0.29488,
+        "precision": 0.97727,
+        "recall": 0.02863,
+        "f1": 0.05563
+      },
+      "turn30": {
+        "tp": 169,
+        "tn": 836,
+        "fp": 2,
+        "fn": 1333,
+        "macro_f1": 0.37903,
+        "precision": 0.9883,
+        "recall": 0.11252,
+        "f1": 0.20203
+      },
+      "bridge60": {
+        "tp": 1129,
+        "tn": 370,
+        "fp": 468,
+        "fn": 373,
+        "macro_f1": 0.59834,
+        "precision": 0.70695,
+        "recall": 0.75166,
+        "f1": 0.72862
+      },
+      "tiling": {
+        "tp": 789,
+        "tn": 527,
+        "fp": 311,
+        "fn": 713,
+        "macro_f1": 0.55684,
+        "precision": 0.71727,
+        "recall": 0.5253,
+        "f1": 0.60646
+      },
+      "tiling_plus": {
+        "tp": 862,
+        "tn": 513,
+        "fp": 325,
+        "fn": 640,
+        "macro_f1": 0.57822,
+        "precision": 0.7262,
+        "recall": 0.5739,
+        "f1": 0.64113
+      }
+    },
+    "context": {
+      "nearest": {
+        "anchors": 345,
+        "available": 1252,
+        "correct": 1036,
+        "unknown": 67,
+        "slots": 1380,
+        "p4": 0.75072
+      },
+      "time": {
+        "anchors": 345,
+        "available": 1252,
+        "correct": 1041,
+        "unknown": 65,
+        "slots": 1380,
+        "p4": 0.75435
+      },
+      "thread": {
+        "anchors": 345,
+        "available": 1252,
+        "correct": 1062,
+        "unknown": 71,
+        "slots": 1380,
+        "p4": 0.76957
+      },
+      "cosine": {
+        "anchors": 345,
+        "available": 1252,
+        "correct": 955,
+        "unknown": 108,
+        "slots": 1380,
+        "p4": 0.69203
+      },
+      "mixed": {
+        "anchors": 345,
+        "available": 1252,
+        "correct": 1083,
+        "unknown": 67,
+        "slots": 1380,
+        "p4": 0.78478
+      },
+      "adaptive": {
+        "anchors": 345,
+        "available": 1252,
+        "correct": 1084,
+        "unknown": 70,
+        "slots": 1380,
+        "p4": 0.78551
+      }
+    },
+    "by_window": {
+      "crowd": {
+        "joins": {
+          "unguarded": {
+            "tp": 12,
+            "tn": 0,
+            "fp": 3,
+            "fn": 0,
+            "macro_f1": 0.44444,
+            "precision": 0.8,
+            "recall": 1.0,
+            "f1": 0.88889
+          },
+          "join15": {
+            "tp": 9,
+            "tn": 1,
+            "fp": 2,
+            "fn": 3,
+            "macro_f1": 0.53416,
+            "precision": 0.81818,
+            "recall": 0.75,
+            "f1": 0.78261
+          },
+          "join30": {
+            "tp": 9,
+            "tn": 1,
+            "fp": 2,
+            "fn": 3,
+            "macro_f1": 0.53416,
+            "precision": 0.81818,
+            "recall": 0.75,
+            "f1": 0.78261
+          },
+          "join60": {
+            "tp": 9,
+            "tn": 1,
+            "fp": 2,
+            "fn": 3,
+            "macro_f1": 0.53416,
+            "precision": 0.81818,
+            "recall": 0.75,
+            "f1": 0.78261
+          },
+          "join120": {
+            "tp": 9,
+            "tn": 1,
+            "fp": 2,
+            "fn": 3,
+            "macro_f1": 0.53416,
+            "precision": 0.81818,
+            "recall": 0.75,
+            "f1": 0.78261
+          }
+        },
+        "groups": {
+          "all": {
+            "tp": 189,
+            "tn": 0,
+            "fp": 163,
+            "fn": 0,
+            "macro_f1": 0.34935,
+            "precision": 0.53693,
+            "recall": 1.0,
+            "f1": 0.69871
+          },
+          "gap15": {
+            "tp": 105,
+            "tn": 92,
+            "fp": 71,
+            "fn": 84,
+            "macro_f1": 0.55906,
+            "precision": 0.59659,
+            "recall": 0.55556,
+            "f1": 0.57534
+          },
+          "gap60": {
+            "tp": 171,
+            "tn": 45,
+            "fp": 118,
+            "fn": 18,
+            "macro_f1": 0.55686,
+            "precision": 0.5917,
+            "recall": 0.90476,
+            "f1": 0.71548
+          },
+          "gap120": {
+            "tp": 185,
+            "tn": 45,
+            "fp": 118,
+            "fn": 4,
+            "macro_f1": 0.58828,
+            "precision": 0.61056,
+            "recall": 0.97884,
+            "f1": 0.75203
+          },
+          "reply": {
+            "tp": 22,
+            "tn": 163,
+            "fp": 0,
+            "fn": 167,
+            "macro_f1": 0.43489,
+            "precision": 1.0,
+            "recall": 0.1164,
+            "f1": 0.20853
+          },
+          "turn30": {
+            "tp": 37,
+            "tn": 163,
+            "fp": 0,
+            "fn": 152,
+            "macro_f1": 0.50472,
+            "precision": 1.0,
+            "recall": 0.19577,
+            "f1": 0.32743
+          },
+          "bridge60": {
+            "tp": 160,
+            "tn": 59,
+            "fp": 104,
+            "fn": 29,
+            "macro_f1": 0.58826,
+            "precision": 0.60606,
+            "recall": 0.84656,
+            "f1": 0.7064
+          },
+          "tiling": {
+            "tp": 136,
+            "tn": 95,
+            "fp": 68,
+            "fn": 53,
+            "macro_f1": 0.65152,
+            "precision": 0.66667,
+            "recall": 0.71958,
+            "f1": 0.69211
+          },
+          "tiling_plus": {
+            "tp": 132,
+            "tn": 98,
+            "fp": 65,
+            "fn": 57,
+            "macro_f1": 0.65015,
+            "precision": 0.67005,
+            "recall": 0.69841,
+            "f1": 0.68394
+          }
+        },
+        "context": {
+          "nearest": {
+            "anchors": 55,
+            "available": 204,
+            "correct": 121,
+            "unknown": 24,
+            "slots": 220,
+            "p4": 0.55
+          },
+          "time": {
+            "anchors": 55,
+            "available": 204,
+            "correct": 124,
+            "unknown": 24,
+            "slots": 220,
+            "p4": 0.56364
+          },
+          "thread": {
+            "anchors": 55,
+            "available": 204,
+            "correct": 140,
+            "unknown": 25,
+            "slots": 220,
+            "p4": 0.63636
+          },
+          "cosine": {
+            "anchors": 55,
+            "available": 204,
+            "correct": 137,
+            "unknown": 46,
+            "slots": 220,
+            "p4": 0.62273
+          },
+          "mixed": {
+            "anchors": 55,
+            "available": 204,
+            "correct": 148,
+            "unknown": 25,
+            "slots": 220,
+            "p4": 0.67273
+          },
+          "adaptive": {
+            "anchors": 55,
+            "available": 204,
+            "correct": 152,
+            "unknown": 27,
+            "slots": 220,
+            "p4": 0.69091
+          }
+        }
+      },
+      "duo": {
+        "joins": {
+          "unguarded": {
+            "tp": 19,
+            "tn": 2,
+            "fp": 1,
+            "fn": 0,
+            "macro_f1": 0.88718,
+            "precision": 0.95,
+            "recall": 1.0,
+            "f1": 0.97436
+          },
+          "join15": {
+            "tp": 17,
+            "tn": 3,
+            "fp": 0,
+            "fn": 2,
+            "macro_f1": 0.84722,
+            "precision": 1.0,
+            "recall": 0.89474,
+            "f1": 0.94444
+          },
+          "join30": {
+            "tp": 19,
+            "tn": 2,
+            "fp": 1,
+            "fn": 0,
+            "macro_f1": 0.88718,
+            "precision": 0.95,
+            "recall": 1.0,
+            "f1": 0.97436
+          },
+          "join60": {
+            "tp": 19,
+            "tn": 0,
+            "fp": 3,
+            "fn": 0,
+            "macro_f1": 0.46341,
+            "precision": 0.86364,
+            "recall": 1.0,
+            "f1": 0.92683
+          },
+          "join120": {
+            "tp": 19,
+            "tn": 0,
+            "fp": 3,
+            "fn": 0,
+            "macro_f1": 0.46341,
+            "precision": 0.86364,
+            "recall": 1.0,
+            "f1": 0.92683
+          }
+        },
+        "groups": {
+          "all": {
+            "tp": 343,
+            "tn": 0,
+            "fp": 122,
+            "fn": 0,
+            "macro_f1": 0.4245,
+            "precision": 0.73763,
+            "recall": 1.0,
+            "f1": 0.84901
+          },
+          "gap15": {
+            "tp": 137,
+            "tn": 80,
+            "fp": 42,
+            "fn": 206,
+            "macro_f1": 0.45853,
+            "precision": 0.76536,
+            "recall": 0.39942,
+            "f1": 0.5249
+          },
+          "gap60": {
+            "tp": 267,
+            "tn": 0,
+            "fp": 122,
+            "fn": 76,
+            "macro_f1": 0.36475,
+            "precision": 0.68638,
+            "recall": 0.77843,
+            "f1": 0.72951
+          },
+          "gap120": {
+            "tp": 279,
+            "tn": 0,
+            "fp": 122,
+            "fn": 64,
+            "macro_f1": 0.375,
+            "precision": 0.69576,
+            "recall": 0.81341,
+            "f1": 0.75
+          },
+          "reply": {
+            "tp": 0,
+            "tn": 122,
+            "fp": 0,
+            "fn": 343,
+            "macro_f1": 0.20784,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "turn30": {
+            "tp": 29,
+            "tn": 122,
+            "fp": 0,
+            "fn": 314,
+            "macro_f1": 0.29659,
+            "precision": 1.0,
+            "recall": 0.08455,
+            "f1": 0.15591
+          },
+          "bridge60": {
+            "tp": 267,
+            "tn": 0,
+            "fp": 122,
+            "fn": 76,
+            "macro_f1": 0.36475,
+            "precision": 0.68638,
+            "recall": 0.77843,
+            "f1": 0.72951
+          },
+          "tiling": {
+            "tp": 130,
+            "tn": 76,
+            "fp": 46,
+            "fn": 213,
+            "macro_f1": 0.4354,
+            "precision": 0.73864,
+            "recall": 0.37901,
+            "f1": 0.50096
+          },
+          "tiling_plus": {
+            "tp": 152,
+            "tn": 78,
+            "fp": 44,
+            "fn": 191,
+            "macro_f1": 0.48149,
+            "precision": 0.77551,
+            "recall": 0.44315,
+            "f1": 0.56401
+          }
+        },
+        "context": {
+          "nearest": {
+            "anchors": 63,
+            "available": 236,
+            "correct": 222,
+            "unknown": 2,
+            "slots": 252,
+            "p4": 0.88095
+          },
+          "time": {
+            "anchors": 63,
+            "available": 236,
+            "correct": 222,
+            "unknown": 2,
+            "slots": 252,
+            "p4": 0.88095
+          },
+          "thread": {
+            "anchors": 63,
+            "available": 236,
+            "correct": 223,
+            "unknown": 2,
+            "slots": 252,
+            "p4": 0.88492
+          },
+          "cosine": {
+            "anchors": 63,
+            "available": 236,
+            "correct": 203,
+            "unknown": 0,
+            "slots": 252,
+            "p4": 0.80556
+          },
+          "mixed": {
+            "anchors": 63,
+            "available": 236,
+            "correct": 224,
+            "unknown": 2,
+            "slots": 252,
+            "p4": 0.88889
+          },
+          "adaptive": {
+            "anchors": 63,
+            "available": 236,
+            "correct": 224,
+            "unknown": 2,
+            "slots": 252,
+            "p4": 0.88889
+          }
+        }
+      },
+      "long": {
+        "joins": {
+          "unguarded": {
+            "tp": 15,
+            "tn": 0,
+            "fp": 3,
+            "fn": 7,
+            "macro_f1": 0.375,
+            "precision": 0.83333,
+            "recall": 0.68182,
+            "f1": 0.75
+          },
+          "join15": {
+            "tp": 14,
+            "tn": 0,
+            "fp": 3,
+            "fn": 8,
+            "macro_f1": 0.35897,
+            "precision": 0.82353,
+            "recall": 0.63636,
+            "f1": 0.71795
+          },
+          "join30": {
+            "tp": 15,
+            "tn": 0,
+            "fp": 3,
+            "fn": 7,
+            "macro_f1": 0.375,
+            "precision": 0.83333,
+            "recall": 0.68182,
+            "f1": 0.75
+          },
+          "join60": {
+            "tp": 20,
+            "tn": 0,
+            "fp": 3,
+            "fn": 2,
+            "macro_f1": 0.44444,
+            "precision": 0.86957,
+            "recall": 0.90909,
+            "f1": 0.88889
+          },
+          "join120": {
+            "tp": 21,
+            "tn": 0,
+            "fp": 3,
+            "fn": 1,
+            "macro_f1": 0.45652,
+            "precision": 0.875,
+            "recall": 0.95455,
+            "f1": 0.91304
+          }
+        },
+        "groups": {
+          "all": {
+            "tp": 272,
+            "tn": 0,
+            "fp": 149,
+            "fn": 0,
+            "macro_f1": 0.3925,
+            "precision": 0.64608,
+            "recall": 1.0,
+            "f1": 0.78499
+          },
+          "gap15": {
+            "tp": 152,
+            "tn": 148,
+            "fp": 1,
+            "fn": 120,
+            "macro_f1": 0.71256,
+            "precision": 0.99346,
+            "recall": 0.55882,
+            "f1": 0.71529
+          },
+          "gap60": {
+            "tp": 270,
+            "tn": 66,
+            "fp": 83,
+            "fn": 2,
+            "macro_f1": 0.73615,
+            "precision": 0.76487,
+            "recall": 0.99265,
+            "f1": 0.864
+          },
+          "gap120": {
+            "tp": 272,
+            "tn": 54,
+            "fp": 95,
+            "fn": 0,
+            "macro_f1": 0.69167,
+            "precision": 0.74114,
+            "recall": 1.0,
+            "f1": 0.85133
+          },
+          "reply": {
+            "tp": 9,
+            "tn": 149,
+            "fp": 0,
+            "fn": 263,
+            "macro_f1": 0.29763,
+            "precision": 1.0,
+            "recall": 0.03309,
+            "f1": 0.06406
+          },
+          "turn30": {
+            "tp": 35,
+            "tn": 149,
+            "fp": 0,
+            "fn": 237,
+            "macro_f1": 0.39251,
+            "precision": 1.0,
+            "recall": 0.12868,
+            "f1": 0.22801
+          },
+          "bridge60": {
+            "tp": 255,
+            "tn": 66,
+            "fp": 83,
+            "fn": 17,
+            "macro_f1": 0.70252,
+            "precision": 0.75444,
+            "recall": 0.9375,
+            "f1": 0.83607
+          },
+          "tiling": {
+            "tp": 152,
+            "tn": 135,
+            "fp": 14,
+            "fn": 120,
+            "macro_f1": 0.68119,
+            "precision": 0.91566,
+            "recall": 0.55882,
+            "f1": 0.69406
+          },
+          "tiling_plus": {
+            "tp": 142,
+            "tn": 98,
+            "fp": 51,
+            "fn": 130,
+            "macro_f1": 0.56532,
+            "precision": 0.73575,
+            "recall": 0.52206,
+            "f1": 0.61075
+          }
+        },
+        "context": {
+          "nearest": {
+            "anchors": 60,
+            "available": 222,
+            "correct": 200,
+            "unknown": 7,
+            "slots": 240,
+            "p4": 0.83333
+          },
+          "time": {
+            "anchors": 60,
+            "available": 222,
+            "correct": 202,
+            "unknown": 7,
+            "slots": 240,
+            "p4": 0.84167
+          },
+          "thread": {
+            "anchors": 60,
+            "available": 222,
+            "correct": 203,
+            "unknown": 7,
+            "slots": 240,
+            "p4": 0.84583
+          },
+          "cosine": {
+            "anchors": 60,
+            "available": 222,
+            "correct": 160,
+            "unknown": 16,
+            "slots": 240,
+            "p4": 0.66667
+          },
+          "mixed": {
+            "anchors": 60,
+            "available": 222,
+            "correct": 205,
+            "unknown": 5,
+            "slots": 240,
+            "p4": 0.85417
+          },
+          "adaptive": {
+            "anchors": 60,
+            "available": 222,
+            "correct": 206,
+            "unknown": 5,
+            "slots": 240,
+            "p4": 0.85833
+          }
+        }
+      },
+      "missing": {
+        "joins": {
+          "unguarded": {
+            "tp": 13,
+            "tn": 0,
+            "fp": 2,
+            "fn": 1,
+            "macro_f1": 0.44828,
+            "precision": 0.86667,
+            "recall": 0.92857,
+            "f1": 0.89655
+          },
+          "join15": {
+            "tp": 12,
+            "tn": 1,
+            "fp": 1,
+            "fn": 2,
+            "macro_f1": 0.64444,
+            "precision": 0.92308,
+            "recall": 0.85714,
+            "f1": 0.88889
+          },
+          "join30": {
+            "tp": 12,
+            "tn": 0,
+            "fp": 2,
+            "fn": 2,
+            "macro_f1": 0.42857,
+            "precision": 0.85714,
+            "recall": 0.85714,
+            "f1": 0.85714
+          },
+          "join60": {
+            "tp": 13,
+            "tn": 0,
+            "fp": 2,
+            "fn": 1,
+            "macro_f1": 0.44828,
+            "precision": 0.86667,
+            "recall": 0.92857,
+            "f1": 0.89655
+          },
+          "join120": {
+            "tp": 13,
+            "tn": 0,
+            "fp": 2,
+            "fn": 1,
+            "macro_f1": 0.44828,
+            "precision": 0.86667,
+            "recall": 0.92857,
+            "f1": 0.89655
+          }
+        },
+        "groups": {
+          "all": {
+            "tp": 164,
+            "tn": 0,
+            "fp": 79,
+            "fn": 0,
+            "macro_f1": 0.40295,
+            "precision": 0.6749,
+            "recall": 1.0,
+            "f1": 0.8059
+          },
+          "gap15": {
+            "tp": 45,
+            "tn": 59,
+            "fp": 20,
+            "fn": 119,
+            "macro_f1": 0.42608,
+            "precision": 0.69231,
+            "recall": 0.27439,
+            "f1": 0.39301
+          },
+          "gap60": {
+            "tp": 100,
+            "tn": 38,
+            "fp": 41,
+            "fn": 64,
+            "macro_f1": 0.53781,
+            "precision": 0.70922,
+            "recall": 0.60976,
+            "f1": 0.65574
+          },
+          "gap120": {
+            "tp": 156,
+            "tn": 3,
+            "fp": 76,
+            "fn": 8,
+            "macro_f1": 0.42727,
+            "precision": 0.67241,
+            "recall": 0.95122,
+            "f1": 0.78788
+          },
+          "reply": {
+            "tp": 1,
+            "tn": 79,
+            "fp": 0,
+            "fn": 163,
+            "macro_f1": 0.25217,
+            "precision": 1.0,
+            "recall": 0.0061,
+            "f1": 0.01212
+          },
+          "turn30": {
+            "tp": 18,
+            "tn": 78,
+            "fp": 1,
+            "fn": 146,
+            "macro_f1": 0.35579,
+            "precision": 0.94737,
+            "recall": 0.10976,
+            "f1": 0.19672
+          },
+          "bridge60": {
+            "tp": 115,
+            "tn": 38,
+            "fp": 41,
+            "fn": 49,
+            "macro_f1": 0.58829,
+            "precision": 0.73718,
+            "recall": 0.70122,
+            "f1": 0.71875
+          },
+          "tiling": {
+            "tp": 129,
+            "tn": 33,
+            "fp": 46,
+            "fn": 35,
+            "macro_f1": 0.60502,
+            "precision": 0.73714,
+            "recall": 0.78659,
+            "f1": 0.76106
+          },
+          "tiling_plus": {
+            "tp": 92,
+            "tn": 46,
+            "fp": 33,
+            "fn": 72,
+            "macro_f1": 0.55184,
+            "precision": 0.736,
+            "recall": 0.56098,
+            "f1": 0.63668
+          }
+        },
+        "context": {
+          "nearest": {
+            "anchors": 46,
+            "available": 158,
+            "correct": 129,
+            "unknown": 17,
+            "slots": 184,
+            "p4": 0.70109
+          },
+          "time": {
+            "anchors": 46,
+            "available": 158,
+            "correct": 130,
+            "unknown": 16,
+            "slots": 184,
+            "p4": 0.70652
+          },
+          "thread": {
+            "anchors": 46,
+            "available": 158,
+            "correct": 127,
+            "unknown": 19,
+            "slots": 184,
+            "p4": 0.69022
+          },
+          "cosine": {
+            "anchors": 46,
+            "available": 158,
+            "correct": 126,
+            "unknown": 18,
+            "slots": 184,
+            "p4": 0.68478
+          },
+          "mixed": {
+            "anchors": 46,
+            "available": 158,
+            "correct": 130,
+            "unknown": 19,
+            "slots": 184,
+            "p4": 0.70652
+          },
+          "adaptive": {
+            "anchors": 46,
+            "available": 158,
+            "correct": 130,
+            "unknown": 19,
+            "slots": 184,
+            "p4": 0.70652
+          }
+        }
+      },
+      "pause": {
+        "joins": {
+          "unguarded": {
+            "tp": 18,
+            "tn": 1,
+            "fp": 0,
+            "fn": 3,
+            "macro_f1": 0.66154,
+            "precision": 1.0,
+            "recall": 0.85714,
+            "f1": 0.92308
+          },
+          "join15": {
+            "tp": 15,
+            "tn": 1,
+            "fp": 0,
+            "fn": 6,
+            "macro_f1": 0.54167,
+            "precision": 1.0,
+            "recall": 0.71429,
+            "f1": 0.83333
+          },
+          "join30": {
+            "tp": 18,
+            "tn": 1,
+            "fp": 0,
+            "fn": 3,
+            "macro_f1": 0.66154,
+            "precision": 1.0,
+            "recall": 0.85714,
+            "f1": 0.92308
+          },
+          "join60": {
+            "tp": 19,
+            "tn": 0,
+            "fp": 1,
+            "fn": 2,
+            "macro_f1": 0.46341,
+            "precision": 0.95,
+            "recall": 0.90476,
+            "f1": 0.92683
+          },
+          "join120": {
+            "tp": 19,
+            "tn": 0,
+            "fp": 1,
+            "fn": 2,
+            "macro_f1": 0.46341,
+            "precision": 0.95,
+            "recall": 0.90476,
+            "f1": 0.92683
+          }
+        },
+        "groups": {
+          "all": {
+            "tp": 247,
+            "tn": 0,
+            "fp": 189,
+            "fn": 0,
+            "macro_f1": 0.36164,
+            "precision": 0.56651,
+            "recall": 1.0,
+            "f1": 0.72328
+          },
+          "gap15": {
+            "tp": 19,
+            "tn": 187,
+            "fp": 2,
+            "fn": 228,
+            "macro_f1": 0.3805,
+            "precision": 0.90476,
+            "recall": 0.07692,
+            "f1": 0.14179
+          },
+          "gap60": {
+            "tp": 60,
+            "tn": 182,
+            "fp": 7,
+            "fn": 187,
+            "macro_f1": 0.51725,
+            "precision": 0.89552,
+            "recall": 0.24291,
+            "f1": 0.38217
+          },
+          "gap120": {
+            "tp": 104,
+            "tn": 179,
+            "fp": 10,
+            "fn": 143,
+            "macro_f1": 0.63838,
+            "precision": 0.91228,
+            "recall": 0.42105,
+            "f1": 0.57618
+          },
+          "reply": {
+            "tp": 3,
+            "tn": 189,
+            "fp": 0,
+            "fn": 244,
+            "macro_f1": 0.31586,
+            "precision": 1.0,
+            "recall": 0.01215,
+            "f1": 0.024
+          },
+          "turn30": {
+            "tp": 25,
+            "tn": 189,
+            "fp": 0,
+            "fn": 222,
+            "macro_f1": 0.40691,
+            "precision": 1.0,
+            "recall": 0.10121,
+            "f1": 0.18382
+          },
+          "bridge60": {
+            "tp": 70,
+            "tn": 181,
+            "fp": 8,
+            "fn": 177,
+            "macro_f1": 0.54628,
+            "precision": 0.89744,
+            "recall": 0.2834,
+            "f1": 0.43077
+          },
+          "tiling": {
+            "tp": 112,
+            "tn": 118,
+            "fp": 71,
+            "fn": 135,
+            "macro_f1": 0.52743,
+            "precision": 0.61202,
+            "recall": 0.45344,
+            "f1": 0.52093
+          },
+          "tiling_plus": {
+            "tp": 168,
+            "tn": 142,
+            "fp": 47,
+            "fn": 79,
+            "macro_f1": 0.70998,
+            "precision": 0.7814,
+            "recall": 0.68016,
+            "f1": 0.72727
+          }
+        },
+        "context": {
+          "nearest": {
+            "anchors": 61,
+            "available": 208,
+            "correct": 186,
+            "unknown": 10,
+            "slots": 244,
+            "p4": 0.7623
+          },
+          "time": {
+            "anchors": 61,
+            "available": 208,
+            "correct": 185,
+            "unknown": 9,
+            "slots": 244,
+            "p4": 0.7582
+          },
+          "thread": {
+            "anchors": 61,
+            "available": 208,
+            "correct": 185,
+            "unknown": 9,
+            "slots": 244,
+            "p4": 0.7582
+          },
+          "cosine": {
+            "anchors": 61,
+            "available": 208,
+            "correct": 149,
+            "unknown": 20,
+            "slots": 244,
+            "p4": 0.61066
+          },
+          "mixed": {
+            "anchors": 61,
+            "available": 208,
+            "correct": 188,
+            "unknown": 10,
+            "slots": 244,
+            "p4": 0.77049
+          },
+          "adaptive": {
+            "anchors": 61,
+            "available": 208,
+            "correct": 186,
+            "unknown": 10,
+            "slots": 244,
+            "p4": 0.7623
+          }
+        }
+      },
+      "reply": {
+        "joins": {
+          "unguarded": {
+            "tp": 11,
+            "tn": 0,
+            "fp": 1,
+            "fn": 1,
+            "macro_f1": 0.45833,
+            "precision": 0.91667,
+            "recall": 0.91667,
+            "f1": 0.91667
+          },
+          "join15": {
+            "tp": 10,
+            "tn": 1,
+            "fp": 0,
+            "fn": 2,
+            "macro_f1": 0.70455,
+            "precision": 1.0,
+            "recall": 0.83333,
+            "f1": 0.90909
+          },
+          "join30": {
+            "tp": 10,
+            "tn": 0,
+            "fp": 1,
+            "fn": 2,
+            "macro_f1": 0.43478,
+            "precision": 0.90909,
+            "recall": 0.83333,
+            "f1": 0.86957
+          },
+          "join60": {
+            "tp": 11,
+            "tn": 0,
+            "fp": 1,
+            "fn": 1,
+            "macro_f1": 0.45833,
+            "precision": 0.91667,
+            "recall": 0.91667,
+            "f1": 0.91667
+          },
+          "join120": {
+            "tp": 11,
+            "tn": 0,
+            "fp": 1,
+            "fn": 1,
+            "macro_f1": 0.45833,
+            "precision": 0.91667,
+            "recall": 0.91667,
+            "f1": 0.91667
+          }
+        },
+        "groups": {
+          "all": {
+            "tp": 287,
+            "tn": 0,
+            "fp": 136,
+            "fn": 0,
+            "macro_f1": 0.40423,
+            "precision": 0.67849,
+            "recall": 1.0,
+            "f1": 0.80845
+          },
+          "gap15": {
+            "tp": 212,
+            "tn": 57,
+            "fp": 79,
+            "fn": 75,
+            "macro_f1": 0.57947,
+            "precision": 0.72852,
+            "recall": 0.73868,
+            "f1": 0.73356
+          },
+          "gap60": {
+            "tp": 287,
+            "tn": 30,
+            "fp": 106,
+            "fn": 0,
+            "macro_f1": 0.60278,
+            "precision": 0.73028,
+            "recall": 1.0,
+            "f1": 0.84412
+          },
+          "gap120": {
+            "tp": 287,
+            "tn": 0,
+            "fp": 136,
+            "fn": 0,
+            "macro_f1": 0.40423,
+            "precision": 0.67849,
+            "recall": 1.0,
+            "f1": 0.80845
+          },
+          "reply": {
+            "tp": 8,
+            "tn": 135,
+            "fp": 1,
+            "fn": 279,
+            "macro_f1": 0.27248,
+            "precision": 0.88889,
+            "recall": 0.02787,
+            "f1": 0.05405
+          },
+          "turn30": {
+            "tp": 25,
+            "tn": 135,
+            "fp": 1,
+            "fn": 262,
+            "macro_f1": 0.33316,
+            "precision": 0.96154,
+            "recall": 0.08711,
+            "f1": 0.15974
+          },
+          "bridge60": {
+            "tp": 262,
+            "tn": 26,
+            "fp": 110,
+            "fn": 25,
+            "macro_f1": 0.53661,
+            "precision": 0.7043,
+            "recall": 0.91289,
+            "f1": 0.79514
+          },
+          "tiling": {
+            "tp": 130,
+            "tn": 70,
+            "fp": 66,
+            "fn": 157,
+            "macro_f1": 0.46199,
+            "precision": 0.66327,
+            "recall": 0.45296,
+            "f1": 0.5383
+          },
+          "tiling_plus": {
+            "tp": 176,
+            "tn": 51,
+            "fp": 85,
+            "fn": 111,
+            "macro_f1": 0.49231,
+            "precision": 0.67433,
+            "recall": 0.61324,
+            "f1": 0.64234
+          }
+        },
+        "context": {
+          "nearest": {
+            "anchors": 60,
+            "available": 224,
+            "correct": 178,
+            "unknown": 7,
+            "slots": 240,
+            "p4": 0.74167
+          },
+          "time": {
+            "anchors": 60,
+            "available": 224,
+            "correct": 178,
+            "unknown": 7,
+            "slots": 240,
+            "p4": 0.74167
+          },
+          "thread": {
+            "anchors": 60,
+            "available": 224,
+            "correct": 184,
+            "unknown": 9,
+            "slots": 240,
+            "p4": 0.76667
+          },
+          "cosine": {
+            "anchors": 60,
+            "available": 224,
+            "correct": 180,
+            "unknown": 8,
+            "slots": 240,
+            "p4": 0.75
+          },
+          "mixed": {
+            "anchors": 60,
+            "available": 224,
+            "correct": 188,
+            "unknown": 6,
+            "slots": 240,
+            "p4": 0.78333
+          },
+          "adaptive": {
+            "anchors": 60,
+            "available": 224,
+            "correct": 186,
+            "unknown": 7,
+            "slots": 240,
+            "p4": 0.775
+          }
+        }
+      }
+    }
+  },
+  "selected": {
+    "search": "context",
+    "joins": "join120",
+    "groups": "gap60",
+    "context": "adaptive"
+  },
+  "test": {
+    "fingerprint": "ae99781126452aed4ade82f57412854282a79ce401641a5de80598e4970791f7",
+    "searchable": 1861,
+    "search": {
+      "fts": {
+        "n": 39,
+        "hit1": 14,
+        "hit5": 15,
+        "mrr100": 0.36752
+      },
+      "message": {
+        "n": 39,
+        "hit1": 24,
+        "hit5": 30,
+        "mrr100": 0.68313
+      },
+      "previous": {
+        "n": 39,
+        "hit1": 18,
+        "hit5": 29,
+        "mrr100": 0.596
+      },
+      "trigrams": {
+        "n": 39,
+        "hit1": 13,
+        "hit5": 16,
+        "mrr100": 0.36575
+      },
+      "rrf": {
+        "n": 39,
+        "hit1": 20,
+        "hit5": 28,
+        "mrr100": 0.59304
+      },
+      "rrf3": {
+        "n": 39,
+        "hit1": 23,
+        "hit5": 31,
+        "mrr100": 0.66129
+      },
+      "lexical_boost": {
+        "n": 39,
+        "hit1": 24,
+        "hit5": 30,
+        "mrr100": 0.67821
+      },
+      "spelling": {
+        "n": 39,
+        "hit1": 21,
+        "hit5": 29,
+        "mrr100": 0.63381
+      },
+      "context": {
+        "n": 39,
+        "hit1": 22,
+        "hit5": 31,
+        "mrr100": 0.66679
+      },
+      "mix": {
+        "n": 39,
+        "hit1": 23,
+        "hit5": 31,
+        "mrr100": 0.67672
+      },
+      "mix_fts": {
+        "n": 39,
+        "hit1": 23,
+        "hit5": 31,
+        "mrr100": 0.67646
+      },
+      "message_preview": {
+        "n": 39,
+        "hit1": 24,
+        "hit5": 32,
+        "mrr100": 0.70013
+      },
+      "lexical_boost_preview": {
+        "n": 39,
+        "hit1": 24,
+        "hit5": 32,
+        "mrr100": 0.69569
+      },
+      "context_preview": {
+        "n": 39,
+        "hit1": 22,
+        "hit5": 32,
+        "mrr100": 0.67261
+      }
+    },
+    "by_query": {
+      "context": {
+        "fts": {
+          "n": 10,
+          "hit1": 1,
+          "hit5": 1,
+          "mrr100": 0.10833
+        },
+        "message": {
+          "n": 10,
+          "hit1": 3,
+          "hit5": 4,
+          "mrr100": 0.35671
+        },
+        "previous": {
+          "n": 10,
+          "hit1": 4,
+          "hit5": 4,
+          "mrr100": 0.42889
+        },
+        "trigrams": {
+          "n": 10,
+          "hit1": 1,
+          "hit5": 2,
+          "mrr100": 0.14885
+        },
+        "rrf": {
+          "n": 10,
+          "hit1": 2,
+          "hit5": 3,
+          "mrr100": 0.2515
+        },
+        "rrf3": {
+          "n": 10,
+          "hit1": 3,
+          "hit5": 5,
+          "mrr100": 0.35711
+        },
+        "lexical_boost": {
+          "n": 10,
+          "hit1": 3,
+          "hit5": 4,
+          "mrr100": 0.34583
+        },
+        "spelling": {
+          "n": 10,
+          "hit1": 3,
+          "hit5": 4,
+          "mrr100": 0.34929
+        },
+        "context": {
+          "n": 10,
+          "hit1": 3,
+          "hit5": 5,
+          "mrr100": 0.3834
+        },
+        "mix": {
+          "n": 10,
+          "hit1": 3,
+          "hit5": 5,
+          "mrr100": 0.37754
+        },
+        "mix_fts": {
+          "n": 10,
+          "hit1": 3,
+          "hit5": 5,
+          "mrr100": 0.37652
+        },
+        "message_preview": {
+          "n": 10,
+          "hit1": 3,
+          "hit5": 6,
+          "mrr100": 0.43333
+        },
+        "lexical_boost_preview": {
+          "n": 10,
+          "hit1": 3,
+          "hit5": 6,
+          "mrr100": 0.42769
+        },
+        "context_preview": {
+          "n": 10,
+          "hit1": 3,
+          "hit5": 6,
+          "mrr100": 0.43227
+        }
+      },
+      "meaning": {
+        "fts": {
+          "n": 16,
+          "hit1": 0,
+          "hit5": 1,
+          "mrr100": 0.01562
+        },
+        "message": {
+          "n": 16,
+          "hit1": 9,
+          "hit5": 13,
+          "mrr100": 0.67657
+        },
+        "previous": {
+          "n": 16,
+          "hit1": 8,
+          "hit5": 13,
+          "mrr100": 0.65047
+        },
+        "trigrams": {
+          "n": 16,
+          "hit1": 0,
+          "hit5": 1,
+          "mrr100": 0.03597
+        },
+        "rrf": {
+          "n": 16,
+          "hit1": 6,
+          "hit5": 12,
+          "mrr100": 0.50709
+        },
+        "rrf3": {
+          "n": 16,
+          "hit1": 8,
+          "hit5": 13,
+          "mrr100": 0.61786
+        },
+        "lexical_boost": {
+          "n": 16,
+          "hit1": 9,
+          "hit5": 13,
+          "mrr100": 0.65573
+        },
+        "spelling": {
+          "n": 16,
+          "hit1": 7,
+          "hit5": 12,
+          "mrr100": 0.5766
+        },
+        "context": {
+          "n": 16,
+          "hit1": 9,
+          "hit5": 13,
+          "mrr100": 0.68567
+        },
+        "mix": {
+          "n": 16,
+          "hit1": 9,
+          "hit5": 13,
+          "mrr100": 0.66354
+        },
+        "mix_fts": {
+          "n": 16,
+          "hit1": 8,
+          "hit5": 13,
+          "mrr100": 0.63229
+        },
+        "message_preview": {
+          "n": 16,
+          "hit1": 9,
+          "hit5": 13,
+          "mrr100": 0.67322
+        },
+        "lexical_boost_preview": {
+          "n": 16,
+          "hit1": 9,
+          "hit5": 13,
+          "mrr100": 0.64718
+        },
+        "context_preview": {
+          "n": 16,
+          "hit1": 9,
+          "hit5": 13,
+          "mrr100": 0.67974
+        }
+      },
+      "terms": {
+        "fts": {
+          "n": 13,
+          "hit1": 13,
+          "hit5": 13,
+          "mrr100": 1.0
+        },
+        "message": {
+          "n": 13,
+          "hit1": 12,
+          "hit5": 13,
+          "mrr100": 0.94231
+        },
+        "previous": {
+          "n": 13,
+          "hit1": 6,
+          "hit5": 12,
+          "mrr100": 0.65751
+        },
+        "trigrams": {
+          "n": 13,
+          "hit1": 12,
+          "hit5": 13,
+          "mrr100": 0.93846
+        },
+        "rrf": {
+          "n": 13,
+          "hit1": 12,
+          "hit5": 13,
+          "mrr100": 0.96154
+        },
+        "rrf3": {
+          "n": 13,
+          "hit1": 12,
+          "hit5": 13,
+          "mrr100": 0.94872
+        },
+        "lexical_boost": {
+          "n": 13,
+          "hit1": 12,
+          "hit5": 13,
+          "mrr100": 0.96154
+        },
+        "spelling": {
+          "n": 13,
+          "hit1": 11,
+          "hit5": 13,
+          "mrr100": 0.92308
+        },
+        "context": {
+          "n": 13,
+          "hit1": 10,
+          "hit5": 13,
+          "mrr100": 0.86154
+        },
+        "mix": {
+          "n": 13,
+          "hit1": 11,
+          "hit5": 13,
+          "mrr100": 0.92308
+        },
+        "mix_fts": {
+          "n": 13,
+          "hit1": 12,
+          "hit5": 13,
+          "mrr100": 0.96154
+        },
+        "message_preview": {
+          "n": 13,
+          "hit1": 12,
+          "hit5": 13,
+          "mrr100": 0.93846
+        },
+        "lexical_boost_preview": {
+          "n": 13,
+          "hit1": 12,
+          "hit5": 13,
+          "mrr100": 0.96154
+        },
+        "context_preview": {
+          "n": 13,
+          "hit1": 10,
+          "hit5": 13,
+          "mrr100": 0.84872
+        }
+      }
+    },
+    "ranks": {
+      "fts": [
+        1,
+        null,
+        12,
+        1,
+        1,
+        null,
+        null,
+        null,
+        1,
+        null,
+        null,
+        1,
+        null,
+        null,
+        null,
+        null,
+        1,
+        null,
+        null,
+        1,
+        null,
+        null,
+        1,
+        null,
+        1,
+        null,
+        null,
+        1,
+        null,
+        null,
+        1,
+        4,
+        null,
+        null,
+        1,
+        null,
+        null,
+        1,
+        1
+      ],
+      "message": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        3,
+        26,
+        1,
+        1,
+        41,
+        1,
+        7,
+        2,
+        null,
+        1,
+        1,
+        null,
+        82,
+        4,
+        1,
+        2,
+        1,
+        null,
+        1,
+        1,
+        1,
+        1,
+        1,
+        null,
+        1,
+        1,
+        11,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1
+      ],
+      "previous": [
+        2,
+        3,
+        15,
+        2,
+        1,
+        2,
+        6,
+        11,
+        1,
+        1,
+        8,
+        1,
+        1,
+        1,
+        27,
+        1,
+        1,
+        null,
+        40,
+        21,
+        2,
+        1,
+        3,
+        null,
+        1,
+        1,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        54,
+        1,
+        3,
+        1,
+        3,
+        3,
+        1
+      ],
+      "trigrams": [
+        1,
+        null,
+        10,
+        1,
+        1,
+        null,
+        66,
+        null,
+        1,
+        76,
+        null,
+        1,
+        null,
+        66,
+        null,
+        null,
+        5,
+        null,
+        null,
+        1,
+        null,
+        null,
+        1,
+        null,
+        1,
+        null,
+        null,
+        1,
+        34,
+        null,
+        1,
+        2,
+        25,
+        56,
+        1,
+        1,
+        null,
+        1,
+        3
+      ],
+      "rrf": [
+        1,
+        3,
+        1,
+        1,
+        1,
+        8,
+        9,
+        26,
+        1,
+        1,
+        null,
+        1,
+        13,
+        4,
+        null,
+        1,
+        1,
+        null,
+        null,
+        2,
+        1,
+        3,
+        1,
+        null,
+        1,
+        3,
+        2,
+        1,
+        1,
+        null,
+        1,
+        1,
+        13,
+        1,
+        1,
+        4,
+        5,
+        1,
+        1
+      ],
+      "rrf3": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        5,
+        13,
+        1,
+        1,
+        17,
+        1,
+        4,
+        3,
+        59,
+        1,
+        1,
+        null,
+        null,
+        3,
+        1,
+        1,
+        1,
+        null,
+        1,
+        3,
+        2,
+        1,
+        1,
+        16,
+        1,
+        1,
+        24,
+        1,
+        1,
+        1,
+        3,
+        1,
+        1
+      ],
+      "lexical_boost": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        4,
+        26,
+        1,
+        1,
+        41,
+        1,
+        8,
+        3,
+        null,
+        1,
+        1,
+        null,
+        82,
+        2,
+        1,
+        2,
+        1,
+        null,
+        1,
+        1,
+        1,
+        1,
+        1,
+        null,
+        1,
+        1,
+        12,
+        1,
+        1,
+        1,
+        3,
+        1,
+        1
+      ],
+      "spelling": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        6,
+        4,
+        28,
+        1,
+        2,
+        43,
+        1,
+        10,
+        3,
+        null,
+        1,
+        2,
+        null,
+        null,
+        2,
+        1,
+        3,
+        1,
+        null,
+        1,
+        2,
+        1,
+        1,
+        1,
+        null,
+        1,
+        1,
+        7,
+        1,
+        1,
+        1,
+        3,
+        1,
+        1
+      ],
+      "context": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        3,
+        14,
+        1,
+        1,
+        19,
+        1,
+        3,
+        2,
+        72,
+        1,
+        1,
+        null,
+        75,
+        5,
+        1,
+        2,
+        2,
+        null,
+        1,
+        1,
+        1,
+        1,
+        1,
+        11,
+        1,
+        1,
+        16,
+        1,
+        1,
+        1,
+        2,
+        2,
+        1
+      ],
+      "mix": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        4,
+        15,
+        1,
+        1,
+        20,
+        1,
+        3,
+        3,
+        98,
+        1,
+        2,
+        null,
+        null,
+        2,
+        1,
+        2,
+        1,
+        null,
+        1,
+        1,
+        1,
+        1,
+        1,
+        11,
+        1,
+        1,
+        11,
+        1,
+        1,
+        1,
+        3,
+        1,
+        1
+      ],
+      "mix_fts": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        4,
+        15,
+        1,
+        1,
+        20,
+        1,
+        3,
+        3,
+        null,
+        1,
+        1,
+        null,
+        null,
+        2,
+        1,
+        2,
+        1,
+        null,
+        1,
+        2,
+        1,
+        1,
+        1,
+        11,
+        1,
+        1,
+        11,
+        1,
+        1,
+        1,
+        3,
+        1,
+        1
+      ],
+      "message_preview": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        5,
+        4,
+        28,
+        1,
+        1,
+        42,
+        1,
+        2,
+        2,
+        null,
+        1,
+        1,
+        null,
+        83,
+        5,
+        1,
+        2,
+        1,
+        null,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        12,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1
+      ],
+      "lexical_boost_preview": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        5,
+        5,
+        28,
+        1,
+        1,
+        42,
+        1,
+        2,
+        4,
+        null,
+        1,
+        1,
+        null,
+        83,
+        2,
+        1,
+        2,
+        1,
+        null,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        13,
+        1,
+        1,
+        1,
+        3,
+        1,
+        1
+      ],
+      "context_preview": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        4,
+        16,
+        1,
+        1,
+        20,
+        1,
+        2,
+        2,
+        72,
+        1,
+        1,
+        null,
+        75,
+        5,
+        1,
+        2,
+        3,
+        null,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        17,
+        1,
+        1,
+        1,
+        2,
+        2,
+        1
+      ]
+    },
+    "joins": {
+      "unguarded": {
+        "tp": 103,
+        "tn": 5,
+        "fp": 7,
+        "fn": 5,
+        "macro_f1": 0.69975,
+        "precision": 0.93636,
+        "recall": 0.9537,
+        "f1": 0.94495
+      },
+      "join15": {
+        "tp": 73,
+        "tn": 9,
+        "fp": 3,
+        "fn": 35,
+        "macro_f1": 0.55745,
+        "precision": 0.96053,
+        "recall": 0.67593,
+        "f1": 0.79348
+      },
+      "join30": {
+        "tp": 96,
+        "tn": 8,
+        "fp": 4,
+        "fn": 12,
+        "macro_f1": 0.71154,
+        "precision": 0.96,
+        "recall": 0.88889,
+        "f1": 0.92308
+      },
+      "join60": {
+        "tp": 97,
+        "tn": 6,
+        "fp": 6,
+        "fn": 11,
+        "macro_f1": 0.66661,
+        "precision": 0.94175,
+        "recall": 0.89815,
+        "f1": 0.91943
+      },
+      "join120": {
+        "tp": 99,
+        "tn": 6,
+        "fp": 6,
+        "fn": 9,
+        "macro_f1": 0.68701,
+        "precision": 0.94286,
+        "recall": 0.91667,
+        "f1": 0.92958
+      }
+    },
+    "groups": {
+      "all": {
+        "tp": 1752,
+        "tn": 0,
+        "fp": 618,
+        "fn": 0,
+        "macro_f1": 0.42504,
+        "precision": 0.73924,
+        "recall": 1.0,
+        "f1": 0.85007
+      },
+      "gap15": {
+        "tp": 731,
+        "tn": 513,
+        "fp": 105,
+        "fn": 1021,
+        "macro_f1": 0.52084,
+        "precision": 0.8744,
+        "recall": 0.41724,
+        "f1": 0.56491
+      },
+      "gap60": {
+        "tp": 1428,
+        "tn": 254,
+        "fp": 364,
+        "fn": 324,
+        "macro_f1": 0.61531,
+        "precision": 0.79688,
+        "recall": 0.81507,
+        "f1": 0.80587
+      },
+      "gap120": {
+        "tp": 1534,
+        "tn": 194,
+        "fp": 424,
+        "fn": 218,
+        "macro_f1": 0.60183,
+        "precision": 0.78345,
+        "recall": 0.87557,
+        "f1": 0.82695
+      },
+      "reply": {
+        "tp": 37,
+        "tn": 606,
+        "fp": 12,
+        "fn": 1715,
+        "macro_f1": 0.22674,
+        "precision": 0.7551,
+        "recall": 0.02112,
+        "f1": 0.04109
+      },
+      "turn30": {
+        "tp": 219,
+        "tn": 590,
+        "fp": 28,
+        "fn": 1533,
+        "macro_f1": 0.3248,
+        "precision": 0.88664,
+        "recall": 0.125,
+        "f1": 0.21911
+      },
+      "bridge60": {
+        "tp": 1402,
+        "tn": 299,
+        "fp": 319,
+        "fn": 350,
+        "macro_f1": 0.63968,
+        "precision": 0.81464,
+        "recall": 0.80023,
+        "f1": 0.80737
+      },
+      "tiling": {
+        "tp": 889,
+        "tn": 375,
+        "fp": 243,
+        "fn": 863,
+        "macro_f1": 0.5103,
+        "precision": 0.78534,
+        "recall": 0.50742,
+        "f1": 0.6165
+      },
+      "tiling_plus": {
+        "tp": 1182,
+        "tn": 304,
+        "fp": 314,
+        "fn": 570,
+        "macro_f1": 0.56767,
+        "precision": 0.79011,
+        "recall": 0.67466,
+        "f1": 0.72783
+      }
+    },
+    "context": {
+      "nearest": {
+        "anchors": 348,
+        "available": 1290,
+        "correct": 1135,
+        "unknown": 77,
+        "slots": 1392,
+        "p4": 0.81537
+      },
+      "time": {
+        "anchors": 348,
+        "available": 1290,
+        "correct": 1136,
+        "unknown": 73,
+        "slots": 1392,
+        "p4": 0.81609
+      },
+      "thread": {
+        "anchors": 348,
+        "available": 1290,
+        "correct": 1133,
+        "unknown": 65,
+        "slots": 1392,
+        "p4": 0.81394
+      },
+      "cosine": {
+        "anchors": 348,
+        "available": 1290,
+        "correct": 1019,
+        "unknown": 83,
+        "slots": 1392,
+        "p4": 0.73204
+      },
+      "mixed": {
+        "anchors": 348,
+        "available": 1290,
+        "correct": 1141,
+        "unknown": 65,
+        "slots": 1392,
+        "p4": 0.81968
+      },
+      "adaptive": {
+        "anchors": 348,
+        "available": 1290,
+        "correct": 1146,
+        "unknown": 67,
+        "slots": 1392,
+        "p4": 0.82328
+      }
+    },
+    "by_window": {
+      "crowd": {
+        "joins": {
+          "unguarded": {
+            "tp": 12,
+            "tn": 1,
+            "fp": 0,
+            "fn": 0,
+            "macro_f1": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "join15": {
+            "tp": 7,
+            "tn": 1,
+            "fp": 0,
+            "fn": 5,
+            "macro_f1": 0.51128,
+            "precision": 1.0,
+            "recall": 0.58333,
+            "f1": 0.73684
+          },
+          "join30": {
+            "tp": 11,
+            "tn": 1,
+            "fp": 0,
+            "fn": 1,
+            "macro_f1": 0.81159,
+            "precision": 1.0,
+            "recall": 0.91667,
+            "f1": 0.95652
+          },
+          "join60": {
+            "tp": 11,
+            "tn": 0,
+            "fp": 1,
+            "fn": 1,
+            "macro_f1": 0.45833,
+            "precision": 0.91667,
+            "recall": 0.91667,
+            "f1": 0.91667
+          },
+          "join120": {
+            "tp": 11,
+            "tn": 0,
+            "fp": 1,
+            "fn": 1,
+            "macro_f1": 0.45833,
+            "precision": 0.91667,
+            "recall": 0.91667,
+            "f1": 0.91667
+          }
+        },
+        "groups": {
+          "all": {
+            "tp": 336,
+            "tn": 0,
+            "fp": 71,
+            "fn": 0,
+            "macro_f1": 0.45222,
+            "precision": 0.82555,
+            "recall": 1.0,
+            "f1": 0.90444
+          },
+          "gap15": {
+            "tp": 151,
+            "tn": 62,
+            "fp": 9,
+            "fn": 185,
+            "macro_f1": 0.4994,
+            "precision": 0.94375,
+            "recall": 0.4494,
+            "f1": 0.60887
+          },
+          "gap60": {
+            "tp": 336,
+            "tn": 33,
+            "fp": 38,
+            "fn": 0,
+            "macro_f1": 0.79055,
+            "precision": 0.8984,
+            "recall": 1.0,
+            "f1": 0.94648
+          },
+          "gap120": {
+            "tp": 336,
+            "tn": 0,
+            "fp": 71,
+            "fn": 0,
+            "macro_f1": 0.45222,
+            "precision": 0.82555,
+            "recall": 1.0,
+            "f1": 0.90444
+          },
+          "reply": {
+            "tp": 8,
+            "tn": 70,
+            "fp": 1,
+            "fn": 328,
+            "macro_f1": 0.17244,
+            "precision": 0.88889,
+            "recall": 0.02381,
+            "f1": 0.04638
+          },
+          "turn30": {
+            "tp": 24,
+            "tn": 68,
+            "fp": 3,
+            "fn": 312,
+            "macro_f1": 0.21689,
+            "precision": 0.88889,
+            "recall": 0.07143,
+            "f1": 0.13223
+          },
+          "bridge60": {
+            "tp": 315,
+            "tn": 36,
+            "fp": 35,
+            "fn": 21,
+            "macro_f1": 0.74043,
+            "precision": 0.9,
+            "recall": 0.9375,
+            "f1": 0.91837
+          },
+          "tiling": {
+            "tp": 153,
+            "tn": 58,
+            "fp": 13,
+            "fn": 183,
+            "macro_f1": 0.49068,
+            "precision": 0.92169,
+            "recall": 0.45536,
+            "f1": 0.60956
+          },
+          "tiling_plus": {
+            "tp": 280,
+            "tn": 43,
+            "fp": 28,
+            "fn": 56,
+            "macro_f1": 0.68772,
+            "precision": 0.90909,
+            "recall": 0.83333,
+            "f1": 0.86957
+          }
+        },
+        "context": {
+          "nearest": {
+            "anchors": 59,
+            "available": 218,
+            "correct": 194,
+            "unknown": 18,
+            "slots": 236,
+            "p4": 0.82203
+          },
+          "time": {
+            "anchors": 59,
+            "available": 218,
+            "correct": 194,
+            "unknown": 18,
+            "slots": 236,
+            "p4": 0.82203
+          },
+          "thread": {
+            "anchors": 59,
+            "available": 218,
+            "correct": 193,
+            "unknown": 16,
+            "slots": 236,
+            "p4": 0.8178
+          },
+          "cosine": {
+            "anchors": 59,
+            "available": 218,
+            "correct": 186,
+            "unknown": 20,
+            "slots": 236,
+            "p4": 0.78814
+          },
+          "mixed": {
+            "anchors": 59,
+            "available": 218,
+            "correct": 195,
+            "unknown": 17,
+            "slots": 236,
+            "p4": 0.82627
+          },
+          "adaptive": {
+            "anchors": 59,
+            "available": 218,
+            "correct": 197,
+            "unknown": 17,
+            "slots": 236,
+            "p4": 0.83475
+          }
+        }
+      },
+      "duo": {
+        "joins": {
+          "unguarded": {
+            "tp": 25,
+            "tn": 0,
+            "fp": 1,
+            "fn": 0,
+            "macro_f1": 0.4902,
+            "precision": 0.96154,
+            "recall": 1.0,
+            "f1": 0.98039
+          },
+          "join15": {
+            "tp": 22,
+            "tn": 1,
+            "fp": 0,
+            "fn": 3,
+            "macro_f1": 0.66809,
+            "precision": 1.0,
+            "recall": 0.88,
+            "f1": 0.93617
+          },
+          "join30": {
+            "tp": 25,
+            "tn": 1,
+            "fp": 0,
+            "fn": 0,
+            "macro_f1": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "join60": {
+            "tp": 25,
+            "tn": 1,
+            "fp": 0,
+            "fn": 0,
+            "macro_f1": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "join120": {
+            "tp": 25,
+            "tn": 1,
+            "fp": 0,
+            "fn": 0,
+            "macro_f1": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "groups": {
+          "all": {
+            "tp": 397,
+            "tn": 0,
+            "fp": 54,
+            "fn": 0,
+            "macro_f1": 0.46816,
+            "precision": 0.88027,
+            "recall": 1.0,
+            "f1": 0.93632
+          },
+          "gap15": {
+            "tp": 253,
+            "tn": 40,
+            "fp": 14,
+            "fn": 144,
+            "macro_f1": 0.54909,
+            "precision": 0.94757,
+            "recall": 0.63728,
+            "f1": 0.76205
+          },
+          "gap60": {
+            "tp": 397,
+            "tn": 0,
+            "fp": 54,
+            "fn": 0,
+            "macro_f1": 0.46816,
+            "precision": 0.88027,
+            "recall": 1.0,
+            "f1": 0.93632
+          },
+          "gap120": {
+            "tp": 397,
+            "tn": 0,
+            "fp": 54,
+            "fn": 0,
+            "macro_f1": 0.46816,
+            "precision": 0.88027,
+            "recall": 1.0,
+            "f1": 0.93632
+          },
+          "reply": {
+            "tp": 1,
+            "tn": 54,
+            "fp": 0,
+            "fn": 396,
+            "macro_f1": 0.10966,
+            "precision": 1.0,
+            "recall": 0.00252,
+            "f1": 0.00503
+          },
+          "turn30": {
+            "tp": 63,
+            "tn": 54,
+            "fp": 0,
+            "fn": 334,
+            "macro_f1": 0.25913,
+            "precision": 1.0,
+            "recall": 0.15869,
+            "f1": 0.27391
+          },
+          "bridge60": {
+            "tp": 397,
+            "tn": 0,
+            "fp": 54,
+            "fn": 0,
+            "macro_f1": 0.46816,
+            "precision": 0.88027,
+            "recall": 1.0,
+            "f1": 0.93632
+          },
+          "tiling": {
+            "tp": 152,
+            "tn": 30,
+            "fp": 24,
+            "fn": 245,
+            "macro_f1": 0.35646,
+            "precision": 0.86364,
+            "recall": 0.38287,
+            "f1": 0.53054
+          },
+          "tiling_plus": {
+            "tp": 194,
+            "tn": 43,
+            "fp": 11,
+            "fn": 203,
+            "macro_f1": 0.46559,
+            "precision": 0.94634,
+            "recall": 0.48866,
+            "f1": 0.64452
+          }
+        },
+        "context": {
+          "nearest": {
+            "anchors": 62,
+            "available": 234,
+            "correct": 224,
+            "unknown": 7,
+            "slots": 248,
+            "p4": 0.90323
+          },
+          "time": {
+            "anchors": 62,
+            "available": 234,
+            "correct": 224,
+            "unknown": 7,
+            "slots": 248,
+            "p4": 0.90323
+          },
+          "thread": {
+            "anchors": 62,
+            "available": 234,
+            "correct": 226,
+            "unknown": 7,
+            "slots": 248,
+            "p4": 0.91129
+          },
+          "cosine": {
+            "anchors": 62,
+            "available": 234,
+            "correct": 213,
+            "unknown": 12,
+            "slots": 248,
+            "p4": 0.85887
+          },
+          "mixed": {
+            "anchors": 62,
+            "available": 234,
+            "correct": 227,
+            "unknown": 7,
+            "slots": 248,
+            "p4": 0.91532
+          },
+          "adaptive": {
+            "anchors": 62,
+            "available": 234,
+            "correct": 227,
+            "unknown": 7,
+            "slots": 248,
+            "p4": 0.91532
+          }
+        }
+      },
+      "long": {
+        "joins": {
+          "unguarded": {
+            "tp": 13,
+            "tn": 1,
+            "fp": 0,
+            "fn": 1,
+            "macro_f1": 0.81481,
+            "precision": 1.0,
+            "recall": 0.92857,
+            "f1": 0.96296
+          },
+          "join15": {
+            "tp": 8,
+            "tn": 1,
+            "fp": 0,
+            "fn": 6,
+            "macro_f1": 0.48864,
+            "precision": 1.0,
+            "recall": 0.57143,
+            "f1": 0.72727
+          },
+          "join30": {
+            "tp": 11,
+            "tn": 1,
+            "fp": 0,
+            "fn": 3,
+            "macro_f1": 0.64,
+            "precision": 1.0,
+            "recall": 0.78571,
+            "f1": 0.88
+          },
+          "join60": {
+            "tp": 11,
+            "tn": 0,
+            "fp": 1,
+            "fn": 3,
+            "macro_f1": 0.42308,
+            "precision": 0.91667,
+            "recall": 0.78571,
+            "f1": 0.84615
+          },
+          "join120": {
+            "tp": 12,
+            "tn": 0,
+            "fp": 1,
+            "fn": 2,
+            "macro_f1": 0.44444,
+            "precision": 0.92308,
+            "recall": 0.85714,
+            "f1": 0.88889
+          }
+        },
+        "groups": {
+          "all": {
+            "tp": 314,
+            "tn": 0,
+            "fp": 121,
+            "fn": 0,
+            "macro_f1": 0.41923,
+            "precision": 0.72184,
+            "recall": 1.0,
+            "f1": 0.83845
+          },
+          "gap15": {
+            "tp": 89,
+            "tn": 101,
+            "fp": 20,
+            "fn": 225,
+            "macro_f1": 0.43635,
+            "precision": 0.81651,
+            "recall": 0.28344,
+            "f1": 0.4208
+          },
+          "gap60": {
+            "tp": 225,
+            "tn": 65,
+            "fp": 56,
+            "fn": 89,
+            "macro_f1": 0.61451,
+            "precision": 0.80071,
+            "recall": 0.71656,
+            "f1": 0.7563
+          },
+          "gap120": {
+            "tp": 243,
+            "tn": 58,
+            "fp": 63,
+            "fn": 71,
+            "macro_f1": 0.62394,
+            "precision": 0.79412,
+            "recall": 0.77389,
+            "f1": 0.78387
+          },
+          "reply": {
+            "tp": 8,
+            "tn": 120,
+            "fp": 1,
+            "fn": 306,
+            "macro_f1": 0.24415,
+            "precision": 0.88889,
+            "recall": 0.02548,
+            "f1": 0.04954
+          },
+          "turn30": {
+            "tp": 24,
+            "tn": 120,
+            "fp": 1,
+            "fn": 290,
+            "macro_f1": 0.29679,
+            "precision": 0.96,
+            "recall": 0.07643,
+            "f1": 0.14159
+          },
+          "bridge60": {
+            "tp": 211,
+            "tn": 58,
+            "fp": 63,
+            "fn": 103,
+            "macro_f1": 0.56452,
+            "precision": 0.77007,
+            "recall": 0.67197,
+            "f1": 0.71769
+          },
+          "tiling": {
+            "tp": 142,
+            "tn": 35,
+            "fp": 86,
+            "fn": 172,
+            "macro_f1": 0.3687,
+            "precision": 0.62281,
+            "recall": 0.45223,
+            "f1": 0.52399
+          },
+          "tiling_plus": {
+            "tp": 163,
+            "tn": 86,
+            "fp": 35,
+            "fn": 151,
+            "macro_f1": 0.55858,
+            "precision": 0.82323,
+            "recall": 0.51911,
+            "f1": 0.63672
+          }
+        },
+        "context": {
+          "nearest": {
+            "anchors": 61,
+            "available": 230,
+            "correct": 201,
+            "unknown": 8,
+            "slots": 244,
+            "p4": 0.82377
+          },
+          "time": {
+            "anchors": 61,
+            "available": 230,
+            "correct": 199,
+            "unknown": 7,
+            "slots": 244,
+            "p4": 0.81557
+          },
+          "thread": {
+            "anchors": 61,
+            "available": 230,
+            "correct": 200,
+            "unknown": 7,
+            "slots": 244,
+            "p4": 0.81967
+          },
+          "cosine": {
+            "anchors": 61,
+            "available": 230,
+            "correct": 174,
+            "unknown": 7,
+            "slots": 244,
+            "p4": 0.71311
+          },
+          "mixed": {
+            "anchors": 61,
+            "available": 230,
+            "correct": 202,
+            "unknown": 6,
+            "slots": 244,
+            "p4": 0.82787
+          },
+          "adaptive": {
+            "anchors": 61,
+            "available": 230,
+            "correct": 205,
+            "unknown": 5,
+            "slots": 244,
+            "p4": 0.84016
+          }
+        }
+      },
+      "missing": {
+        "joins": {
+          "unguarded": {
+            "tp": 21,
+            "tn": 0,
+            "fp": 2,
+            "fn": 0,
+            "macro_f1": 0.47727,
+            "precision": 0.91304,
+            "recall": 1.0,
+            "f1": 0.95455
+          },
+          "join15": {
+            "tp": 15,
+            "tn": 0,
+            "fp": 2,
+            "fn": 6,
+            "macro_f1": 0.39474,
+            "precision": 0.88235,
+            "recall": 0.71429,
+            "f1": 0.78947
+          },
+          "join30": {
+            "tp": 20,
+            "tn": 0,
+            "fp": 2,
+            "fn": 1,
+            "macro_f1": 0.46512,
+            "precision": 0.90909,
+            "recall": 0.95238,
+            "f1": 0.93023
+          },
+          "join60": {
+            "tp": 20,
+            "tn": 0,
+            "fp": 2,
+            "fn": 1,
+            "macro_f1": 0.46512,
+            "precision": 0.90909,
+            "recall": 0.95238,
+            "f1": 0.93023
+          },
+          "join120": {
+            "tp": 20,
+            "tn": 0,
+            "fp": 2,
+            "fn": 1,
+            "macro_f1": 0.46512,
+            "precision": 0.90909,
+            "recall": 0.95238,
+            "f1": 0.93023
+          }
+        },
+        "groups": {
+          "all": {
+            "tp": 227,
+            "tn": 0,
+            "fp": 65,
+            "fn": 0,
+            "macro_f1": 0.43738,
+            "precision": 0.7774,
+            "recall": 1.0,
+            "f1": 0.87476
+          },
+          "gap15": {
+            "tp": 61,
+            "tn": 32,
+            "fp": 33,
+            "fn": 166,
+            "macro_f1": 0.3117,
+            "precision": 0.64894,
+            "recall": 0.26872,
+            "f1": 0.38006
+          },
+          "gap60": {
+            "tp": 202,
+            "tn": 0,
+            "fp": 65,
+            "fn": 25,
+            "macro_f1": 0.40891,
+            "precision": 0.75655,
+            "recall": 0.88987,
+            "f1": 0.81781
+          },
+          "gap120": {
+            "tp": 227,
+            "tn": 0,
+            "fp": 65,
+            "fn": 0,
+            "macro_f1": 0.43738,
+            "precision": 0.7774,
+            "recall": 1.0,
+            "f1": 0.87476
+          },
+          "reply": {
+            "tp": 1,
+            "tn": 63,
+            "fp": 2,
+            "fn": 226,
+            "macro_f1": 0.18231,
+            "precision": 0.33333,
+            "recall": 0.00441,
+            "f1": 0.0087
+          },
+          "turn30": {
+            "tp": 43,
+            "tn": 61,
+            "fp": 4,
+            "fn": 184,
+            "macro_f1": 0.35371,
+            "precision": 0.91489,
+            "recall": 0.18943,
+            "f1": 0.31387
+          },
+          "bridge60": {
+            "tp": 195,
+            "tn": 16,
+            "fp": 49,
+            "fn": 32,
+            "macro_f1": 0.55561,
+            "precision": 0.79918,
+            "recall": 0.85903,
+            "f1": 0.82803
+          },
+          "tiling": {
+            "tp": 175,
+            "tn": 45,
+            "fp": 20,
+            "fn": 52,
+            "macro_f1": 0.69247,
+            "precision": 0.89744,
+            "recall": 0.77093,
+            "f1": 0.82938
+          },
+          "tiling_plus": {
+            "tp": 127,
+            "tn": 4,
+            "fp": 61,
+            "fn": 100,
+            "macro_f1": 0.32969,
+            "precision": 0.67553,
+            "recall": 0.55947,
+            "f1": 0.61205
+          }
+        },
+        "context": {
+          "nearest": {
+            "anchors": 50,
+            "available": 188,
+            "correct": 173,
+            "unknown": 12,
+            "slots": 200,
+            "p4": 0.865
+          },
+          "time": {
+            "anchors": 50,
+            "available": 188,
+            "correct": 175,
+            "unknown": 10,
+            "slots": 200,
+            "p4": 0.875
+          },
+          "thread": {
+            "anchors": 50,
+            "available": 188,
+            "correct": 173,
+            "unknown": 8,
+            "slots": 200,
+            "p4": 0.865
+          },
+          "cosine": {
+            "anchors": 50,
+            "available": 188,
+            "correct": 150,
+            "unknown": 5,
+            "slots": 200,
+            "p4": 0.75
+          },
+          "mixed": {
+            "anchors": 50,
+            "available": 188,
+            "correct": 173,
+            "unknown": 8,
+            "slots": 200,
+            "p4": 0.865
+          },
+          "adaptive": {
+            "anchors": 50,
+            "available": 188,
+            "correct": 171,
+            "unknown": 10,
+            "slots": 200,
+            "p4": 0.855
+          }
+        }
+      },
+      "pause": {
+        "joins": {
+          "unguarded": {
+            "tp": 17,
+            "tn": 3,
+            "fp": 3,
+            "fn": 3,
+            "macro_f1": 0.675,
+            "precision": 0.85,
+            "recall": 0.85,
+            "f1": 0.85
+          },
+          "join15": {
+            "tp": 10,
+            "tn": 5,
+            "fp": 1,
+            "fn": 10,
+            "macro_f1": 0.56068,
+            "precision": 0.90909,
+            "recall": 0.5,
+            "f1": 0.64516
+          },
+          "join30": {
+            "tp": 17,
+            "tn": 4,
+            "fp": 2,
+            "fn": 3,
+            "macro_f1": 0.74359,
+            "precision": 0.89474,
+            "recall": 0.85,
+            "f1": 0.87179
+          },
+          "join60": {
+            "tp": 18,
+            "tn": 4,
+            "fp": 2,
+            "fn": 2,
+            "macro_f1": 0.78333,
+            "precision": 0.9,
+            "recall": 0.9,
+            "f1": 0.9
+          },
+          "join120": {
+            "tp": 19,
+            "tn": 4,
+            "fp": 2,
+            "fn": 1,
+            "macro_f1": 0.82705,
+            "precision": 0.90476,
+            "recall": 0.95,
+            "f1": 0.92683
+          }
+        },
+        "groups": {
+          "all": {
+            "tp": 242,
+            "tn": 0,
+            "fp": 164,
+            "fn": 0,
+            "macro_f1": 0.37346,
+            "precision": 0.59606,
+            "recall": 1.0,
+            "f1": 0.74691
+          },
+          "gap15": {
+            "tp": 19,
+            "tn": 164,
+            "fp": 0,
+            "fn": 223,
+            "macro_f1": 0.37044,
+            "precision": 1.0,
+            "recall": 0.07851,
+            "f1": 0.14559
+          },
+          "gap60": {
+            "tp": 40,
+            "tn": 152,
+            "fp": 12,
+            "fn": 202,
+            "macro_f1": 0.42949,
+            "precision": 0.76923,
+            "recall": 0.16529,
+            "f1": 0.27211
+          },
+          "gap120": {
+            "tp": 95,
+            "tn": 136,
+            "fp": 28,
+            "fn": 147,
+            "macro_f1": 0.56452,
+            "precision": 0.77236,
+            "recall": 0.39256,
+            "f1": 0.52055
+          },
+          "reply": {
+            "tp": 9,
+            "tn": 162,
+            "fp": 2,
+            "fn": 233,
+            "macro_f1": 0.32538,
+            "precision": 0.81818,
+            "recall": 0.03719,
+            "f1": 0.07115
+          },
+          "turn30": {
+            "tp": 39,
+            "tn": 155,
+            "fp": 9,
+            "fn": 203,
+            "macro_f1": 0.43142,
+            "precision": 0.8125,
+            "recall": 0.16116,
+            "f1": 0.26897
+          },
+          "bridge60": {
+            "tp": 76,
+            "tn": 147,
+            "fp": 17,
+            "fn": 166,
+            "macro_f1": 0.53504,
+            "precision": 0.8172,
+            "recall": 0.31405,
+            "f1": 0.45373
+          },
+          "tiling": {
+            "tp": 141,
+            "tn": 131,
+            "fp": 33,
+            "fn": 101,
+            "macro_f1": 0.66975,
+            "precision": 0.81034,
+            "recall": 0.58264,
+            "f1": 0.67788
+          },
+          "tiling_plus": {
+            "tp": 210,
+            "tn": 103,
+            "fp": 61,
+            "fn": 32,
+            "macro_f1": 0.75384,
+            "precision": 0.77491,
+            "recall": 0.86777,
+            "f1": 0.81871
+          }
+        },
+        "context": {
+          "nearest": {
+            "anchors": 59,
+            "available": 206,
+            "correct": 187,
+            "unknown": 17,
+            "slots": 236,
+            "p4": 0.79237
+          },
+          "time": {
+            "anchors": 59,
+            "available": 206,
+            "correct": 187,
+            "unknown": 17,
+            "slots": 236,
+            "p4": 0.79237
+          },
+          "thread": {
+            "anchors": 59,
+            "available": 206,
+            "correct": 186,
+            "unknown": 18,
+            "slots": 236,
+            "p4": 0.78814
+          },
+          "cosine": {
+            "anchors": 59,
+            "available": 206,
+            "correct": 155,
+            "unknown": 25,
+            "slots": 236,
+            "p4": 0.65678
+          },
+          "mixed": {
+            "anchors": 59,
+            "available": 206,
+            "correct": 188,
+            "unknown": 17,
+            "slots": 236,
+            "p4": 0.79661
+          },
+          "adaptive": {
+            "anchors": 59,
+            "available": 206,
+            "correct": 188,
+            "unknown": 18,
+            "slots": 236,
+            "p4": 0.79661
+          }
+        }
+      },
+      "reply": {
+        "joins": {
+          "unguarded": {
+            "tp": 15,
+            "tn": 0,
+            "fp": 1,
+            "fn": 1,
+            "macro_f1": 0.46875,
+            "precision": 0.9375,
+            "recall": 0.9375,
+            "f1": 0.9375
+          },
+          "join15": {
+            "tp": 11,
+            "tn": 1,
+            "fp": 0,
+            "fn": 5,
+            "macro_f1": 0.55026,
+            "precision": 1.0,
+            "recall": 0.6875,
+            "f1": 0.81481
+          },
+          "join30": {
+            "tp": 12,
+            "tn": 1,
+            "fp": 0,
+            "fn": 4,
+            "macro_f1": 0.59524,
+            "precision": 1.0,
+            "recall": 0.75,
+            "f1": 0.85714
+          },
+          "join60": {
+            "tp": 12,
+            "tn": 1,
+            "fp": 0,
+            "fn": 4,
+            "macro_f1": 0.59524,
+            "precision": 1.0,
+            "recall": 0.75,
+            "f1": 0.85714
+          },
+          "join120": {
+            "tp": 12,
+            "tn": 1,
+            "fp": 0,
+            "fn": 4,
+            "macro_f1": 0.59524,
+            "precision": 1.0,
+            "recall": 0.75,
+            "f1": 0.85714
+          }
+        },
+        "groups": {
+          "all": {
+            "tp": 236,
+            "tn": 0,
+            "fp": 143,
+            "fn": 0,
+            "macro_f1": 0.38374,
+            "precision": 0.62269,
+            "recall": 1.0,
+            "f1": 0.76748
+          },
+          "gap15": {
+            "tp": 158,
+            "tn": 114,
+            "fp": 29,
+            "fn": 78,
+            "macro_f1": 0.71382,
+            "precision": 0.84492,
+            "recall": 0.66949,
+            "f1": 0.74704
+          },
+          "gap60": {
+            "tp": 228,
+            "tn": 4,
+            "fp": 139,
+            "fn": 8,
+            "macro_f1": 0.40392,
+            "precision": 0.62125,
+            "recall": 0.9661,
+            "f1": 0.75622
+          },
+          "gap120": {
+            "tp": 236,
+            "tn": 0,
+            "fp": 143,
+            "fn": 0,
+            "macro_f1": 0.38374,
+            "precision": 0.62269,
+            "recall": 1.0,
+            "f1": 0.76748
+          },
+          "reply": {
+            "tp": 10,
+            "tn": 137,
+            "fp": 6,
+            "fn": 226,
+            "macro_f1": 0.31043,
+            "precision": 0.625,
+            "recall": 0.04237,
+            "f1": 0.07937
+          },
+          "turn30": {
+            "tp": 26,
+            "tn": 132,
+            "fp": 11,
+            "fn": 210,
+            "macro_f1": 0.3674,
+            "precision": 0.7027,
+            "recall": 0.11017,
+            "f1": 0.19048
+          },
+          "bridge60": {
+            "tp": 208,
+            "tn": 42,
+            "fp": 101,
+            "fn": 28,
+            "macro_f1": 0.57883,
+            "precision": 0.67314,
+            "recall": 0.88136,
+            "f1": 0.7633
+          },
+          "tiling": {
+            "tp": 126,
+            "tn": 76,
+            "fp": 67,
+            "fn": 110,
+            "macro_f1": 0.52471,
+            "precision": 0.65285,
+            "recall": 0.5339,
+            "f1": 0.58741
+          },
+          "tiling_plus": {
+            "tp": 208,
+            "tn": 25,
+            "fp": 118,
+            "fn": 28,
+            "macro_f1": 0.49766,
+            "precision": 0.63804,
+            "recall": 0.88136,
+            "f1": 0.74021
+          }
+        },
+        "context": {
+          "nearest": {
+            "anchors": 57,
+            "available": 214,
+            "correct": 156,
+            "unknown": 15,
+            "slots": 228,
+            "p4": 0.68421
+          },
+          "time": {
+            "anchors": 57,
+            "available": 214,
+            "correct": 157,
+            "unknown": 14,
+            "slots": 228,
+            "p4": 0.6886
+          },
+          "thread": {
+            "anchors": 57,
+            "available": 214,
+            "correct": 155,
+            "unknown": 9,
+            "slots": 228,
+            "p4": 0.67982
+          },
+          "cosine": {
+            "anchors": 57,
+            "available": 214,
+            "correct": 141,
+            "unknown": 14,
+            "slots": 228,
+            "p4": 0.61842
+          },
+          "mixed": {
+            "anchors": 57,
+            "available": 214,
+            "correct": 156,
+            "unknown": 10,
+            "slots": 228,
+            "p4": 0.68421
+          },
+          "adaptive": {
+            "anchors": 57,
+            "available": 214,
+            "correct": 158,
+            "unknown": 10,
+            "slots": 228,
+            "p4": 0.69298
+          }
+        }
+      }
+    }
+  }
+}

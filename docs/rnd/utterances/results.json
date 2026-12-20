@@ -1,0 +1,220 @@
+{
+  "dev": {
+    "messages": 1798,
+    "units": 1412,
+    "all": {
+      "n": 36,
+      "methods": {
+        "message": {
+          "hit1": 21,
+          "hit5": 26,
+          "whole5": 14
+        },
+        "joined": {
+          "hit1": 17,
+          "hit5": 28,
+          "whole5": 21
+        },
+        "mean": {
+          "hit1": 19,
+          "hit5": 27,
+          "whole5": 20
+        },
+        "message_joined": {
+          "hit1": 22,
+          "hit5": 28,
+          "whole5": 15
+        },
+        "message_mean": {
+          "hit1": 22,
+          "hit5": 27,
+          "whole5": 15
+        },
+        "expand_first": {
+          "hit1": 21,
+          "hit5": 25,
+          "whole5": 18
+        }
+      }
+    },
+    "multipart": {
+      "n": 15,
+      "methods": {
+        "message": {
+          "hit1": 8,
+          "hit5": 13,
+          "whole5": 1
+        },
+        "joined": {
+          "hit1": 5,
+          "hit5": 15,
+          "whole5": 8
+        },
+        "mean": {
+          "hit1": 7,
+          "hit5": 15,
+          "whole5": 8
+        },
+        "message_joined": {
+          "hit1": 9,
+          "hit5": 15,
+          "whole5": 2
+        },
+        "message_mean": {
+          "hit1": 9,
+          "hit5": 14,
+          "whole5": 2
+        },
+        "expand_first": {
+          "hit1": 8,
+          "hit5": 12,
+          "whole5": 5
+        }
+      }
+    },
+    "context": {
+      "n": 10,
+      "methods": {
+        "message": {
+          "hit1": 2,
+          "hit5": 2,
+          "whole5": 1
+        },
+        "joined": {
+          "hit1": 2,
+          "hit5": 3,
+          "whole5": 2
+        },
+        "mean": {
+          "hit1": 2,
+          "hit5": 3,
+          "whole5": 2
+        },
+        "message_joined": {
+          "hit1": 2,
+          "hit5": 3,
+          "whole5": 1
+        },
+        "message_mean": {
+          "hit1": 2,
+          "hit5": 2,
+          "whole5": 1
+        },
+        "expand_first": {
+          "hit1": 2,
+          "hit5": 2,
+          "whole5": 1
+        }
+      }
+    }
+  },
+  "test": {
+    "messages": 1861,
+    "units": 1353,
+    "all": {
+      "n": 39,
+      "methods": {
+        "message": {
+          "hit1": 24,
+          "hit5": 30,
+          "whole5": 17
+        },
+        "joined": {
+          "hit1": 22,
+          "hit5": 29,
+          "whole5": 24
+        },
+        "mean": {
+          "hit1": 22,
+          "hit5": 25,
+          "whole5": 22
+        },
+        "message_joined": {
+          "hit1": 24,
+          "hit5": 31,
+          "whole5": 20
+        },
+        "message_mean": {
+          "hit1": 24,
+          "hit5": 31,
+          "whole5": 19
+        },
+        "expand_first": {
+          "hit1": 24,
+          "hit5": 30,
+          "whole5": 25
+        }
+      }
+    },
+    "multipart": {
+      "n": 16,
+      "methods": {
+        "message": {
+          "hit1": 10,
+          "hit5": 13,
+          "whole5": 1
+        },
+        "joined": {
+          "hit1": 8,
+          "hit5": 12,
+          "whole5": 7
+        },
+        "mean": {
+          "hit1": 8,
+          "hit5": 11,
+          "whole5": 8
+        },
+        "message_joined": {
+          "hit1": 10,
+          "hit5": 14,
+          "whole5": 4
+        },
+        "message_mean": {
+          "hit1": 10,
+          "hit5": 14,
+          "whole5": 3
+        },
+        "expand_first": {
+          "hit1": 10,
+          "hit5": 13,
+          "whole5": 8
+        }
+      }
+    },
+    "context": {
+      "n": 10,
+      "methods": {
+        "message": {
+          "hit1": 3,
+          "hit5": 4,
+          "whole5": 4
+        },
+        "joined": {
+          "hit1": 3,
+          "hit5": 5,
+          "whole5": 5
+        },
+        "mean": {
+          "hit1": 3,
+          "hit5": 3,
+          "whole5": 3
+        },
+        "message_joined": {
+          "hit1": 3,
+          "hit5": 5,
+          "whole5": 4
+        },
+        "message_mean": {
+          "hit1": 3,
+          "hit5": 5,
+          "whole5": 4
+        },
+        "expand_first": {
+          "hit1": 3,
+          "hit5": 4,
+          "whole5": 4
+        }
+      }
+    }
+  }
+}

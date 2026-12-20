@@ -1,0 +1,138 @@
+{
+  "counts": {
+    "compact": {
+      "covered": 876,
+      "larger": 1
+    },
+    "cross": {
+      "covered": 824,
+      "larger": 60,
+      "with_other_authors": 128
+    },
+    "global_graph": {
+      "covered": 813,
+      "larger": 55,
+      "with_other_authors": 147
+    },
+    "local_graph": {
+      "covered": 1056,
+      "larger": 87
+    },
+    "matched": {
+      "covered": 400
+    },
+    "server": {
+      "covered": 397,
+      "larger": 1,
+      "with_other_authors": 55
+    }
+  },
+  "groups": {
+    "methods": {
+      "compact": {
+        "available": 160,
+        "full": 3,
+        "judged_turns": 30,
+        "none": 5,
+        "reviewed": 12,
+        "shared_turns": 10,
+        "unclear": 4
+      },
+      "cross": {
+        "available": 128,
+        "judged_turns": 32,
+        "none": 9,
+        "reviewed": 12,
+        "shared_turns": 0,
+        "unclear": 3
+      },
+      "global_graph": {
+        "available": 148,
+        "judged_turns": 32,
+        "none": 5,
+        "partial": 3,
+        "reviewed": 12,
+        "shared_turns": 8,
+        "unclear": 4
+      },
+      "local_graph": {
+        "available": 31,
+        "judged_turns": 41,
+        "none": 6,
+        "partial": 3,
+        "reviewed": 12,
+        "shared_turns": 7,
+        "unclear": 3
+      },
+      "matched": {
+        "available": 50,
+        "full": 5,
+        "judged_turns": 35,
+        "none": 5,
+        "partial": 1,
+        "reviewed": 12,
+        "shared_turns": 19,
+        "unclear": 1
+      },
+      "server": {
+        "available": 62,
+        "full": 7,
+        "judged_turns": 41,
+        "none": 5,
+        "reviewed": 12,
+        "shared_turns": 25
+      }
+    },
+    "unique": 65
+  },
+  "pairs": {
+    "compact": {
+      "+": 18,
+      "0": 8,
+      "?": 27,
+      "~": 35
+    },
+    "cross": {
+      "+": 6,
+      "0": 2,
+      "?": 10,
+      "~": 8
+    },
+    "global_graph": {
+      "+": 11,
+      "0": 1,
+      "?": 11,
+      "~": 19
+    },
+    "local_graph": {
+      "+": 18,
+      "0": 12,
+      "?": 22,
+      "~": 41
+    },
+    "matched": {
+      "+": 16,
+      "0": 2,
+      "?": 14,
+      "~": 26
+    },
+    "server": {
+      "+": 11,
+      "0": 1,
+      "?": 6,
+      "~": 20
+    },
+    "total": {
+      "+": 20,
+      "0": 47,
+      "?": 71,
+      "~": 60
+    }
+  },
+  "totals": {
+    "authors": 36,
+    "cohorts": 8,
+    "eligible": 1181,
+    "turns": 2400
+  }
+}

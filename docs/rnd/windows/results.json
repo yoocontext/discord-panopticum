@@ -1,0 +1,308 @@
+{
+  "dev": {
+    "messages": 228,
+    "minutes": 155,
+    "scores": {
+      "pause": {
+        "groups": 22,
+        "largest": 70,
+        "precision": 0.172,
+        "recall": 0.609,
+        "f1": 0.269,
+        "turn_f1": 0.302,
+        "resumed": [
+          32,
+          39
+        ]
+      },
+      "reply": {
+        "groups": 103,
+        "largest": 9,
+        "precision": 0.584,
+        "recall": 0.094,
+        "f1": 0.161,
+        "turn_f1": 0.168,
+        "resumed": [
+          16,
+          39
+        ]
+      },
+      "recent": {
+        "groups": 22,
+        "largest": 90,
+        "precision": 0.134,
+        "recall": 0.701,
+        "f1": 0.225,
+        "turn_f1": 0.255,
+        "resumed": [
+          31,
+          39
+        ]
+      },
+      "parallel": {
+        "groups": 54,
+        "largest": 28,
+        "precision": 0.45,
+        "recall": 0.358,
+        "f1": 0.399,
+        "turn_f1": 0.361,
+        "resumed": [
+          23,
+          39
+        ]
+      },
+      "previous": {
+        "groups": 73,
+        "largest": 6,
+        "precision": 0.736,
+        "recall": 0.17,
+        "f1": 0.276,
+        "turn_f1": 0.287,
+        "resumed": [
+          15,
+          39
+        ]
+      },
+      "manual": {
+        "groups": 23,
+        "largest": 21,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "turn_f1": 1.0,
+        "resumed": [
+          39,
+          39
+        ]
+      }
+    }
+  },
+  "fast": {
+    "messages": 216,
+    "minutes": 45,
+    "scores": {
+      "pause": {
+        "groups": 6,
+        "largest": 152,
+        "precision": 0.291,
+        "recall": 0.993,
+        "f1": 0.45,
+        "turn_f1": 0.415,
+        "resumed": [
+          29,
+          30
+        ]
+      },
+      "reply": {
+        "groups": 140,
+        "largest": 5,
+        "precision": 1.0,
+        "recall": 0.008,
+        "f1": 0.016,
+        "turn_f1": 0.045,
+        "resumed": [
+          4,
+          30
+        ]
+      },
+      "recent": {
+        "groups": 13,
+        "largest": 95,
+        "precision": 0.546,
+        "recall": 0.798,
+        "f1": 0.648,
+        "turn_f1": 0.53,
+        "resumed": [
+          21,
+          30
+        ]
+      },
+      "parallel": {
+        "groups": 48,
+        "largest": 19,
+        "precision": 0.852,
+        "recall": 0.135,
+        "f1": 0.233,
+        "turn_f1": 0.302,
+        "resumed": [
+          14,
+          30
+        ]
+      },
+      "previous": {
+        "groups": 52,
+        "largest": 6,
+        "precision": 0.782,
+        "recall": 0.063,
+        "f1": 0.117,
+        "turn_f1": 0.223,
+        "resumed": [
+          14,
+          30
+        ]
+      },
+      "manual": {
+        "groups": 20,
+        "largest": 78,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "turn_f1": 1.0,
+        "resumed": [
+          30,
+          30
+        ]
+      }
+    }
+  },
+  "slow": {
+    "messages": 202,
+    "minutes": 8174,
+    "scores": {
+      "pause": {
+        "groups": 125,
+        "largest": 6,
+        "precision": 0.875,
+        "recall": 0.147,
+        "f1": 0.251,
+        "turn_f1": 0.232,
+        "resumed": [
+          1,
+          13
+        ]
+      },
+      "reply": {
+        "groups": 128,
+        "largest": 6,
+        "precision": 1.0,
+        "recall": 0.15,
+        "f1": 0.26,
+        "turn_f1": 0.241,
+        "resumed": [
+          9,
+          13
+        ]
+      },
+      "recent": {
+        "groups": 110,
+        "largest": 7,
+        "precision": 0.891,
+        "recall": 0.246,
+        "f1": 0.385,
+        "turn_f1": 0.369,
+        "resumed": [
+          9,
+          13
+        ]
+      },
+      "parallel": {
+        "groups": 118,
+        "largest": 7,
+        "precision": 0.917,
+        "recall": 0.198,
+        "f1": 0.325,
+        "turn_f1": 0.296,
+        "resumed": [
+          9,
+          13
+        ]
+      },
+      "previous": {
+        "groups": 140,
+        "largest": 4,
+        "precision": 0.923,
+        "recall": 0.072,
+        "f1": 0.133,
+        "turn_f1": 0.12,
+        "resumed": [
+          0,
+          13
+        ]
+      },
+      "manual": {
+        "groups": 59,
+        "largest": 17,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "turn_f1": 1.0,
+        "resumed": [
+          13,
+          13
+        ]
+      }
+    }
+  },
+  "ranking": {
+    "pairs": {
+      "possible": 597,
+      "authors": 10,
+      "reviewed": 37,
+      "hits": {
+        "anchor": [
+          2,
+          10
+        ],
+        "previous": [
+          1,
+          10
+        ],
+        "previous_context": [
+          0,
+          10
+        ],
+        "parallel": [
+          1,
+          10
+        ],
+        "parallel_context": [
+          1,
+          10
+        ],
+        "manual": [
+          1,
+          10
+        ],
+        "manual_context": [
+          1,
+          10
+        ]
+      }
+    },
+    "triples": {
+      "possible": 1839,
+      "authors": 6,
+      "reviewed": 44,
+      "hits": {
+        "anchor": [
+          0,
+          10
+        ],
+        "previous": [
+          0,
+          10
+        ],
+        "previous_context": [
+          0,
+          10
+        ],
+        "parallel": [
+          0,
+          10
+        ],
+        "parallel_context": [
+          0,
+          10
+        ],
+        "manual": [
+          0,
+          10
+        ],
+        "manual_context": [
+          0,
+          10
+        ]
+      }
+    }
+  }
+}

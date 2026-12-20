@@ -1,0 +1,5 @@
+-r ../benchmark/requirements.txt
+scikit-learn==1.10.0
+scipy==1.18.1
+igraph==1.0.0
+leidenalg==0.12.0

@@ -1,0 +1,83 @@
+{
+  "sample_turns": 2400,
+  "sample_messages": 3499,
+  "channels": 2,
+  "cohorts": 8,
+  "cohort_turns": 1904,
+  "pair_review": {
+    "anchors": 40,
+    "unique": 150,
+    "scores": {
+      "mutual": {
+        "0": 7,
+        "~": 7,
+        "-": 20,
+        "?": 6
+      },
+      "mutual_z0": {
+        "?": 4,
+        "~": 11,
+        "-": 20,
+        "0": 5
+      },
+      "nearest": {
+        "?": 16,
+        "~": 11,
+        "0": 8,
+        "+": 5
+      },
+      "random": {
+        "0": 25,
+        "?": 10,
+        "~": 5
+      },
+      "union": {
+        "?": 9,
+        "~": 10,
+        "0": 20,
+        "+": 1
+      }
+    }
+  },
+  "best_pairs": {
+    "anchors": 40,
+    "unique": 40,
+    "scores": {
+      "strongest": {
+        "?": 13,
+        "~": 18,
+        "0": 2,
+        "+": 7
+      }
+    }
+  },
+  "means": {
+    "union": {
+      "old_ari": 0.4476,
+      "isolated_fraction": 0.0,
+      "largest_fraction": 0.2438
+    },
+    "mutual": {
+      "old_ari": 0.5401,
+      "isolated_fraction": 0.316,
+      "largest_fraction": 0.0851
+    },
+    "mutual_z0": {
+      "old_ari": 0.536,
+      "isolated_fraction": 0.316,
+      "largest_fraction": 0.0846
+    },
+    "refit": {
+      "recall5": 0.3427,
+      "old_retention5": 0.4117,
+      "relative_motion": 0.6567,
+      "new_recall5": 0.3249
+    },
+    "transform": {
+      "recall5": 0.2408,
+      "old_retention5": 1.0,
+      "relative_motion": 0.0,
+      "new_recall5": 0.1095
+    }
+  }
+}

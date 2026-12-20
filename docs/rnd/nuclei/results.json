@@ -1,0 +1,143 @@
+{
+  "counts": {
+    "compact": {
+      "covered": 876,
+      "larger": 1,
+      "multiple": 0,
+      "pairs_only": 264
+    },
+    "one": {
+      "covered": 828,
+      "larger": 32,
+      "multiple": 0,
+      "pairs_only": 46
+    },
+    "seed": {
+      "covered": 478,
+      "multiple": 0,
+      "pairs_only": 239
+    },
+    "two": {
+      "covered": 828,
+      "larger": 97,
+      "multiple": 609,
+      "pairs_only": 10
+    },
+    "weighted": {
+      "covered": 797,
+      "larger": 1,
+      "multiple": 0,
+      "pairs_only": 249
+    }
+  },
+  "groups": {
+    "methods": {
+      "compact": {
+        "available": 160,
+        "full": 3,
+        "judged_turns": 30,
+        "none": 5,
+        "reviewed": 12,
+        "shared_turns": 10,
+        "unclear": 4
+      },
+      "one": {
+        "available": 161,
+        "full": 1,
+        "judged_turns": 37,
+        "none": 5,
+        "partial": 3,
+        "reviewed": 12,
+        "shared_turns": 9,
+        "unclear": 3
+      },
+      "two": {
+        "available": 132,
+        "full": 1,
+        "judged_turns": 47,
+        "none": 3,
+        "partial": 6,
+        "reviewed": 12,
+        "shared_turns": 21,
+        "unclear": 2
+      },
+      "weighted": {
+        "available": 126,
+        "full": 4,
+        "judged_turns": 32,
+        "none": 4,
+        "partial": 1,
+        "reviewed": 12,
+        "shared_turns": 15,
+        "unclear": 3
+      }
+    },
+    "unique": 35
+  },
+  "pairs": {
+    "compact": {
+      "+": 18,
+      "0": 8,
+      "?": 27,
+      "~": 35
+    },
+    "one": {
+      "+": 17,
+      "0": 6,
+      "?": 22,
+      "~": 35
+    },
+    "seed": {
+      "+": 17,
+      "0": 3,
+      "?": 14,
+      "~": 23
+    },
+    "total": {
+      "+": 20,
+      "0": 47,
+      "?": 71,
+      "~": 60
+    },
+    "two": {
+      "+": 19,
+      "0": 11,
+      "?": 25,
+      "~": 40
+    },
+    "weighted": {
+      "+": 17,
+      "0": 8,
+      "?": 22,
+      "~": 24
+    }
+  },
+  "top_pairs": {
+    "affinity": {
+      "labels": {
+        "+": 14,
+        "0": 1,
+        "?": 6,
+        "~": 19
+      },
+      "missing": 0
+    },
+    "new": 13,
+    "seed": {
+      "labels": {
+        "+": 14,
+        "0": 1,
+        "?": 5,
+        "~": 20
+      },
+      "missing": 0
+    },
+    "shared_unique": 38
+  },
+  "totals": {
+    "authors": 36,
+    "cohorts": 8,
+    "eligible": 1181,
+    "turns": 2400
+  }
+}
