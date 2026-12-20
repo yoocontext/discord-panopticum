@@ -63,7 +63,7 @@ class AnalyticsPolicy:
     @property
     def direction_version(self) -> str:
         return (
-            f"directions/v1/{min(self.direction_words, self.neighbors)}/"
+            f"directions/v2/{min(self.direction_words, self.neighbors)}/"
             f"{self.direction_similarity}/"
             f"{self.direction_support}/{self.neighbors}"
         )
@@ -187,6 +187,9 @@ class TopicEvidence:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class DirectionTopic:
+    group_title: str | None
+    group_status: str
+    revision: int
     direction: int
     topic: int
     title: str | None

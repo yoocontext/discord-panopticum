@@ -90,4 +90,5 @@ class IAnalytics(Protocol):
         build: int,
         window: Overview,
         limit: int,
+        direction: int | None = None,
     ) -> list[DirectionTopic]: ...

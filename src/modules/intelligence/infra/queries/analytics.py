@@ -407,10 +407,12 @@ class Analytics:
         build: int,
         window: Overview,
         limit: int,
+        direction: int | None = None,
     ) -> list[DirectionTopic]:
         rows = await self.session.execute(
             text(directions_sql),
             dict(
+                direction=direction,
                 build=build,
                 limit=limit,
                 first=window.first,
@@ -425,6 +427,9 @@ class Analytics:
         return [
             DirectionTopic(
                 direction=row.direction,
+                group_title=row.group_title,
+                group_status=row.group_status,
+                revision=row.revision,
                 topic=row.topic,
                 title=row.title,
                 status=row.status,

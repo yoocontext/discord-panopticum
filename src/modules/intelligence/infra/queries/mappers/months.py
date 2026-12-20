@@ -23,6 +23,7 @@ def transitions(*, rows: list[list[Any]] | None) -> list[Transition]:
 
 def month(*, row: RowMapping) -> TopicMonth:
     return TopicMonth(
+        members=tuple(row.get("members") or ()),
         month=row.month,
         topic=row.topic,
         status=row.status,

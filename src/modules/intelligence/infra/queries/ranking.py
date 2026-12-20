@@ -72,6 +72,7 @@ directions_sql = f"""
             sum(f.turns)::bigint turns
         FROM facts f JOIN intelligence.direction_member g
             ON g.build=:build AND g.topic=f.topic
+        WHERE CAST(:direction AS bigint) IS NULL OR g.direction=:direction
         GROUP BY g.direction,g.topic,bucket
     ), leaders AS (
         SELECT direction,sum(turns) total FROM volumes GROUP BY direction
@@ -81,10 +82,13 @@ directions_sql = f"""
             jsonb_object_agg(bucket,turns) volume
         FROM volumes JOIN leaders USING(direction) GROUP BY direction,topic
     )
-    SELECT g.direction,g.topic,r.title,r.status,m.turns,m.volume
+    SELECT g.direction,g.topic,r.title,r.status,m.turns,m.volume,
+        v.title group_title,v.status group_status,v.revision
     FROM intelligence.direction_member g JOIN leaders USING(direction)
     JOIN intelligence.topic_review r USING(build,topic)
-    LEFT JOIN members m USING(direction,topic)
+    JOIN intelligence.direction_review v ON v.build=g.build AND
+        v.topic=g.direction
+    LEFT JOIN members m ON m.direction=g.direction AND m.topic=g.topic
     WHERE g.build=:build
     ORDER BY total DESC,g.direction,m.turns DESC NULLS LAST,g.topic
 """

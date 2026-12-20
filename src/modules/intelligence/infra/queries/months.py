@@ -153,6 +153,26 @@ class Months:
 
         return [mapper.month(row=row) for row in rows.mappings()]
 
+    async def direction_history(
+        self,
+        *,
+        build: int,
+        direction: int,
+        first: date,
+        last: date,
+    ) -> list[TopicMonth]:
+        rows = await self.session.execute(
+            text(history.timeline),
+            dict(
+                build=build,
+                direction=direction,
+                first=first,
+                last=last,
+            ),
+        )
+
+        return [mapper.month(row=row) for row in rows.mappings()]
+
     async def evidence(
         self,
         *,
@@ -222,6 +242,13 @@ class Months:
                     directions=[identities[x] for x in membership.values()],
                 ),
             )
+
+        await self.session.execute(
+            text("DELETE FROM intelligence.direction_month WHERE build=:build"),
+            params,
+        )
+        await self.session.execute(text(history.publish), params)
+        await self.session.execute(text(history.connect), params)
 
         await self.session.execute(
             text("""

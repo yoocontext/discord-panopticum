@@ -31,6 +31,7 @@ class TopicMonth:
     day_spread: float | None
     parents: list[Transition]
     children: list[Transition]
+    members: tuple[int, ...] = ()
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

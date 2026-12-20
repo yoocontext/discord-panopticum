@@ -20,6 +20,15 @@ class IMonths(Protocol):
         self, *, build: int, first: date, last: date, topics: list[int]
     ) -> list[TopicMonth]: ...
 
+    async def direction_history(
+        self,
+        *,
+        build: int,
+        direction: int,
+        first: date,
+        last: date,
+    ) -> list[TopicMonth]: ...
+
     async def evidence(
         self,
         *,
