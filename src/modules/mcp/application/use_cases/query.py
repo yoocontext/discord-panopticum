@@ -48,10 +48,13 @@ from modules.mcp.application.contracts.items import (
     SyncStatus,
     TopicDetails,
     TopicEvolution,
+    UserConstellation,
+    UserEvolution,
 )
 from modules.mcp.application.use_cases.mappers import (
     analytics,
     output,
+    personal,
     selection,
 )
 from modules.mcp.application.use_cases.mappers.output import Data
@@ -182,27 +185,8 @@ class QueryUc(BaseUc[QueryCm, QueryRs]):
         item = command.item
         limit = command.limit
 
-        if isinstance(item, (ReviewTopics, ReviewDirections)):
-            return await self._review(item=item)
-
-        if isinstance(
-            item,
-            (
-                ServerOverview,
-                TopicDetails,
-                TopicEvolution,
-                DirectionEvolution,
-                DirectionDetails,
-            ),
-        ):
-            return await self._topics(item=item)
-
         if isinstance(item, AnalyticsStatus):
-            report = await self._analytics.act(
-                command=AnalyticsCm(guild_id=int(item.guild_id))
-            )
-
-            return analytics.status(result=report)
+            return await self._analytics_report(item=item)
 
         if isinstance(item, Search):
             return await self._find(
@@ -440,6 +424,30 @@ class QueryUc(BaseUc[QueryCm, QueryRs]):
             direction=isinstance(item, ReviewDirections),
         )
 
+    async def _personal(self, *, item: UserConstellation) -> Data:
+        period = item.period.period()
+        window = Overview(period=period, bucket="month")
+
+        if window.edges or period.start.day != 1 or period.end.day != 1:
+            raise ValueError("Full UTC months required")
+
+        result = await self._analytics.act(
+            command=AnalyticsCm(
+                guild_id=int(item.guild_id),
+                window=window,
+                author=int(item.user_id),
+                limit=item.limit,
+            )
+        )
+
+        return personal.render(
+            result=result,
+            window=window,
+            author=item.user_id,
+            limit=item.limit,
+            evolution=isinstance(item, UserEvolution),
+        )
+
     async def _topics(
         self,
         *,
@@ -495,3 +503,32 @@ class QueryUc(BaseUc[QueryCm, QueryRs]):
             result=report,
             window=window,
         )
+
+    async def _analytics_report(
+        self,
+        *,
+        item: AnalyticsStatus,
+    ) -> Data:
+        if isinstance(item, (ReviewTopics, ReviewDirections)):
+            return await self._review(item=item)
+
+        if isinstance(
+            item,
+            (
+                ServerOverview,
+                TopicDetails,
+                TopicEvolution,
+                DirectionEvolution,
+                DirectionDetails,
+            ),
+        ):
+            return await self._topics(item=item)
+
+        if isinstance(item, UserConstellation):
+            return await self._personal(item=item)
+
+        report = await self._analytics.act(
+            command=AnalyticsCm(guild_id=int(item.guild_id))
+        )
+
+        return analytics.status(result=report)

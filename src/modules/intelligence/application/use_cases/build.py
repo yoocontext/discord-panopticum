@@ -15,8 +15,14 @@ from modules.intelligence.application.interfaces.queries.analytics import (
     IAnalytics,
 )
 from modules.intelligence.application.interfaces.queries.months import IMonths
+from modules.intelligence.application.interfaces.queries.personal import (
+    IPersonal,
+)
 from modules.intelligence.application.interfaces.queries.topics import ITopics
 from modules.intelligence.application.interfaces.queries.turns import ITurns
+from modules.intelligence.application.services.constellation import (
+    constellation,
+)
 from modules.intelligence.application.services.directions import directions
 from modules.intelligence.application.services.discussions import discuss
 from modules.intelligence.application.services.turns import join_lines
@@ -51,6 +57,7 @@ class BuildUc(BaseUc[BuildCm, BuildRs]):
     _profile: Profile
     _topics: ITopics
     _months: IMonths
+    _personal: IPersonal
     _turns: ITurns
     _queries: IAnalytics
     _session: AsyncSession
@@ -105,6 +112,9 @@ class BuildUc(BaseUc[BuildCm, BuildRs]):
             )
 
         published = await self._publish_months(build=build, at=now)
+
+        if command.guild_id in self._policy.synthetic_guilds:
+            published += await self._publish_personal(build=build)
 
         return BuildRs(
             processed=count,
@@ -208,3 +218,43 @@ class BuildUc(BaseUc[BuildCm, BuildRs]):
             version=self._policy.direction_version,
             membership=membership,
         )
+
+    async def _publish_personal(
+        self,
+        *,
+        build: int,
+    ) -> int:
+        async with self._session.begin():
+            await self._queries.snapshot_for_write()
+
+            if not await self._queries.ready(
+                build=build,
+                version=self._policy.direction_version,
+            ):
+                return 0
+
+            version = self._policy.personal_version
+            months = await self._personal.pending(
+                build=build,
+                version=version,
+                limit=self._policy.batch,
+            )
+
+            for month in months:
+                observations = await self._personal.observations(
+                    build=build,
+                    month=month,
+                )
+                groups = await to_thread(
+                    constellation,
+                    observations=observations,
+                    similarity=self._policy.interest_similarity,
+                )
+                await self._personal.publish(
+                    build=build,
+                    month=month,
+                    version=version,
+                    groups=groups,
+                )
+
+            return len(months)

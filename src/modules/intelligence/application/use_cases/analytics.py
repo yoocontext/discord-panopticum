@@ -28,6 +28,7 @@ from modules.intelligence.application.contracts.evolution import (
     TopicMonth,
 )
 from modules.intelligence.application.contracts.excerpts import Quote
+from modules.intelligence.application.contracts.personal import Personal
 from modules.intelligence.application.contracts.review import (
     Card,
     Cursor,
@@ -41,6 +42,9 @@ from modules.intelligence.application.interfaces.queries.excerpts import (
     IExcerpts,
 )
 from modules.intelligence.application.interfaces.queries.months import IMonths
+from modules.intelligence.application.interfaces.queries.personal import (
+    IPersonal,
+)
 from modules.intelligence.application.interfaces.queries.review import IReview
 from seedwork.application.command import BaseCm
 from seedwork.application.result import BaseRs
@@ -62,6 +66,7 @@ class AnalyticsCm(BaseCm):
     direction: bool = False
     evolution: bool = False
     compare: bool = False
+    author: int | None = None
 
 
 @dataclass(
@@ -70,6 +75,7 @@ class AnalyticsCm(BaseCm):
     kw_only=True,
 )
 class AnalyticsRs(BaseRs):
+    personal: Personal | None
     baseline: Baseline | None
     months: list[TopicMonth]
     cards: list[Card]
@@ -92,6 +98,7 @@ class AnalyticsRs(BaseRs):
 @dataclass(kw_only=True)
 class AnalyticsUc(BaseUc[AnalyticsCm, AnalyticsRs]):
     _months: IMonths
+    _personal: IPersonal
     _review: IReview
     _excerpts: IExcerpts
     _access: ReadableSourcesUc
@@ -105,22 +112,7 @@ class AnalyticsUc(BaseUc[AnalyticsCm, AnalyticsRs]):
         *,
         command: AnalyticsCm,
     ) -> AnalyticsRs:
-        candidates = frozenset(
-            s for s in self._policy.sources if s.guild_id == command.guild_id
-        )
-        grants = await self._access.act(
-            command=ReadableSourcesCm(sources=candidates)
-        )
-
-        if not grants.sources:
-            raise PermissionError
-
-        publication = Publication(
-            guild_id=command.guild_id,
-            sources=grants.sources,
-            profile=self._profile.text_key,
-            algorithm=self._policy.algorithm,
-        )
+        publication = await self._publication(command=command)
         now = datetime.now(UTC)
         first = now.date() - timedelta(days=self._policy.days - 1)
 
@@ -136,6 +128,7 @@ class AnalyticsUc(BaseUc[AnalyticsCm, AnalyticsRs]):
         baseline = None
         months: list[TopicMonth] = []
         seed = command.seed
+        personal = None
 
         if window:
             outside = window.first < first or window.last > last
@@ -166,8 +159,16 @@ class AnalyticsUc(BaseUc[AnalyticsCm, AnalyticsRs]):
                 and not outside
                 and build is not None
                 and len(days) == expected
-                and all(d.built == len(grants.sources) for d in days)
+                and all(d.built == len(publication.sources) for d in days)
             ):
+                if command.author is not None and ready:
+                    personal = await self._author_profile(
+                        build=build,
+                        window=window,
+                        author=command.author,
+                        limit=command.limit,
+                    )
+
                 if command.review and ready:
                     cards = await self._cards(
                         build=build,
@@ -178,13 +179,22 @@ class AnalyticsUc(BaseUc[AnalyticsCm, AnalyticsRs]):
                         limit=command.limit,
                     )
 
-                if not command.review and not command.evolution:
+                if (
+                    command.author is None
+                    and not command.review
+                    and not command.evolution
+                ):
                     activity = await self._queries.activity(
                         build=build,
                         window=window,
                     )
 
-                if ready and not command.review and not command.evolution:
+                if (
+                    command.author is None
+                    and ready
+                    and not command.review
+                    and not command.evolution
+                ):
                     ranking = await self._queries.ranking(
                         build=build,
                         window=window,
@@ -216,7 +226,12 @@ class AnalyticsUc(BaseUc[AnalyticsCm, AnalyticsRs]):
                         directions=directions,
                     )
 
-                if ready and window.bucket == "month" and not command.review:
+                if (
+                    command.author is None
+                    and ready
+                    and window.bucket == "month"
+                    and not command.review
+                ):
                     months = await self._history(
                         command=command,
                         build=build,
@@ -228,6 +243,7 @@ class AnalyticsUc(BaseUc[AnalyticsCm, AnalyticsRs]):
             raise StaleCursorError
 
         return AnalyticsRs(
+            personal=personal,
             directions=directions,
             months=months,
             baseline=baseline,
@@ -244,7 +260,7 @@ class AnalyticsUc(BaseUc[AnalyticsCm, AnalyticsRs]):
             outside=outside,
             now=now,
             enabled=self._policy.enabled,
-            embedding_channels=len(grants.sources & self._profile.sources)
+            embedding_channels=len(publication.sources & self._profile.sources)
             if self._profile.enabled
             else 0,
         )
@@ -433,4 +449,58 @@ class AnalyticsUc(BaseUc[AnalyticsCm, AnalyticsRs]):
             complete=complete,
             turns=sum(volume.values()),
             volume=volume,
+        )
+
+    async def _publication(
+        self,
+        *,
+        command: AnalyticsCm,
+    ) -> Publication:
+        if (
+            command.author is not None
+            and command.guild_id not in self._policy.synthetic_guilds
+        ):
+            raise PermissionError
+
+        candidates = frozenset(
+            s for s in self._policy.sources if s.guild_id == command.guild_id
+        )
+        grants = await self._access.act(
+            command=ReadableSourcesCm(sources=candidates)
+        )
+
+        if not grants.sources:
+            raise PermissionError
+
+        return Publication(
+            guild_id=command.guild_id,
+            sources=grants.sources,
+            profile=self._profile.text_key,
+            algorithm=self._policy.algorithm,
+        )
+
+    async def _author_profile(
+        self,
+        *,
+        build: int,
+        window: Overview,
+        author: int,
+        limit: int,
+    ) -> Personal | None:
+        version = self._policy.personal_version
+
+        if await self._personal.pending(
+            build=build,
+            version=version,
+            limit=1,
+        ):
+            return None
+
+        return await self._personal.profile(
+            build=build,
+            window=window,
+            author=author,
+            minimum=self._policy.min_author_turns,
+            version=version,
+            limit=limit,
         )

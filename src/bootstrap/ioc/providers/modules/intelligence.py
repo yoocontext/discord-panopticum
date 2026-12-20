@@ -35,6 +35,9 @@ from modules.intelligence.application.interfaces.queries.excerpts import (
     IExcerpts,
 )
 from modules.intelligence.application.interfaces.queries.months import IMonths
+from modules.intelligence.application.interfaces.queries.personal import (
+    IPersonal,
+)
 from modules.intelligence.application.interfaces.queries.review import IReview
 from modules.intelligence.application.interfaces.queries.selection import (
     ISelectionQueries,
@@ -50,6 +53,7 @@ from modules.intelligence.infra.queries.analytics import Analytics
 from modules.intelligence.infra.queries.embeddings import Embeddings
 from modules.intelligence.infra.queries.excerpts import Excerpts
 from modules.intelligence.infra.queries.months import Months
+from modules.intelligence.infra.queries.personal import PersonalQueries
 from modules.intelligence.infra.queries.review import ReviewQueries
 from modules.intelligence.infra.queries.selection import SelectionQueries
 from modules.intelligence.infra.queries.topics import Topics
@@ -58,6 +62,7 @@ from modules.intelligence.infra.queries.turns import Turns
 
 class IntelligenceProvider(Provider):
     scope = Scope.REQUEST
+    personal = provide(PersonalQueries, provides=IPersonal)
     analytics = provide(Analytics, provides=IAnalytics)
     report = provide(AnalyticsUc)
     review = provide(ReviewQueries, provides=IReview)
@@ -99,6 +104,9 @@ class IntelligenceProvider(Provider):
             days=min(
                 settings.analytics.days, settings.discord.retention_days or 0
             ),
+            synthetic_guilds=settings.analytics.synthetic_guilds,
+            interest_similarity=settings.analytics.interest_similarity,
+            min_author_turns=settings.analytics.min_author_turns,
             topic_similarity=settings.analytics.topic_similarity,
             single_similarity=settings.analytics.single_similarity,
             single_contrast=settings.analytics.single_contrast,

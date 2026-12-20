@@ -63,11 +63,13 @@ class Dispatch:
     batch: int
     lock: asyncio.Lock
     editor: bool
+    personal: bool
 
     async def listing(self) -> list[Tool]:
         return definitions(
             batch=self.batch,
             editor=self.editor,
+            personal=self.personal,
         )
 
     async def call(
@@ -144,6 +146,7 @@ class McpProvider(Provider):
             container=container,
             batch=config.batch,
             lock=asyncio.Lock(),
+            personal=bool(settings.analytics.synthetic_guilds),
             editor=config.edit_topics
             and settings.discord.reader_id is not None,
         )

@@ -210,6 +210,8 @@ async def _publication(
             DiscordHistory, "current", AsyncMock(return_value=grants)
         )
 
+        await _disabled_personal(container=container)
+
         for expected in (200, 166, 0):
             async with container() as request:
                 job = await request.get(BuildUc)
@@ -1588,3 +1590,209 @@ async def _direction_regrouping(
         )
         assert links == ["continuation", "continuation"]
         await session.rollback()
+
+
+def _user_query(
+    *,
+    user: str = "1",
+) -> dict[str, Any]:
+    return dict(
+        items=[
+            dict(
+                key="u",
+                user_id=user,
+                guild_id="10",
+                period=dict(
+                    start="2025-01-01T00:00:00Z",
+                    end="2026-01-01T00:00:00Z",
+                ),
+            )
+        ]
+    )
+
+
+async def _disabled_personal(
+    *,
+    container: AsyncContainer,
+) -> None:
+    async with container() as request:
+        handler = await request.get(Handlers)
+        response = await handler.call(
+            name="user_constellation",
+            arguments=_user_query(),
+        )
+
+        assert response["items"][0]["error"] == "unavailable_or_stale"
+
+
+def test_personal_snapshots(monkeypatch: pytest.MonkeyPatch) -> None:
+    asyncio.run(
+        isolated(
+            monkeypatch=monkeypatch,
+            scenario=_personal_snapshots,
+        )
+    )
+
+
+async def _personal_snapshots(
+    *,
+    monkeypatch: pytest.MonkeyPatch,
+    database: str,
+) -> None:
+    monkeypatch.setenv("DISCORD__SOURCES", '{"10":[11,12]}')
+    monkeypatch.setenv("MCP__SOURCES", '{"10":[11,12]}')
+    monkeypatch.setenv("DISCORD__READER_ID", "101")
+    monkeypatch.setenv("DISCORD__RETENTION_DAYS", "36500")
+    monkeypatch.setenv("ANALYTICS__DAYS", "366")
+    monkeypatch.setenv("ANALYTICS__BATCH", "500")
+    monkeypatch.setenv("ANALYTICS__ENABLED", "true")
+    monkeypatch.setenv("ANALYTICS__SYNTHETIC_GUILDS", "[10]")
+    clock = Mock()
+    clock.now.return_value = datetime(2026, 1, 1, tzinfo=UTC)
+    monkeypatch.setattr(reporting, "datetime", clock)
+    monkeypatch.setattr(worker, "datetime", clock)
+    sources = frozenset(
+        {
+            Source(
+                guild_id=10,
+                channel_id=11,
+            )
+        }
+    )
+    grants = HistoryGrants(
+        bot=sources,
+        reader=sources,
+    )
+    monkeypatch.setattr(
+        DiscordHistory, "current", AsyncMock(return_value=grants)
+    )
+    container = create_container()
+
+    try:
+        engine = await container.get(AsyncEngine)
+        assert engine.url.database == database
+        await seed_year(engine=engine)
+        profile = await container.get(Profile)
+
+        async with engine.begin() as conn:
+            await conn.execute(
+                text("""
+                INSERT INTO intelligence.embedding
+                    (channel_id,message_id,version,profile,embedding)
+                SELECT channel_id,message_id,sha256(convert_to(content,'UTF8')),
+                    CASE WHEN author_id=3 THEN 'other' ELSE :profile END,
+                    (CASE WHEN author_id IN (2,3) THEN
+                        ARRAY[0,0,1]
+                        WHEN length(content)=2 OR
+                            message_id=intelligence.day_id('2025-04-01')
+                        THEN ARRAY[0,1,0] ELSE ARRAY[1,0,0] END
+                        || array_fill(0,ARRAY[765]))::real[]::vector
+                FROM discord.message
+                WHERE author_id IN (1,3) OR message_id=(SELECT min(message_id)
+                    FROM discord.message WHERE author_id=2)
+            """),
+                dict(profile=profile.text_key),
+            )
+
+        async with container() as request:
+            job = await request.get(BuildUc)
+            await job.act(command=BuildCm(guild_id=10))
+
+        async with container() as request:
+            handler = await request.get(Handlers)
+            await _check_profile(handler=handler)
+
+        async with engine.begin() as conn:
+            await conn.execute(
+                text("""
+                DELETE FROM discord.message WHERE
+                    message_id=intelligence.day_id('2025-04-01')
+            """)
+            )
+            assert (
+                await conn.scalar(
+                    text("SELECT count(*) FROM intelligence.personal_month")
+                )
+                == 3
+            )
+
+        async with container() as request:
+            handler = await request.get(Handlers)
+            stale = await handler.call(
+                name="user_evolution",
+                arguments=_user_query(),
+            )
+            assert stale["items"][0]["state"] == "building"
+
+        async with container() as request:
+            job = await request.get(BuildUc)
+            await job.act(command=BuildCm(guild_id=10))
+
+        async with container() as request:
+            handler = await request.get(Handlers)
+            fresh = await handler.call(
+                name="user_constellation",
+                arguments=_user_query(),
+            )
+            assert fresh["items"][0]["turns"] == 32
+            assert fresh["items"][0]["groups"][1]["turns"] == 12
+
+    finally:
+        await container.close()
+
+
+async def _check_profile(
+    *,
+    handler: Handlers,
+) -> None:
+    response = await handler.call(
+        name="user_constellation",
+        arguments=_user_query(),
+    )
+    data = response["items"][0]
+    assert data["name"] == "pilot"
+    assert data["turns"] == 33
+    assert [g["turns"] for g in data["groups"]] == [20, 13]
+    assert data["groups"][0]["largest_overlap"]["turns"] == 12
+    assert data["server_topics"][0]["lift"] > 0
+    centers = data["centroids"]
+    assert centers["authors"] == 2
+    assert abs(centers["balanced"] - 2**-0.5) < 1e-6
+    assert abs(centers["by_message"] - (569 / 570) ** 0.5) < 1e-6
+
+    history = await handler.call(
+        name="user_evolution",
+        arguments=_user_query(),
+    )
+    months = history["items"][0]["timeline"]
+    assert len(months) == 12
+    assert months[1]["state"] == "gap"
+    assert months[2]["distance"] is None
+    assert months[3]["distance"] == 0.2
+    assert months[3]["change_pp"] == [-33.333333, 33.333333]
+    assert months[4]["state"] == "insufficient"
+    assert months[4]["change_pp"] is None
+    assert months[8]["distance"] == 0
+    assert months[8]["change_pp"] == [0, 0]
+
+    limited = _user_query()
+    limited["items"][0]["limit"] = 1
+    sample = await handler.call(
+        name="user_constellation",
+        arguments=limited,
+    )
+    assert sample["items"][0]["other_turns"] == 13
+
+    limited["items"][0]["period"]["start"] = "2025-01-02T00:00:00Z"
+    invalid = await handler.call(
+        name="user_evolution",
+        arguments=limited,
+    )
+    assert invalid["items"][0]["error"] == "invalid_item"
+
+    empty = await handler.call(
+        name="user_constellation",
+        arguments=_user_query(user="3"),
+    )
+    assert empty["items"][0]["centroids"]["reason"] == "no_vectors"
+    assert empty["items"][0]["name"] is None

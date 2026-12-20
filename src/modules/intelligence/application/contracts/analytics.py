@@ -59,6 +59,13 @@ class AnalyticsPolicy:
     turn_ms: int
     batch: int
     enabled: bool
+    synthetic_guilds: frozenset[int]
+    interest_similarity: float
+    min_author_turns: int
+
+    @property
+    def personal_version(self) -> str:
+        return f"personal/v1/{self.interest_similarity}"
 
     @property
     def direction_version(self) -> str:

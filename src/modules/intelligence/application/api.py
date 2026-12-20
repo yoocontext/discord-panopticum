@@ -23,6 +23,11 @@ from modules.intelligence.application.contracts.evolution import (
     Transition,
 )
 from modules.intelligence.application.contracts.excerpts import Quote
+from modules.intelligence.application.contracts.personal import (
+    Centroids,
+    InterestVolume,
+    Personal,
+)
 from modules.intelligence.application.contracts.review import (
     Review,
     StaleCursorError,
@@ -66,6 +71,9 @@ from modules.intelligence.application.use_cases.selection import (
 )
 
 __all__ = [
+    "Personal",
+    "Centroids",
+    "InterestVolume",
     "TopicMonth",
     "Transition",
     "Review",

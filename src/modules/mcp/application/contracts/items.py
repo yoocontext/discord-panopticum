@@ -280,3 +280,17 @@ class DirectionEvolution(AnalyticsStatus):
 class DirectionDetails(TopicWindow):
     direction_id: Id
     seed: int | None = Field(default=None, ge=0, le=2**53 - 1)
+
+
+class UserConstellation(AnalyticsStatus):
+    period: Window
+    user_id: Id
+    limit: int = Field(
+        default=10,
+        ge=1,
+        le=20,
+    )
+
+
+class UserEvolution(UserConstellation):
+    pass

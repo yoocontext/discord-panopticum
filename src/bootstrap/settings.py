@@ -176,6 +176,9 @@ class AnalyticsSettings(BaseSettings):
     samples: int = Field(default=3, ge=1, le=10)
     excerpt_turns: int = Field(default=5, ge=1, le=30)
     turn_bytes: int = Field(default=12000, ge=256)
+    synthetic_guilds: frozenset[PositiveInt] = frozenset()
+    interest_similarity: float = Field(default=0.82, gt=0, le=1)
+    min_author_turns: PositiveInt = 3
     direction_words: int = Field(default=3, ge=0, le=100)
     direction_similarity: float = Field(default=0.30, ge=0, le=1)
     direction_support: float = Field(default=0.16, ge=0, le=1)
