@@ -177,7 +177,7 @@ async def _private_thread(
             discord.Permissions.none(),
         ]
 
-        guild.fetch_channels = AsyncMock(return_value=[channel])
+        guild.get_channel = {11: channel}.get
 
         thread = Mock(
             spec=discord.Thread,
@@ -225,7 +225,7 @@ async def _private_thread(
             assert not (await access.act(command=command)).sources
             assert not (await access.act(command=command)).sources
 
-            assert guild.fetch_channels.await_count == 3
+            assert thread.fetch_member.await_count == 5
             assert guild.fetch_member.await_count == 6
 
     finally:
