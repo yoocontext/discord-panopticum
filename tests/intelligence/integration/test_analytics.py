@@ -7,6 +7,7 @@ from datetime import (
 from unittest.mock import AsyncMock, Mock
 
 import pytest
+from dishka import AsyncContainer
 from ioc.database import isolated
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine
@@ -217,5 +218,64 @@ async def _publication(
             )
             assert coverage.all() == [(True, True), (True, False)]
 
+        await _changes(
+            container=container,
+            engine=engine,
+        )
+
     finally:
         await container.close()
+
+
+async def _changes(
+    *,
+    container: AsyncContainer,
+    engine: AsyncEngine,
+) -> None:
+    first = year()[0].id
+
+    for statement, total, indexed in (
+        (
+            "UPDATE discord.message SET content='edited' WHERE message_id=:id",
+            96,
+            32,
+        ),
+        (
+            """UPDATE intelligence.embedding
+            SET version=sha256(convert_to('edited','UTF8'))
+            WHERE message_id=:id""",
+            96,
+            33,
+        ),
+        ("DELETE FROM discord.message WHERE message_id=:id", 95, 32),
+        (
+            """INSERT INTO discord.message
+            (channel_id,message_id,author_id,first_seen_at,kind,
+            first_source,content) VALUES (11,:id,1,now(),0,1,'late')""",
+            96,
+            32,
+        ),
+    ):
+        async with engine.begin() as conn:
+            await conn.execute(text(statement), dict(id=first))
+            assert (
+                await conn.scalar(
+                    text("""
+                SELECT count(*) FROM intelligence.activity
+                WHERE day='2025-01-01'
+            """)
+                )
+                == 0
+            )
+
+        async with container() as request:
+            job = await request.get(BuildUc)
+            assert (await job.act(command=BuildCm(guild_id=10))).processed == 1
+
+        async with engine.connect() as conn:
+            result = await conn.execute(
+                text("""
+                SELECT sum(messages),sum(indexed) FROM intelligence.activity
+            """)
+            )
+            assert tuple(result.one()) == (total, indexed)

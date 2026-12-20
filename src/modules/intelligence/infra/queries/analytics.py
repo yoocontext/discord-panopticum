@@ -66,6 +66,24 @@ class Analytics:
         first: date,
         last: date,
     ) -> None:
+        changed = await self.session.scalar(
+            text("""
+            UPDATE intelligence.analytics_build
+            SET scheduled_from=:first,scheduled_to=:last WHERE id=:build
+            AND (scheduled_from,scheduled_to) IS DISTINCT FROM
+                (CAST(:first AS date),CAST(:last AS date))
+            RETURNING id
+            """),
+            dict(
+                build=build,
+                first=first,
+                last=last,
+            ),
+        )
+
+        if changed is None:
+            return
+
         await self.session.execute(
             text("""
             DELETE FROM intelligence.analytics_day
@@ -77,8 +95,9 @@ class Analytics:
             ),
         )
 
-        await self.session.execute(
+        inserted = await self.session.scalar(
             text("""
+            WITH added AS (
             INSERT INTO intelligence.analytics_day(build,channel_id,day)
             SELECT b.id,c,CAST(:first AS date)+n
             FROM intelligence.analytics_build b,unnest(b.channels) c,
@@ -87,7 +106,8 @@ class Analytics:
                 SELECT FROM intelligence.analytics_day d
                 WHERE (d.build,d.channel_id,d.day)=
                     (b.id,c,CAST(:first AS date)+n))
-            ON CONFLICT DO NOTHING
+            ON CONFLICT DO NOTHING RETURNING 1
+            ) SELECT EXISTS (SELECT FROM added)
         """),
             dict(
                 build=build,
@@ -96,6 +116,11 @@ class Analytics:
             ),
         )
 
+        if inserted:
+            await self.session.execute(
+                text("SELECT pg_advisory_xact_lock(720631,1)")
+            )
+
     async def publish(
         self,
         *,
@@ -103,6 +128,11 @@ class Analytics:
         at: datetime,
         limit: int,
     ) -> int:
+        # a concurrent invalidation must abort a stale source snapshot
+        await self.session.execute(
+            text("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ")
+        )
+
         rows = await self.session.execute(
             text("""
             WITH batch AS (
