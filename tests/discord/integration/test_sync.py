@@ -1,6 +1,4 @@
 import asyncio
-import subprocess
-import sys
 from collections.abc import AsyncIterator
 from datetime import (
     UTC,
@@ -11,7 +9,6 @@ from typing import (
     cast,
 )
 from unittest.mock import Mock
-from uuid import uuid4
 
 import discord
 import pytest
@@ -26,9 +23,12 @@ from bootstrap.ioc.container import create_container
 from modules.discord.application.api import (
     DiagnosticsCm,
     DiagnosticsUc,
+    Period,
     ReadHistoryCm,
     ReadHistoryUc,
     Source,
+    StatisticsCm,
+    StatisticsUc,
     SyncCm,
     SyncUc,
 )
@@ -47,6 +47,7 @@ from modules.discord.application.services.schedule import Schedule
 from modules.discord.infra.sdk.client import Bot
 from modules.discord.infra.sdk.history import DiscordHistory
 
+from .database import isolated
 from .history import (
     gallery,
     lobby,
@@ -61,40 +62,7 @@ def test_recovery(
     monkeypatch.setenv("DISCORD__ENABLED", "false")
     monkeypatch.setenv("DISCORD__MESSAGE_CONTENT", "true")
     monkeypatch.setenv("DISCORD__RETENTION_DAYS", "36500")
-    asyncio.run(_isolated(monkeypatch=monkeypatch))
-
-
-async def _isolated(
-    *,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    admin = create_container()
-    engine = await admin.get(AsyncEngine)
-    database = f"history_test_{uuid4().hex}"
-
-    try:
-        async with engine.connect() as conn:
-            await conn.execution_options(isolation_level="AUTOCOMMIT")
-            await conn.execute(text(f"CREATE DATABASE {database}"))
-
-            try:
-                monkeypatch.setenv("PG__DB", database)
-
-                subprocess.run(
-                    [sys.executable, "-m", "alembic", "upgrade", "head"],
-                    check=True,
-                )
-
-                await _exercise(
-                    monkeypatch=monkeypatch,
-                    database=database,
-                )
-
-            finally:
-                await conn.execute(text(f"DROP DATABASE {database}"))
-
-    finally:
-        await admin.close()
+    asyncio.run(isolated(monkeypatch=monkeypatch, scenario=_exercise))
 
 
 def _message(
@@ -363,6 +331,19 @@ async def _check_data(
         )
 
     async with container() as request:
+        stats = await request.get(StatisticsUc)
+        report = await stats.act(
+            command=StatisticsCm(
+                guild_id=10,
+                period=Period.calendar(
+                    day=datetime(2015, 1, 1, tzinfo=UTC).date(), unit="day"
+                ),
+            )
+        )
+
+        assert report.messages == 251 and report.files == 1
+        assert report.activity[0].channel_id == 11
+
         read = await request.get(ReadHistoryUc)
         page = await read.act(
             command=ReadHistoryCm(

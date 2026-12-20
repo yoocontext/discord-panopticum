@@ -14,6 +14,7 @@ from modules.discord.application.api import (
 from modules.discord.application.contracts.sources import ReadingScope
 from modules.discord.application.interfaces.history import IConnectionEvents
 from modules.discord.infra.sdk.messages import snapshot
+from modules.discord.infra.sdk.voice import VoiceFeed
 
 logger = logging.getLogger(__name__)
 
@@ -25,6 +26,7 @@ class Bot(discord.Client):
         scope: ReadingScope,
         schedule: IConnectionEvents,
         observe: Callable[[ObserveCm], Coroutine[object, object, None]],
+        voice: VoiceFeed,
         content: bool,
         timeout: float,
     ) -> None:
@@ -32,14 +34,18 @@ class Bot(discord.Client):
             intents=discord.Intents(
                 guilds=True,
                 guild_messages=True,
+                voice_states=True,
                 message_content=content,
             ),
-            member_cache_flags=discord.MemberCacheFlags.none(),
+            member_cache_flags=discord.MemberCacheFlags(
+                voice=True, joined=False
+            ),
             chunk_guilds_at_startup=False,
             max_messages=None,
             max_ratelimit_timeout=timeout,
         )
 
+        self.voice = voice
         self.scope = scope
         self.schedule = schedule
         self.observe = observe
@@ -50,6 +56,7 @@ class Bot(discord.Client):
     async def on_ready(self) -> None:
         self.schedule.invalidate(lost=self.interrupted)
         self.interrupted = False
+        self.voice.reset()
         self.connected = True
 
         logger.info(
@@ -58,10 +65,12 @@ class Bot(discord.Client):
 
     async def on_disconnect(self) -> None:
         self.connected = False
+        self.voice.reset()
         self.interrupted = True
         self.schedule.invalidate()
 
     async def on_resumed(self) -> None:
+        self.voice.reset()
         self.connected = True
         self.interrupted = False
         self.schedule.invalidate()
@@ -70,6 +79,7 @@ class Bot(discord.Client):
         self,
         guild: discord.Guild,
     ) -> None:
+        self.voice.reset()
         self.schedule.removed.add(guild.id)
         self.schedule.invalidate()
 
@@ -77,6 +87,7 @@ class Bot(discord.Client):
         self,
         guild: discord.Guild,
     ) -> None:
+        self.voice.ready = False
         self.schedule.removed.discard(guild.id)
         self.schedule.invalidate()
 
@@ -84,12 +95,14 @@ class Bot(discord.Client):
         self,
         guild: discord.Guild,
     ) -> None:
+        self.voice.ready = False
         self.schedule.invalidate()
 
     async def on_guild_unavailable(
         self,
         guild: discord.Guild,
     ) -> None:
+        self.voice.reset()
         self.schedule.invalidate(lost=True)
 
     async def on_guild_channel_create(
@@ -115,6 +128,12 @@ class Bot(discord.Client):
         before: discord.abc.GuildChannel,
         after: discord.abc.GuildChannel,
     ) -> None:
+        if isinstance(after, (discord.VoiceChannel, discord.StageChannel)):
+            self.voice.ready = False
+            self.voice.channels.pop(after.guild.id, None)
+            self.voice.observed.pop(after.guild.id, None)
+            self.voice.generation += 1
+
         self.schedule.invalidate()
 
     async def on_thread_update(
@@ -123,6 +142,29 @@ class Bot(discord.Client):
         after: discord.Thread,
     ) -> None:
         self.schedule.invalidate()
+
+    async def on_voice_state_update(
+        self,
+        member: discord.Member,
+        before: discord.VoiceState,
+        after: discord.VoiceState,
+    ) -> None:
+        if not self.connected or member.bot or before.channel == after.channel:
+            return
+
+        changed = {c.id for c in (before.channel, after.channel) if c}
+        channels = self.voice.channels.get(member.guild.id, ())
+
+        if any(c.source.channel_id in changed for c in channels):
+            await self.voice.capture(guild=member.guild)
+
+    async def on_guild_update(
+        self,
+        before: discord.Guild,
+        after: discord.Guild,
+    ) -> None:
+        if self.connected and before.afk_channel != after.afk_channel:
+            await self.voice.capture(guild=after)
 
     async def on_message(
         self,
@@ -242,6 +284,7 @@ class Bot(discord.Client):
         *args: object,
         **kwargs: object,
     ) -> None:
+        self.voice.reset()
         self.schedule.invalidate(lost=True)
         logger.error(
             "Discord handler failed (%s), resync pending", event_method

@@ -11,6 +11,10 @@ from bootstrap.background.discord.history_scheduler import (
     EventSink,
     HistoryScheduler,
 )
+from bootstrap.background.discord.voice import (
+    VoiceScheduler,
+    VoiceSink,
+)
 from bootstrap.settings import Settings
 from modules.discord.application.contracts.sources import ReadingScope
 from modules.discord.application.interfaces.history import IHistory
@@ -21,11 +25,34 @@ from modules.discord.application.services.schedule import (
 )
 from modules.discord.infra.sdk.client import Bot
 from modules.discord.infra.sdk.history import DiscordHistory
+from modules.discord.infra.sdk.voice import VoiceFeed
 
 
 class DiscordSdkProvider(Provider):
     scope = Scope.APP
     sink = provide(EventSink)
+    voice_sink = provide(VoiceSink)
+
+    @provide
+    def feed(
+        self,
+        sink: VoiceSink,
+    ) -> VoiceFeed:
+        return VoiceFeed(save=sink)
+
+    @provide
+    def voice_scheduler(
+        self,
+        client: Bot,
+        history: IHistory,
+        settings: Settings,
+    ) -> VoiceScheduler:
+        return VoiceScheduler(
+            client=client,
+            history=history,
+            interval=settings.discord.check_seconds,
+            idle=settings.discord.idle_seconds,
+        )
 
     @provide
     def schedule(self) -> Schedule:
@@ -51,11 +78,13 @@ class DiscordSdkProvider(Provider):
         scope: ReadingScope,
         schedule: Schedule,
         sink: EventSink,
+        voice: VoiceFeed,
     ) -> AsyncIterator[Bot]:
         client = Bot(
             scope=scope,
             schedule=schedule,
             observe=sink,
+            voice=voice,
             content=settings.discord.message_content,
             timeout=settings.discord.rate_limit_timeout,
         )

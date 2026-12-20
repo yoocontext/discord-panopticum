@@ -9,6 +9,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from bootstrap.background.discord.history_scheduler import HistoryScheduler
+from bootstrap.background.discord.voice import VoiceScheduler
 from bootstrap.ioc.container import create_container
 from bootstrap.settings import Settings
 
@@ -31,6 +32,7 @@ async def discord_runtime(
         raise RuntimeError("Discord requires token, reader and retention days")
 
     scheduler = await container.get(HistoryScheduler)
+    voice = await container.get(VoiceScheduler)
     client = scheduler.client
 
     async with asyncio.TaskGroup() as tasks:
@@ -38,12 +40,14 @@ async def discord_runtime(
             scheduler.connect(token=config.token.get_secret_value()),
         )
 
+        monitor = tasks.create_task(voice.run())
         worker = tasks.create_task(scheduler.run())
 
         try:
             yield
 
         finally:
+            monitor.cancel()
             worker.cancel()
             await client.close()
             gateway.cancel()

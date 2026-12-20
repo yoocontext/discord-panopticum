@@ -43,7 +43,7 @@ class HistoryScheduler:
 
     async def run(self) -> None:
         while True:
-            if self.client.connected:
+            if self.client.connected and self.client.voice.ready:
                 async with self.container() as request:
                     use_case = await request.get(SyncUc)
                     result = await use_case.act(command=SyncCm())

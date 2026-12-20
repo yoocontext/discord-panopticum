@@ -7,6 +7,7 @@ from dishka import (
 )
 
 from modules.discord.application.api import Source
+from modules.discord.application.contracts.voice import VoiceAccess
 from modules.discord.application.interfaces.history_access import (
     HistoryGrants,
     IHistoryAccess,
@@ -33,6 +34,14 @@ class SyntheticAccess:
 class SyntheticAccessProvider(Provider):
     grants = from_context(
         IHistoryAccess,
+        scope=Scope.APP,
+        override=True,
+    )
+
+
+class NamedAccessProvider(Provider):
+    access = from_context(
+        VoiceAccess,
         scope=Scope.APP,
         override=True,
     )

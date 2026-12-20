@@ -20,8 +20,10 @@ just app
 Only PostgreSQL starts in Docker. The example uses loopback port 55432.
 The process logs the pgvector version and waits for Ctrl+C or SIGTERM.
 Discord is disabled by default. See [Discord settings](docs/discord.md#доступ-к-истории)
-before enabling the client. The sync test creates and drops its own temporary
-database on the same PostgreSQL instance and needs CREATEDB privileges.
+before enabling the client. Configured voice channels contribute aggregate
+counts to [server reports](docs/discord.md#отчёт-по-серверу). Named rankings
+use synthetic fixtures only. Sync and voice tests create and drop temporary
+databases on the same PostgreSQL instance and need CREATEDB privileges.
 The local Compose role has these privileges. Run `just pg-down` to
 stop PostgreSQL and keep its volume.
 

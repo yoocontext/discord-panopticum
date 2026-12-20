@@ -7,6 +7,7 @@ from modules.discord.application.contracts.history import (
     State,
 )
 from modules.discord.application.contracts.sources import Source
+from modules.discord.application.contracts.statistics import Period
 from modules.discord.application.use_cases.diagnostics import (
     DiagnosticsCm,
     DiagnosticsRs,
@@ -27,6 +28,11 @@ from modules.discord.application.use_cases.readable_sources import (
     ReadableSourcesRs,
     ReadableSourcesUc,
 )
+from modules.discord.application.use_cases.statistics import (
+    StatisticsCm,
+    StatisticsRs,
+    StatisticsUc,
+)
 from modules.discord.application.use_cases.sync import (
     SyncCm,
     SyncRs,
@@ -34,6 +40,10 @@ from modules.discord.application.use_cases.sync import (
 )
 
 __all__ = [
+    "Period",
+    "StatisticsCm",
+    "StatisticsRs",
+    "StatisticsUc",
     "Attachment",
     "Cursor",
     "FileKind",
