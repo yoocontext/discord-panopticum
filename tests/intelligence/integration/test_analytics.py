@@ -15,17 +15,24 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 from bootstrap.ioc.container import create_container
 from modules.discord.application.api import (
     Message,
+    Period,
     Record,
     Source,
 )
 from modules.discord.application.interfaces.history_access import HistoryGrants
 from modules.discord.infra.sdk.history import DiscordHistory
 from modules.intelligence.application.api import BuildCm, BuildUc
-from modules.intelligence.application.contracts.analytics import Publication
+from modules.intelligence.application.contracts.analytics import (
+    Overview,
+    Publication,
+)
 from modules.intelligence.application.contracts.embedding import Profile
 from modules.intelligence.application.contracts.selection import Point
 from modules.intelligence.application.interfaces.queries.analytics import (
     IAnalytics,
+)
+from modules.intelligence.application.interfaces.queries.excerpts import (
+    IExcerpts,
 )
 from modules.intelligence.application.services.geometry import clusters
 from modules.intelligence.application.use_cases import analytics as reporting
@@ -281,6 +288,7 @@ async def _publication(
                 == 1
             )
 
+        await _samples(container=container, engine=engine)
         history = AsyncMock()
         monkeypatch.setattr(DiscordHistory, "page", history)
         await _overview(container=container)
@@ -293,6 +301,7 @@ async def _publication(
 
         await _midnight(container=container, engine=engine)
 
+        await _long_excerpt(container=container, engine=engine)
         other = sources - public
         new_grants = HistoryGrants(
             bot=sources,
@@ -522,3 +531,99 @@ async def _midnight(*, container: AsyncContainer, engine: AsyncEngine) -> None:
                         '2025-12-31 23:59:50 UTC',1,1)
                 """)
                 )
+
+
+async def _samples(*, container: AsyncContainer, engine: AsyncEngine) -> None:
+    async with engine.connect() as conn:
+        result = await conn.execute(
+            text("""
+            SELECT build,topic,share FROM intelligence.daily_share
+            WHERE day='2025-01-01' AND topic IS NOT NULL ORDER BY topic
+        """)
+        )
+        build, topic, share = result.first() or (0, 0, 0)
+        assert share == 4 / 9
+
+    async with container() as request:
+        store = await request.get(IExcerpts)
+        window = Overview(
+            period=Period(
+                start=datetime(2025, 1, 1, tzinfo=UTC),
+                end=datetime(2026, 1, 1, tzinfo=UTC),
+            ),
+            bucket="month",
+        )
+        quotes = await store.sample(
+            build=build, topic=topic, window=window, seed=10
+        )
+        assert len(quotes) == 12
+        assert len({q.discussion for q in quotes}) == 3
+        assert all(q.channel == 11 and q.content for q in quotes)
+        assert quotes == await store.sample(
+            build=build, topic=topic, window=window, seed=10
+        )
+        assert quotes != await store.sample(
+            build=build, topic=topic, window=window, seed=11
+        )
+
+
+async def _long_excerpt(
+    *, container: AsyncContainer, engine: AsyncEngine
+) -> None:
+    async with engine.begin() as conn:
+        await conn.execute(
+            text("""
+            INSERT INTO discord.message
+            (channel_id,message_id,author_id,first_seen_at,kind,first_source,
+                content)
+            SELECT 11,intelligence.day_id('2026-01-01')+(i::bigint<<22),
+                i/2,now(),0,1,'extended discussion '||i
+            FROM generate_series(4000000,4000039) i
+        """)
+        )
+
+    async with container() as request:
+        job = await request.get(BuildUc)
+        await job.act(command=BuildCm(guild_id=10))
+
+    async with engine.connect() as conn:
+        build, topic = (
+            await conn.execute(
+                text("""
+            SELECT build,topic FROM intelligence.discussion WHERE turns=20
+        """)
+            )
+        ).one()
+
+    window = Overview(
+        period=Period(
+            start=datetime(2026, 1, 1, tzinfo=UTC),
+            end=datetime(2026, 1, 2, tzinfo=UTC),
+        ),
+        bucket="day",
+    )
+
+    async with container() as request:
+        store = await request.get(IExcerpts)
+        quotes = await store.sample(
+            build=build, topic=topic, window=window, seed=10
+        )
+        assert len(quotes) == 10
+        assert sum(q.focal for q in quotes) == 2
+        numbers = [int((q.content or "").split()[-1]) for q in quotes]
+        assert numbers == list(range(numbers[0], numbers[0] + 10))
+        assert numbers[0] % 2 == 0
+
+    async with engine.begin() as conn:
+        await conn.execute(
+            text("""
+            DELETE FROM discord.message WHERE channel_id=11 AND message_id=:id
+        """),
+            dict(id=quotes[0].message),
+        )
+
+    async with container() as request:
+        store = await request.get(IExcerpts)
+        assert not await store.sample(
+            build=build, topic=topic, window=window, seed=10
+        )

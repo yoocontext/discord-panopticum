@@ -172,6 +172,9 @@ class McpSettings(BaseSettings):
 
 
 class AnalyticsSettings(BaseSettings):
+    samples: int = Field(default=3, ge=1, le=10)
+    excerpt_turns: int = Field(default=5, ge=1, le=30)
+    turn_bytes: int = Field(default=12000, ge=256)
     topic_similarity: float = Field(default=0.82, ge=0, le=1)
     discussion_ms: int = Field(default=600000, ge=0, le=86400000)
     discussion_similarity: float = Field(default=0.72, ge=0, le=1)

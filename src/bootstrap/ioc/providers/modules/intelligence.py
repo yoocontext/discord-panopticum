@@ -9,6 +9,7 @@ from dishka import (
     Scope,
     provide,  # pyright: ignore[reportUnknownVariableType]
 )
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from bootstrap.background.analytics import AnalyticsScheduler
 from bootstrap.background.embeddings import EmbeddingScheduler
@@ -30,6 +31,9 @@ from modules.intelligence.application.interfaces.queries.analytics import (
 from modules.intelligence.application.interfaces.queries.embeddings import (
     IEmbeddings,
 )
+from modules.intelligence.application.interfaces.queries.excerpts import (
+    IExcerpts,
+)
 from modules.intelligence.application.interfaces.queries.selection import (
     ISelectionQueries,
 )
@@ -41,6 +45,7 @@ from modules.intelligence.infra.embedding.gemma import Gemma
 from modules.intelligence.infra.embedding.media import Decoder
 from modules.intelligence.infra.queries.analytics import Analytics
 from modules.intelligence.infra.queries.embeddings import Embeddings
+from modules.intelligence.infra.queries.excerpts import Excerpts
 from modules.intelligence.infra.queries.selection import SelectionQueries
 from modules.intelligence.infra.queries.topics import Topics
 from modules.intelligence.infra.queries.turns import Turns
@@ -53,6 +58,15 @@ class IntelligenceProvider(Provider):
     build = provide(BuildUc)
     topics = provide(Topics, provides=ITopics)
     turns = provide(Turns, provides=ITurns)
+
+    @provide
+    def excerpts(self, settings: Settings, session: AsyncSession) -> IExcerpts:
+        return Excerpts(
+            session=session,
+            samples=settings.analytics.samples,
+            width=settings.analytics.excerpt_turns,
+            budget=settings.analytics.turn_bytes,
+        )
 
     @provide(scope=Scope.APP)
     def analytics_policy(self, settings: Settings) -> AnalyticsPolicy:
