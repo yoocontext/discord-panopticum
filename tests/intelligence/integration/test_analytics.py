@@ -1,0 +1,104 @@
+from datetime import (
+    UTC,
+    datetime,
+)
+
+from sqlalchemy import text
+from sqlalchemy.ext.asyncio import AsyncEngine
+
+from modules.discord.application.api import (
+    Message,
+    Record,
+    Source,
+)
+from modules.intelligence.application.contracts.selection import Point
+from modules.intelligence.application.services.geometry import clusters
+
+
+def year() -> list[Point]:
+    rows: list[Point] = []
+
+    for month in range(1, 13):
+        for topic, phrase in enumerate(
+            (
+                "собираем команду на клановый турнир",
+                "обсуждаем новую модель игрового движка",
+                "ок",
+                "закрытая встреча участников совета",
+            )
+        ):
+            if topic == 0 and month in (5, 6, 7):
+                continue
+
+            for i in range(1 if topic >= 2 else 4):
+                at = datetime(2025, month, 1, topic, i, tzinfo=UTC)
+                message_id = (int(at.timestamp() * 1000) - 1420070400000) << 22
+
+                rows.append(
+                    Point(
+                        record=Record(
+                            source=Source(
+                                guild_id=10,
+                                channel_id=12 if topic == 3 else 11,
+                            ),
+                            message=Message(
+                                message_id=message_id,
+                                author_id=i + 1,
+                                content=f"{phrase} {message_id}"
+                                if topic != 2
+                                else phrase,
+                            ),
+                        ),
+                        stamp=b"",
+                        vector=tuple(float(j == topic) for j in range(4)),
+                    )
+                )
+
+    return rows
+
+
+def test_year_baseline() -> None:
+    public = [p for p in year() if p.record.source.channel_id == 11]
+    assert len(public) == 96
+    assert len({p.record.message.author_id for p in public}) == 4
+
+    for month, expected in ((1, [4, 4]), (6, []), (8, [4, 4])):
+        window = [p for p in public if p.at.month == month]
+        assert sorted(map(len, clusters(points=window).values())) == expected
+
+
+async def seed_year(
+    *,
+    engine: AsyncEngine,
+) -> None:
+    async with engine.begin() as conn:
+        for stmt in """
+            INSERT INTO discord.guild VALUES (10,'test',1);
+            INSERT INTO discord.channel(channel_id,guild_id,kind)
+                VALUES (11,10,0),(12,10,0);
+            INSERT INTO discord.channel_sync
+                (channel_id,since_id,state,verified_at)
+                VALUES (11,1,2,now());
+            INSERT INTO discord.sync_gap
+                (guild_id,channel_id,from_at,until_at,reason,scope)
+                VALUES (10,11,'2025-02-02 UTC','2025-02-03 UTC',1,1)
+        """.split(";"):
+            await conn.execute(text(stmt))
+
+        await conn.execute(
+            text("""
+            INSERT INTO discord.message
+                (channel_id,message_id,author_id,first_seen_at,kind,
+                    first_source,content)
+                VALUES (:channel,:id,:author,now(),0,1,:content)
+            """),
+            [
+                dict(
+                    channel=p.record.source.channel_id,
+                    id=p.id,
+                    author=p.record.message.author_id,
+                    content=p.record.message.content,
+                )
+                for p in year()
+            ],
+        )

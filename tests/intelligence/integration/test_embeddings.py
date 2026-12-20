@@ -21,7 +21,7 @@ from modules.discord.application.api import (
     Source,
 )
 from modules.discord.application.contracts.history import Origin
-from modules.discord.application.interfaces.history import UnavailableError
+from modules.discord.application.interfaces.history_access import HistoryGrants
 from modules.discord.application.interfaces.queries.history import (
     IHistoryQueries,
 )
@@ -117,11 +117,15 @@ async def _seed(
 
 async def _check(
     *,
-    source: Source,
+    sources: frozenset[Source],
     reader_id: int,
-) -> None:
-    if source.channel_id == 12:
-        raise UnavailableError(reason="forbidden")
+) -> HistoryGrants:
+    allowed = frozenset(s for s in sources if s.channel_id == 11)
+
+    return HistoryGrants(
+        bot=allowed,
+        reader=allowed,
+    )
 
 
 async def _exercise(
@@ -133,7 +137,7 @@ async def _exercise(
     monkeypatch.setattr(Gemma, "texts", encoder.texts)
     monkeypatch.setattr(Gemma, "visual", encoder.visual)
     channel = AsyncMock(side_effect=_check)
-    monkeypatch.setattr(DiscordHistory, "channel", channel)
+    monkeypatch.setattr(DiscordHistory, "current", channel)
     media = AsyncMock(side_effect=[b"a", b"b"])
     monkeypatch.setattr(DiscordHistory, "media", media)
     container = create_container()
@@ -151,7 +155,7 @@ async def _exercise(
                 await encoder.started.wait()
 
             assert all(
-                call.kwargs["source"].channel_id == 11
+                all(s.channel_id == 11 for s in call.kwargs["sources"])
                 for call in channel.await_args_list
             )
 
@@ -287,8 +291,13 @@ async def _restart(
 
             monkeypatch.setattr(
                 DiscordHistory,
-                "channel",
-                AsyncMock(side_effect=UnavailableError(reason="forbidden")),
+                "current",
+                AsyncMock(
+                    return_value=HistoryGrants(
+                        bot=frozenset(),
+                        reader=frozenset(),
+                    )
+                ),
             )
             assert not (await search.act(command=command)).matches
 

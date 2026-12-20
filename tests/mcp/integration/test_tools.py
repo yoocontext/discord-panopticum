@@ -14,7 +14,8 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 
 from bootstrap.ioc.container import create_container
 from bootstrap.ioc.providers.modules.mcp import Endpoint
-from modules.discord.application.interfaces.history import UnavailableError
+from modules.discord.application.api import Source
+from modules.discord.application.interfaces.history_access import HistoryGrants
 from modules.discord.infra.sdk.history import DiscordHistory
 from modules.intelligence.application.contracts.embedding import Profile
 
@@ -79,8 +80,21 @@ async def _exercise(
     monkeypatch: pytest.MonkeyPatch,
     database: str,
 ) -> None:
-    grants = AsyncMock()
-    monkeypatch.setattr(DiscordHistory, "channel", grants)
+    sources = frozenset(
+        {
+            Source(
+                guild_id=10,
+                channel_id=11,
+            )
+        }
+    )
+    grants = AsyncMock(
+        return_value=HistoryGrants(
+            bot=sources,
+            reader=sources,
+        )
+    )
+    monkeypatch.setattr(DiscordHistory, "current", grants)
     container = create_container()
 
     try:
@@ -342,7 +356,11 @@ async def _check(
         items=[seed],
     )
     assert stale["items"][0]["error"] == "unavailable_or_stale"
-    grants.side_effect = [None, UnavailableError(reason="denied")]
+    denied = HistoryGrants(
+        bot=frozenset(),
+        reader=frozenset(),
+    )
+    grants.side_effect = [grants.return_value, denied]
     interrupted = await _call(
         session=session,
         name="read_channel",
@@ -355,7 +373,8 @@ async def _check(
         ],
     )
     assert interrupted["messages"] == {}
-    grants.side_effect = UnavailableError(reason="denied")
+    grants.side_effect = None
+    grants.return_value = denied
     revoked = await _call(
         session=session,
         name="get_message_context",

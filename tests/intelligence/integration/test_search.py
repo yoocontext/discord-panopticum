@@ -8,7 +8,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from bootstrap.ioc.container import create_container
-from modules.discord.application.interfaces.history import UnavailableError
+from modules.discord.application.interfaces.history_access import HistoryGrants
 from modules.discord.delivery.api.v1.events.gateway import Bot
 from modules.discord.infra.sdk.history import DiscordHistory
 from modules.intelligence.application.api import (
@@ -82,11 +82,15 @@ async def _seed(
 
 async def _access(
     *,
-    source: Source,
+    sources: frozenset[Source],
     reader_id: int,
-) -> None:
-    if source.guild_id == 20:
-        raise UnavailableError(reason="forbidden")
+) -> HistoryGrants:
+    allowed = frozenset(s for s in sources if s.guild_id == 10)
+
+    return HistoryGrants(
+        bot=allowed,
+        reader=allowed,
+    )
 
 
 async def _exercise(
@@ -95,7 +99,7 @@ async def _exercise(
     database: str,
 ) -> None:
     monkeypatch.setattr(
-        DiscordHistory, "channel", AsyncMock(side_effect=_access)
+        DiscordHistory, "current", AsyncMock(side_effect=_access)
     )
     monkeypatch.setattr(Bot, "is_ready", Mock(return_value=True))
     container = create_container()
@@ -118,12 +122,29 @@ async def _exercise(
                 engine=engine,
             )
 
-            denied = UnavailableError(reason="forbidden")
+            denied = HistoryGrants(
+                bot=frozenset(),
+                reader=frozenset(),
+            )
             monkeypatch.setattr(
                 DiscordHistory,
-                "channel",
+                "current",
                 AsyncMock(
-                    side_effect=[None, denied, denied],
+                    side_effect=[
+                        await _access(
+                            sources=frozenset(
+                                {
+                                    Source(
+                                        guild_id=10,
+                                        channel_id=12,
+                                    )
+                                }
+                            ),
+                            reader_id=101,
+                        ),
+                        denied,
+                        denied,
+                    ],
                 ),
             )
             result = await search.act(
