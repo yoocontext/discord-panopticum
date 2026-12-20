@@ -28,6 +28,7 @@ def test_private_selections(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("EMBEDDING__ENABLED", "true")
     monkeypatch.setenv("EMBEDDING__SOURCES", '{"10":[11,12]}')
     monkeypatch.setenv("MCP__SOURCES", '{"10":[11]}')
+    monkeypatch.setenv("ANALYTICS__ENABLED", "true")
     monkeypatch.setenv("MCP__TOKEN", secrets.token_urlsafe())
     asyncio.run(
         isolated(
@@ -158,7 +159,25 @@ async def _check(
     engine: AsyncEngine,
     grants: AsyncMock,
 ) -> None:
-    assert len((await session.list_tools()).tools) == 16
+    assert len((await session.list_tools()).tools) == 17
+    analytics = await _call(
+        session=session,
+        name="analytics_status",
+        items=[
+            dict(
+                key="visible",
+                guild_id="10",
+            ),
+            dict(
+                key="other",
+                guild_id="20",
+            ),
+        ],
+    )
+    visible_status, denied_status = analytics["items"]
+    assert visible_status["state"] == "building"
+    assert visible_status["activity"]["ready"] == []
+    assert denied_status["error"] == "unavailable_or_stale"
 
     status = await _call(
         session=session,

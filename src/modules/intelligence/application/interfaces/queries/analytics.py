@@ -4,7 +4,10 @@ from datetime import (
 )
 from typing import Protocol
 
-from modules.intelligence.application.contracts.analytics import Publication
+from modules.intelligence.application.contracts.analytics import (
+    CoverageDay,
+    Publication,
+)
 
 
 class IAnalytics(Protocol):
@@ -35,3 +38,11 @@ class IAnalytics(Protocol):
         at: datetime,
         limit: int,
     ) -> int: ...
+
+    async def coverage(
+        self,
+        *,
+        build: int,
+        first: date,
+        last: date,
+    ) -> list[CoverageDay]: ...

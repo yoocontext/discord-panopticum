@@ -1,0 +1,97 @@
+from dataclasses import dataclass
+from datetime import (
+    UTC,
+    datetime,
+    timedelta,
+)
+
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from modules.discord.application.api import (
+    ReadableSourcesCm,
+    ReadableSourcesUc,
+)
+from modules.intelligence.application.contracts.analytics import (
+    AnalyticsPolicy,
+    CoverageDay,
+    Publication,
+)
+from modules.intelligence.application.contracts.embedding import Profile
+from modules.intelligence.application.interfaces.queries.analytics import (
+    IAnalytics,
+)
+from seedwork.application.command import BaseCm
+from seedwork.application.result import BaseRs
+from seedwork.application.use_case import BaseUc
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class AnalyticsCm(BaseCm):
+    guild_id: int
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class AnalyticsRs(BaseRs):
+    publication: Publication
+    build: int | None
+    days: list[CoverageDay]
+    expected: int
+    now: datetime
+    embedding_channels: int
+    enabled: bool
+
+
+@dataclass(kw_only=True)
+class AnalyticsUc(BaseUc[AnalyticsCm, AnalyticsRs]):
+    _access: ReadableSourcesUc
+    _policy: AnalyticsPolicy
+    _profile: Profile
+    _queries: IAnalytics
+    _session: AsyncSession
+
+    async def act(
+        self,
+        *,
+        command: AnalyticsCm,
+    ) -> AnalyticsRs:
+        candidates = frozenset(
+            s for s in self._policy.sources if s.guild_id == command.guild_id
+        )
+        grants = await self._access.act(
+            command=ReadableSourcesCm(sources=candidates)
+        )
+
+        if not grants.sources:
+            raise PermissionError
+
+        publication = Publication(
+            guild_id=command.guild_id,
+            sources=grants.sources,
+            profile=self._profile.text_key,
+        )
+        now = datetime.now(UTC)
+        first = now.date() - timedelta(days=self._policy.days - 1)
+
+        async with self._session.begin():
+            build = await self._queries.find(publication=publication)
+            days = (
+                await self._queries.coverage(
+                    build=build,
+                    first=first,
+                    last=now.date(),
+                )
+                if build is not None
+                else []
+            )
+
+        return AnalyticsRs(
+            publication=publication,
+            build=build,
+            days=days,
+            expected=self._policy.days,
+            now=now,
+            enabled=self._policy.enabled,
+            embedding_channels=len(grants.sources & self._profile.sources)
+            if self._profile.enabled
+            else 0,
+        )

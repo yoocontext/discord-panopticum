@@ -11,6 +11,8 @@ from modules.discord.application.api import (
     StatisticsUc,
 )
 from modules.intelligence.application.api import (
+    AnalyticsCm,
+    AnalyticsUc,
     ContextCm,
     ContextUc,
     Material,
@@ -20,6 +22,7 @@ from modules.intelligence.application.api import (
     Source,
 )
 from modules.mcp.application.contracts.items import (
+    AnalyticsStatus,
     Cluster,
     Compare,
     Context,
@@ -34,6 +37,7 @@ from modules.mcp.application.contracts.items import (
     SyncStatus,
 )
 from modules.mcp.application.use_cases.mappers import (
+    analytics,
     output,
     selection,
 )
@@ -74,6 +78,7 @@ class QueryRs(BaseRs):
 
 @dataclass(kw_only=True)
 class QueryUc(BaseUc[QueryCm, QueryRs]):
+    _analytics: AnalyticsUc
     _search: SearchUc
     _context: ContextUc
     _selection: SelectionUc
@@ -127,6 +132,13 @@ class QueryUc(BaseUc[QueryCm, QueryRs]):
     ) -> Data:
         item = command.item
         limit = command.limit
+
+        if isinstance(item, AnalyticsStatus):
+            report = await self._analytics.act(
+                command=AnalyticsCm(guild_id=int(item.guild_id))
+            )
+
+            return analytics.status(result=report)
 
         if isinstance(item, Search):
             return await self._find(

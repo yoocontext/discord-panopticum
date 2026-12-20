@@ -14,6 +14,11 @@ from modules.intelligence.application.contracts.embedding import (
     SemanticUnavailableError,
 )
 from modules.intelligence.application.contracts.selection import Selection
+from modules.intelligence.application.use_cases.analytics import (
+    AnalyticsCm,
+    AnalyticsRs,
+    AnalyticsUc,
+)
 from modules.intelligence.application.use_cases.build import (
     BuildCm,
     BuildUc,
@@ -42,6 +47,9 @@ from modules.intelligence.application.use_cases.selection import (
 )
 
 __all__ = [
+    "AnalyticsCm",
+    "AnalyticsRs",
+    "AnalyticsUc",
     "BuildCm",
     "BuildUc",
     "Selection",

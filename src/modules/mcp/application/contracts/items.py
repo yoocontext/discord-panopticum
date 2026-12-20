@@ -202,3 +202,7 @@ class Similar(Item):
         ge=1,
         le=50,
     )
+
+
+class AnalyticsStatus(Item):
+    guild_id: Id

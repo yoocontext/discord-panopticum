@@ -7,7 +7,11 @@ from datetime import (
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from modules.intelligence.application.contracts.analytics import Publication
+from modules.intelligence.application.contracts.analytics import (
+    CoverageDay,
+    Publication,
+)
+from modules.intelligence.infra.queries.mappers import analytics as mapper
 
 
 @dataclass(kw_only=True)
@@ -170,3 +174,33 @@ class Analytics:
         )
 
         return len(rows.all())
+
+    async def coverage(
+        self,
+        *,
+        build: int,
+        first: date,
+        last: date,
+    ) -> list[CoverageDay]:
+        rows = await self.session.execute(
+            text("""
+            SELECT d.day,
+                count(DISTINCT d.channel_id)
+                    FILTER (WHERE d.built_at IS NOT NULL) AS built,
+                bool_and(d.synced) synced,bool_or(d.gap) gap,
+                max(d.built_at) latest,coalesce(sum(a.texts),0) texts,
+                coalesce(sum(a.indexed),0) indexed,
+                coalesce(sum(a.failed),0) failed
+            FROM intelligence.day_coverage d
+            LEFT JOIN intelligence.activity a USING(build,channel_id,day)
+            WHERE d.build=:build AND d.day BETWEEN :first AND :last
+            GROUP BY d.day ORDER BY d.day
+        """),
+            dict(
+                build=build,
+                first=first,
+                last=last,
+            ),
+        )
+
+        return [mapper.coverage(row=row) for row in rows.mappings()]

@@ -28,7 +28,9 @@ from modules.intelligence.application.interfaces.queries.analytics import (
     IAnalytics,
 )
 from modules.intelligence.application.services.geometry import clusters
+from modules.intelligence.application.use_cases import analytics as reporting
 from modules.intelligence.application.use_cases import build as worker
+from modules.mcp.delivery.api.v1.http.handlers import Handlers
 
 
 def year() -> list[Point]:
@@ -140,8 +142,10 @@ async def _publication(
     monkeypatch.setenv("DISCORD__RETENTION_DAYS", "36500")
     monkeypatch.setenv("ANALYTICS__DAYS", "366")
     monkeypatch.setenv("ANALYTICS__BATCH", "200")
+    monkeypatch.setenv("ANALYTICS__ENABLED", "true")
     clock = Mock()
     clock.now.return_value = datetime(2026, 1, 1, tzinfo=UTC)
+    monkeypatch.setattr(reporting, "datetime", clock)
     monkeypatch.setattr(worker, "datetime", clock)
     container = create_container()
 
@@ -217,6 +221,26 @@ async def _publication(
             """)
             )
             assert coverage.all() == [(True, True), (True, False)]
+
+        async with container() as request:
+            handler = await request.get(Handlers)
+            data = await handler.call(
+                name="analytics_status",
+                arguments=dict(
+                    items=[
+                        dict(
+                            key="a",
+                            guild_id="10",
+                        )
+                    ]
+                ),
+            )
+            status = data["items"][0]
+            assert status["state"] == "ready"
+            assert status["history"]["gaps"] == [["2025-02-02", "2025-02-03"]]
+            assert status["embeddings"]["indexed"] == 33
+            assert status["embeddings"]["pending"] == 63
+            assert status["activity"]["built_channel_days"] == 366
 
         await _changes(
             container=container,

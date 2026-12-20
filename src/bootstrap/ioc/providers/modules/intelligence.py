@@ -14,6 +14,7 @@ from bootstrap.background.analytics import AnalyticsScheduler
 from bootstrap.background.embeddings import EmbeddingScheduler
 from bootstrap.settings import Settings
 from modules.intelligence.application.api import (
+    AnalyticsUc,
     BuildUc,
     ContextUc,
     IndexUc,
@@ -44,6 +45,7 @@ from modules.intelligence.infra.queries.selection import SelectionQueries
 class IntelligenceProvider(Provider):
     scope = Scope.REQUEST
     analytics = provide(Analytics, provides=IAnalytics)
+    report = provide(AnalyticsUc)
     build = provide(BuildUc)
 
     @provide(scope=Scope.APP)
@@ -61,6 +63,7 @@ class IntelligenceProvider(Provider):
                 settings.analytics.days, settings.discord.retention_days or 0
             ),
             batch=settings.analytics.batch,
+            enabled=settings.analytics.enabled,
         )
 
     @provide(scope=Scope.APP)

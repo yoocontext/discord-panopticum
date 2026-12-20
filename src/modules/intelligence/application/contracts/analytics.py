@@ -1,4 +1,8 @@
 from dataclasses import dataclass
+from datetime import (
+    date,
+    datetime,
+)
 
 from modules.discord.application.api import Source
 
@@ -27,3 +31,16 @@ class AnalyticsPolicy:
     sources: frozenset[Source]
     days: int
     batch: int
+    enabled: bool
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class CoverageDay:
+    day: date
+    built: int
+    synced: bool
+    gap: bool
+    latest: datetime | None
+    texts: int
+    indexed: int
+    failed: int
