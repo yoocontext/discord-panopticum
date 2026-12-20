@@ -100,6 +100,10 @@ class IntelligenceProvider(Provider):
                 settings.analytics.days, settings.discord.retention_days or 0
             ),
             topic_similarity=settings.analytics.topic_similarity,
+            single_similarity=settings.analytics.single_similarity,
+            single_contrast=settings.analytics.single_contrast,
+            topic_contrast=settings.analytics.topic_contrast,
+            topic_background=settings.analytics.topic_background,
             discussion_ms=settings.analytics.discussion_ms,
             discussion_similarity=settings.analytics.discussion_similarity,
             neighbors=settings.analytics.neighbors,

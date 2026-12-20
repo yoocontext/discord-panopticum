@@ -123,6 +123,7 @@ async def benchmark(
     monkeypatch: pytest.MonkeyPatch,
     database: str,
     quality_only: bool,
+    atlas_server: str | None,
 ) -> None:
     monkeypatch.setenv("DISCORD__SOURCES", '{"10":[11]}')
     monkeypatch.setenv("MCP__SOURCES", '{"10":[11]}')
@@ -146,6 +147,19 @@ async def benchmark(
         engine = await container.get(AsyncEngine)
         assert engine.url.database == database
         profile = await container.get(Profile)
+
+        if atlas_server:
+            from atlas_quality import atlas
+
+            await atlas(
+                container=container,
+                engine=engine,
+                profile=profile.text_key,
+                server=atlas_server,
+            )
+
+            return
+
         if quality_only:
             from topic_quality import quality
 
@@ -168,13 +182,19 @@ async def benchmark(
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--quality", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--quality", action="store_true")
+    mode.add_argument("--atlas", choices=("Маяк", "Искра"))
     options = parser.parse_args()
 
     with pytest.MonkeyPatch.context() as patch:
         asyncio.run(
             isolated(
                 monkeypatch=patch,
-                scenario=partial(benchmark, quality_only=options.quality),
+                scenario=partial(
+                    benchmark,
+                    quality_only=options.quality,
+                    atlas_server=options.atlas,
+                ),
             )
         )

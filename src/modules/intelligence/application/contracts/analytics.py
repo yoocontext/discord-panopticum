@@ -46,6 +46,10 @@ class AnalyticsPolicy:
     sources: frozenset[Source]
     days: int
     topic_similarity: float
+    single_similarity: float
+    single_contrast: float
+    topic_contrast: float
+    topic_background: int
     discussion_ms: int
     discussion_similarity: float
     neighbors: int
@@ -56,8 +60,10 @@ class AnalyticsPolicy:
     @property
     def algorithm(self) -> str:
         return (
-            f"topics/v1/{self.turn_ms}/{self.discussion_ms}/"
-            f"{self.discussion_similarity}/{self.neighbors}/{self.topic_similarity}"
+            f"topics/v2/{self.turn_ms}/{self.discussion_ms}/"
+            f"{self.discussion_similarity}/{self.neighbors}/{self.topic_similarity}/"
+            f"{self.topic_contrast}/{self.topic_background}/"
+            f"{self.single_similarity}/{self.single_contrast}"
         )
 
 

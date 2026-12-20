@@ -1154,6 +1154,7 @@ async def _lineage(*, monkeypatch: pytest.MonkeyPatch, database: str) -> None:
                 await conn.execute(text(stmt))
 
         await _verify_transitions(container=container, engine=engine)
+        await _verify_topic_boundaries(container=container, engine=engine)
 
     finally:
         await container.close()
@@ -1249,3 +1250,57 @@ async def _verify_transitions(
                 ),
             )
             assert saved["items"][0]["status"] == "labelled"
+
+
+async def _verify_topic_boundaries(
+    *,
+    container: AsyncContainer,
+    engine: AsyncEngine,
+) -> None:
+    # adjacent pairs have cosine 0.895 but the endpoints only 0.64.
+    profile = await container.get(Profile)
+
+    async with engine.begin() as conn:
+        await conn.execute(
+            text("""
+            INSERT INTO discord.message
+                (channel_id,message_id,author_id,first_seen_at,kind,
+                    first_source,content)
+            SELECT 11,intelligence.day_id(make_date(2025,6,d)),1,now(),0,1,
+                CASE WHEN d<=20 THEN 'background context'
+                    ELSE 'weekly project '||CASE d WHEN 21 THEN 'lunar'
+                        WHEN 22 THEN 'orbit' ELSE 'solar' END END
+            FROM generate_series(1,23) d
+        """),
+        )
+
+        await conn.execute(
+            text("""
+            INSERT INTO intelligence.embedding
+                (channel_id,message_id,version,profile,embedding)
+            SELECT channel_id,message_id,sha256(convert_to(content,'UTF8')),
+                :profile,(CASE split_part(content,' ',3)
+                    WHEN 'lunar' THEN ARRAY[0.8,0.6,0,0]
+                    WHEN 'orbit' THEN ARRAY[0.8,0.424264,0.424264,0]
+                    WHEN 'solar' THEN ARRAY[0.8,0,0.6,0]
+                    ELSE ARRAY[0,0,0,1] END || array_fill(0,ARRAY[764]))::vector
+            FROM discord.message
+            WHERE message_id>=intelligence.day_id('2025-06-01')
+        """),
+            dict(profile=profile.text_key),
+        )
+
+    async with container() as request:
+        job = await request.get(BuildUc)
+        await job.act(command=BuildCm(guild_id=10))
+
+    async with engine.connect() as conn:
+        first, bridge, last = await conn.scalars(
+            text("""
+            SELECT topic FROM intelligence.discussion
+            WHERE id>=intelligence.day_id('2025-06-21') ORDER BY id
+        """),
+        )
+
+        assert first is not None and first == bridge
+        assert last is not None and last != first

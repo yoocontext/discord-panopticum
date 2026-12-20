@@ -99,9 +99,7 @@ class BuildUc(BaseUc[BuildCm, BuildRs]):
             await self._queries.snapshot_for_write()
             matched = await self._topics.match(
                 build=build,
-                limit=self._policy.batch,
-                neighbors=self._policy.neighbors,
-                threshold=self._policy.topic_similarity,
+                policy=self._policy,
             )
 
         published = await self._publish_months(build=build, at=now)
