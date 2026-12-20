@@ -44,10 +44,12 @@ from modules.mcp.application.contracts.items import (
     Select,
     ServerOverview,
     Similar,
+    SimilarUsers,
     Stats,
     SyncStatus,
     TopicDetails,
     TopicEvolution,
+    TrendOrigins,
     UserConstellation,
     UserEvolution,
 )
@@ -424,7 +426,9 @@ class QueryUc(BaseUc[QueryCm, QueryRs]):
             direction=isinstance(item, ReviewDirections),
         )
 
-    async def _personal(self, *, item: UserConstellation) -> Data:
+    async def _personal(
+        self, *, item: UserConstellation | TrendOrigins
+    ) -> Data:
         period = item.period.period()
         window = Overview(period=period, bucket="month")
 
@@ -435,10 +439,25 @@ class QueryUc(BaseUc[QueryCm, QueryRs]):
             command=AnalyticsCm(
                 guild_id=int(item.guild_id),
                 window=window,
-                author=int(item.user_id),
+                author=int(item.user_id)
+                if isinstance(item, UserConstellation)
+                else None,
+                metric=item.rank_by if isinstance(item, SimilarUsers) else None,
+                origins=isinstance(item, TrendOrigins),
+                topic=int(item.topic_id)
+                if isinstance(item, TrendOrigins) and item.topic_id
+                else None,
                 limit=item.limit,
             )
         )
+
+        if isinstance(item, (SimilarUsers, TrendOrigins)):
+            return personal.comparisons(
+                result=result,
+                window=window,
+                metric=item.rank_by if isinstance(item, SimilarUsers) else None,
+                author=item.user_id if isinstance(item, SimilarUsers) else None,
+            )
 
         return personal.render(
             result=result,
@@ -524,7 +543,7 @@ class QueryUc(BaseUc[QueryCm, QueryRs]):
         ):
             return await self._topics(item=item)
 
-        if isinstance(item, UserConstellation):
+        if isinstance(item, (UserConstellation, TrendOrigins)):
             return await self._personal(item=item)
 
         report = await self._analytics.act(

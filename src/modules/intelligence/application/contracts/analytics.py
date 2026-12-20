@@ -65,7 +65,7 @@ class AnalyticsPolicy:
 
     @property
     def personal_version(self) -> str:
-        return f"personal/v1/{self.interest_similarity}"
+        return f"personal/v2/{self.interest_similarity}"
 
     @property
     def direction_version(self) -> str:

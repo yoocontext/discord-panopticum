@@ -294,3 +294,13 @@ class UserConstellation(AnalyticsStatus):
 
 class UserEvolution(UserConstellation):
     pass
+
+
+class SimilarUsers(UserConstellation):
+    rank_by: Literal["topics", "vector", "style"] = "topics"
+
+
+class TrendOrigins(AnalyticsStatus):
+    period: Window
+    topic_id: Id | None = None
+    limit: int = Field(default=10, ge=1, le=20)

@@ -1,5 +1,6 @@
 from dataclasses import asdict, dataclass
 from datetime import date
+from typing import Any
 
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -14,6 +15,8 @@ from modules.intelligence.application.contracts.personal import (
     Personal,
     Projection,
 )
+from modules.intelligence.infra.queries.similar_users import similarity_sql
+from modules.intelligence.infra.queries.trend_origins import origins_sql
 
 centroids = """
     WITH sums AS (
@@ -205,6 +208,31 @@ class PersonalQueries:
             params,
         )
 
+        await self.session.execute(
+            text("""
+            INSERT INTO intelligence.participation
+            SELECT t.build,:month,m.author_id,t.discussion,coalesce(d.topic,0),
+                min(t.turn_id),count(DISTINCT t.turn_id),count(*),
+                count(f.embedding),sum(f.embedding),sum(length(m.content)),
+                count(*) FILTER (WHERE m.content LIKE '%?%'),
+                count(*) FILTER (WHERE m.content LIKE '%!%'),
+                count(*) FILTER (WHERE strpos(m.content,chr(10))>0)
+            FROM intelligence.turn_line t
+            JOIN intelligence.analytics_build b ON b.id=t.build
+            JOIN intelligence.discussion d ON d.build=t.build AND
+                d.id=t.discussion
+            JOIN discord.message m ON m.message_id=t.message_id AND
+                m.channel_id=t.channel_id
+            LEFT JOIN intelligence.text_fact f ON f.channel_id=t.channel_id
+                AND f.message_id=t.message_id AND f.profile=b.profile
+            WHERE t.build=:build AND t.turn_id>=intelligence.day_id(:month)
+                AND t.turn_id<intelligence.day_id((CAST(:month AS
+                    date)+interval '1 month')::date)
+            GROUP BY t.build,m.author_id,t.discussion,d.topic
+            """),
+            params,
+        )
+
         if groups:
             await self.session.execute(
                 text("""
@@ -285,3 +313,33 @@ class PersonalQueries:
             groups=[InterestVolume(**row) for row in groups.mappings()],
             projection=[Projection(**row) for row in topics.mappings()],
         )
+
+    async def comparisons(
+        self,
+        *,
+        build: int,
+        window: Overview,
+        author: int | None,
+        topic: int | None,
+        metric: str | None,
+        gaps: list[date],
+        minimum: int,
+        limit: int,
+    ) -> list[dict[str, Any]]:
+        query = similarity_sql(metric=metric) if metric else origins_sql
+
+        rows = await self.session.execute(
+            text(query),
+            dict(
+                build=build,
+                first=window.first,
+                last=window.last,
+                author=author,
+                topic=topic,
+                gaps=gaps,
+                minimum=minimum,
+                limit=limit,
+            ),
+        )
+
+        return [dict(row) for row in rows.mappings()]

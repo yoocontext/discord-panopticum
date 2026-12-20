@@ -1615,8 +1615,17 @@ async def _disabled_personal(
     *,
     container: AsyncContainer,
 ) -> None:
+    for tool in ("similar_users", "trend_origins"):
+        assert tool not in {t.name for t in definitions(batch=10)}
+        assert tool in {t.name for t in definitions(batch=10, personal=True)}
+
     async with container() as request:
         handler = await request.get(Handlers)
+        query = _user_query()
+        del query["items"][0]["user_id"]
+        denied = await handler.call(name="trend_origins", arguments=query)
+        assert denied["items"][0]["error"] == "unavailable_or_stale"
+
         response = await handler.call(
             name="user_constellation",
             arguments=_user_query(),
@@ -1737,6 +1746,8 @@ async def _personal_snapshots(
             assert fresh["items"][0]["turns"] == 32
             assert fresh["items"][0]["groups"][1]["turns"] == 12
 
+        await _comparisons(container=container, engine=engine)
+
     finally:
         await container.close()
 
@@ -1796,3 +1807,97 @@ async def _check_profile(
     )
     assert empty["items"][0]["centroids"]["reason"] == "no_vectors"
     assert empty["items"][0]["name"] is None
+
+
+async def _comparisons(
+    *, container: AsyncContainer, engine: AsyncEngine
+) -> None:
+    async with container() as request:
+        handler = await request.get(Handlers)
+        observed = await handler.call(
+            name="similar_users",
+            arguments=_user_query(user="2"),
+        )
+        assert any(
+            row["name"] == "pilot" for row in observed["items"][0]["matches"]
+        )
+
+    async with engine.begin() as conn:
+        await conn.execute(text("DELETE FROM intelligence.participation"))
+        await conn.execute(
+            text("""
+            INSERT INTO intelligence.topic_review(build,topic)
+            SELECT id,n FROM intelligence.analytics_build
+            CROSS JOIN generate_series(1,3) n ON CONFLICT DO NOTHING
+        """)
+        )
+        await conn.execute(
+            text("""
+            WITH topics AS (
+                SELECT build,topic,row_number() OVER (ORDER BY topic) n
+                FROM intelligence.topic_review
+            ), events(m,a,d,n,v) AS (
+                VALUES (3,1,1,1,4),(3,2,1,1,5),(3,1,2,2,4),(3,2,3,3,4),
+                    (3,3,4,0,90),(4,4,1,1,7),(4,5,2,1,8),(4,6,7,1,3),
+                    (4,4,3,2,8),(4,5,4,2,9),(4,4,5,3,10),
+                    (4,5,5,3,15),(4,6,6,0,4)
+            ), observations AS (
+                SELECT *,make_date(2025,m,1) dt FROM events
+            )
+            INSERT INTO intelligence.participation
+            SELECT (SELECT min(build) FROM topics),dt,a,
+                intelligence.day_id(dt+d),coalesce(topic,0),
+                intelligence.day_id(dt+d)+a,v,v,v,
+                (ARRAY[CASE WHEN n=3 THEN 0 ELSE v END,
+                    CASE WHEN n=3 THEN v ELSE 0 END]
+                    || array_fill(0,ARRAY[766]))::real[]::vector,
+                10*v,0,0,0
+            FROM observations LEFT JOIN topics USING(n)
+        """)
+        )
+
+    async with container() as request:
+        handler = await request.get(Handlers)
+        query = _user_query(user="2")
+        query["items"][0]["period"]["end"] = "2025-04-01T00:00:00Z"
+        response = await handler.call(name="similar_users", arguments=query)
+        row = response["items"][0]["matches"][0]
+        assert row["name"] == "pilot"
+        assert row["topics"] == 0.5
+        assert row["style"] == 1
+        assert row["vector"] > 0.7
+        assert row["without_largest"]["vector"] == 0
+        assert row["without_largest"]["topics"] == 0
+        assert len(row["common_topics"]) == 1
+        query["items"][0]["period"]["end"] = "2026-01-01T00:00:00Z"
+
+        for metric in ("vector", "style"):
+            query["items"][0]["rank_by"] = metric
+            response = await handler.call(name="similar_users", arguments=query)
+            matches = response["items"][0]["matches"]
+            assert matches[0]["reference_pairs"] > 0
+            assert all(row["user_id"] != "2" for row in matches)
+
+        del query["items"][0]["rank_by"]
+
+        del query["items"][0]["user_id"]
+        response = await handler.call(name="trend_origins", arguments=query)
+        data = response["items"][0]
+        assert data["excluded_months"] == ["2025-02-01"]
+        assert [row["user_id"] for row in data["events"]] == ["1", "1", "2"]
+        first, _, second = data["events"]
+        assert first["first_observed"] and not second["first_observed"]
+        assert first["early_topics"] == 2
+        assert second["early_topics"] == 1
+        assert first["newcomers"] == first["discussions"] == 3
+        assert first["delay_seconds"] > 0
+        assert first["server_rate"] == 3 / 11
+        query["items"][0]["period"]["end"] = "2025-05-01T00:00:00Z"
+        query["items"][0]["topic_id"] = first["topic_id"]
+        filtered = await handler.call(name="trend_origins", arguments=query)
+        assert len(filtered["items"][0]["events"]) == 2
+        assert filtered["items"][0]["events"][0]["server_rate"] == 0.75
+        assert first["early_rate"] > second["early_rate"]
+        query["items"][0]["period"]["end"] = "2025-04-01T00:00:00Z"
+        response = await handler.call(name="trend_origins", arguments=query)
+        assert response["items"][0]["events"] == []

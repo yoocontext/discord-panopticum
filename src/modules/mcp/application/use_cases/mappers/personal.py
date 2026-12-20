@@ -198,3 +198,54 @@ def _timeline(
         last_counts = counts
 
     return timeline
+
+
+def comparisons(
+    *,
+    result: AnalyticsRs,
+    window: Overview,
+    metric: str | None,
+    author: str | None,
+) -> dict[str, Any]:
+    data = status(result=result)
+
+    if result.comparisons is None:
+        data["state"] = (
+            "outside_window"
+            if result.outside
+            else ("building" if result.enabled else "paused")
+        )
+
+        return data
+
+    rows = result.comparisons
+
+    for row in rows:
+        row["name_updated_at"] = None
+
+    data.update(
+        personal_version=result.personal_version,
+        start=window.period.start.isoformat(),
+        end=window.period.end.isoformat(),
+    )
+
+    if metric:
+        data.update(
+            user_id=author,
+            rank_by=metric,
+            minimum_turns=result.minimum,
+            matches=rows,
+        )
+
+    else:
+        states = coverage(result=result, window=window)
+
+        data.update(
+            events=rows,
+            excluded_months=[
+                str(k) for k, v in states.items() if v != "complete"
+            ],
+            causal=False,
+        )
+
+    return data

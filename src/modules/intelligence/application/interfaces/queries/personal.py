@@ -1,5 +1,5 @@
 from datetime import date
-from typing import Protocol
+from typing import Any, Protocol
 
 from modules.intelligence.application.contracts.analytics import Overview
 from modules.intelligence.application.contracts.personal import (
@@ -44,3 +44,16 @@ class IPersonal(Protocol):
         version: str,
         limit: int,
     ) -> Personal: ...
+
+    async def comparisons(
+        self,
+        *,
+        build: int,
+        window: Overview,
+        author: int | None,
+        topic: int | None,
+        metric: str | None,
+        gaps: list[date],
+        minimum: int,
+        limit: int,
+    ) -> list[dict[str, Any]]: ...

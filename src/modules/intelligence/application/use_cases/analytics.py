@@ -5,6 +5,7 @@ from datetime import (
     datetime,
     timedelta,
 )
+from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -67,6 +68,14 @@ class AnalyticsCm(BaseCm):
     evolution: bool = False
     compare: bool = False
     author: int | None = None
+    metric: str | None = None
+    origins: bool = False
+
+    @property
+    def synthetic(self) -> bool:
+        return (
+            self.author is not None or self.origins or self.metric is not None
+        )
 
 
 @dataclass(
@@ -75,6 +84,9 @@ class AnalyticsCm(BaseCm):
     kw_only=True,
 )
 class AnalyticsRs(BaseRs):
+    comparisons: list[dict[str, Any]] | None
+    minimum: int
+    personal_version: str
     personal: Personal | None
     baseline: Baseline | None
     months: list[TopicMonth]
@@ -129,6 +141,7 @@ class AnalyticsUc(BaseUc[AnalyticsCm, AnalyticsRs]):
         months: list[TopicMonth] = []
         seed = command.seed
         personal = None
+        comparisons = None
 
         if window:
             outside = window.first < first or window.last > last
@@ -161,12 +174,13 @@ class AnalyticsUc(BaseUc[AnalyticsCm, AnalyticsRs]):
                 and len(days) == expected
                 and all(d.built == len(publication.sources) for d in days)
             ):
-                if command.author is not None and ready:
-                    personal = await self._author_profile(
+                if command.synthetic and ready:
+                    personal, comparisons = await self._synthetic_reports(
+                        command=command,
                         build=build,
                         window=window,
-                        author=command.author,
-                        limit=command.limit,
+                        days=days,
+                        now=now,
                     )
 
                 if command.review and ready:
@@ -180,7 +194,7 @@ class AnalyticsUc(BaseUc[AnalyticsCm, AnalyticsRs]):
                     )
 
                 if (
-                    command.author is None
+                    not command.synthetic
                     and not command.review
                     and not command.evolution
                 ):
@@ -190,7 +204,7 @@ class AnalyticsUc(BaseUc[AnalyticsCm, AnalyticsRs]):
                     )
 
                 if (
-                    command.author is None
+                    not command.synthetic
                     and ready
                     and not command.review
                     and not command.evolution
@@ -227,7 +241,7 @@ class AnalyticsUc(BaseUc[AnalyticsCm, AnalyticsRs]):
                     )
 
                 if (
-                    command.author is None
+                    not command.synthetic
                     and ready
                     and window.bucket == "month"
                     and not command.review
@@ -243,6 +257,9 @@ class AnalyticsUc(BaseUc[AnalyticsCm, AnalyticsRs]):
             raise StaleCursorError
 
         return AnalyticsRs(
+            comparisons=comparisons,
+            minimum=self._policy.min_author_turns,
+            personal_version=self._policy.personal_version,
             personal=personal,
             directions=directions,
             months=months,
@@ -457,7 +474,7 @@ class AnalyticsUc(BaseUc[AnalyticsCm, AnalyticsRs]):
         command: AnalyticsCm,
     ) -> Publication:
         if (
-            command.author is not None
+            command.synthetic
             and command.guild_id not in self._policy.synthetic_guilds
         ):
             raise PermissionError
@@ -479,14 +496,15 @@ class AnalyticsUc(BaseUc[AnalyticsCm, AnalyticsRs]):
             algorithm=self._policy.algorithm,
         )
 
-    async def _author_profile(
+    async def _synthetic_reports(
         self,
         *,
+        command: AnalyticsCm,
         build: int,
         window: Overview,
-        author: int,
-        limit: int,
-    ) -> Personal | None:
+        days: list[CoverageDay],
+        now: datetime,
+    ) -> tuple[Personal | None, list[dict[str, Any]] | None]:
         version = self._policy.personal_version
 
         if await self._personal.pending(
@@ -494,13 +512,37 @@ class AnalyticsUc(BaseUc[AnalyticsCm, AnalyticsRs]):
             version=version,
             limit=1,
         ):
-            return None
+            return None, None
 
-        return await self._personal.profile(
+        if command.origins or command.metric:
+            gaps = {
+                day.day.replace(day=1)
+                for day in days
+                if day.gap or not day.synced or day.day >= now.date()
+            }
+
+            rows = await self._personal.comparisons(
+                build=build,
+                window=window,
+                author=command.author,
+                metric=command.metric,
+                topic=command.topic,
+                gaps=sorted(gaps),
+                minimum=self._policy.min_author_turns,
+                limit=command.limit,
+            )
+
+            return None, rows
+
+        assert command.author is not None
+
+        profile = await self._personal.profile(
             build=build,
             window=window,
-            author=author,
+            author=command.author,
             minimum=self._policy.min_author_turns,
             version=version,
-            limit=limit,
+            limit=command.limit,
         )
+
+        return profile, None

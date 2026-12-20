@@ -24,6 +24,16 @@ from modules.mcp.application.use_cases.query import (
 type Data = dict[str, Any]
 writes = {"label_topics", "label_directions"}
 tools: dict[str, tuple[type[items.Item], str]] = {
+    "similar_users": (
+        items.SimilarUsers,
+        "Synthetic guilds only. Compare full UTC months by topics, vector "
+        "or style. Includes sensitivity to the largest shared discussion.",
+    ),
+    "trend_origins": (
+        items.TrendOrigins,
+        "Synthetic guilds only. Early participants before monthly growth "
+        "across independent discussions. No causal inference.",
+    ),
     "user_constellation": (
         items.UserConstellation,
         "Synthetic guilds only. Independent author groups, server topic "
@@ -359,7 +369,16 @@ def definitions(
     result: list[Tool] = []
 
     for name, (model, description) in tools.items():
-        if name in {"user_constellation", "user_evolution"} and not personal:
+        if (
+            name
+            in {
+                "user_constellation",
+                "user_evolution",
+                "similar_users",
+                "trend_origins",
+            }
+            and not personal
+        ):
             continue
 
         if name in writes and not editor:
