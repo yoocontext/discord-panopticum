@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="ru">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  />
+  <title>Созвездия · Panopticum</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0 auto;
+      padding: 32px 4vw;
+      background: #09101c;
+      color: #eef3ff;
+      max-width: 1450px;
+      font:
+        15px/1.5 system-ui,
+        sans-serif;
+    }
+    header,
+    nav,
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    small,
+    label,
+    footer {
+      font-size: 13px;
+      color: #a6b6cc;
+    }
+    header small {
+      letter-spacing: 2px;
+      color: #64dbc5;
+      font-weight: 600;
+    }
+    h1 {
+      font-size: clamp(28px, 4vw, 48px);
+      letter-spacing: -0.04em;
+      margin: 8px 0 18px;
+    }
+    h2 {
+      font-size: 19px;
+      margin: 0;
+    }
+    p {
+      margin: 8px 0;
+    }
+    nav {
+      justify-content: flex-start;
+      margin-bottom: 24px;
+    }
+    select,
+    button {
+      display: block;
+      color: inherit;
+      font: inherit;
+      background: #141f32;
+      border: 1px solid #34445c;
+      padding: 9px 13px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    select {
+      font-size: 15px;
+      color: white;
+      margin-top: 5px;
+    }
+    button:hover,
+    button[aria-pressed="true"] {
+      border-color: var(--ink, #80e9db);
+      background: #243148;
+    }
+    main {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 18px;
+    }
+    section,
+    aside {
+      background: #101a2b;
+      border: 1px solid #26354d;
+      border-radius: 18px;
+      padding: 20px;
+      min-width: 0;
+    }
+    svg {
+      display: block;
+      width: 100%;
+      margin: 12px auto;
+      background: radial-gradient(ellipse, #192943, transparent 70%);
+    }
+    circle {
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    circle:hover,
+    circle:focus {
+      stroke: white;
+      stroke-width: 3;
+    }
+    #legend {
+      justify-content: flex-start;
+      gap: 7px;
+    }
+    #legend button {
+      font-size: 13px;
+      color: var(--ink);
+      padding: 6px 10px;
+    }
+    #feed {
+      max-height: 440px;
+      overflow: auto;
+      margin-top: 14px;
+    }
+    #feed button {
+      width: 100%;
+      text-align: left;
+      margin-bottom: 7px;
+    }
+    #feed small {
+      display: block;
+      margin-bottom: 3px;
+    }
+    #feed em {
+      color: #69decb;
+      font-style: normal;
+    }
+    #info,
+    #change {
+      color: #b4c5db;
+      margin-top: 12px;
+      font-size: 14px;
+    }
+    #change {
+      border-top: 1px solid #30415b;
+      padding-top: 12px;
+    }
+    footer {
+      padding-top: 18px;
+      overflow-wrap: anywhere;
+    }
+    strong {
+      color: #80e9db;
+    }
+    #source {
+      padding: 10px 0;
+      font-size: 14px;
+    }
+    @media (max-width: 850px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+      body {
+        padding: 18px 3vw;
+      }
+      section,
+      aside {
+        padding: 14px;
+      }
+    }
+  </style>
+  <header>
+    <small>PANOPTICUM　 /　 R&amp;D 32</small
+    ><small>СИНТЕТИЧЕСКИЕ ДАННЫЕ</small>
+  </header>
+  <h1>Созвездия реплик</h1>
+  <nav>
+    <label>Сервер<select id="server"></select></label>
+    <label>Область расчёта<select id="who"></select></label>
+    <label>Период · 2026 UTC<select id="period"></select></label>
+  </nav>
+  <main>
+    <section>
+      <div class="row">
+        <h2 id="count"></h2>
+        <small>Кольцо обозначает опору</small>
+      </div>
+      <svg
+        viewBox="0 0 660 410"
+        id="sky"
+        aria-label="Реплики в проекции PCA"
+      ></svg>
+      <div class="row" id="legend"></div>
+      <div id="change"></div>
+    </section>
+    <aside>
+      <h2 id="title"></h2>
+      <div id="info"></div>
+      <div id="source"></div>
+      <div id="feed"></div>
+    </aside>
+  </main>
+  <footer>
+    Названия тем взяты из контрольной разметки после расчёта. Расстояния на
+    экране приблизительны. Выберите точку или реплику, чтобы увидеть соседей в
+    канале.
+    <p id="meta"></p>
+  </footer>
+  <script>
+    const data = __SNAPSHOT__;
+    const el = (id) => document.getElementById(id),
+      rows = Object.fromEntries(data.rows.map((r) => [r.id, r]));
+    const colors = [
+      "#68e1ca",
+      "#ffb478",
+      "#a892ff",
+      "#69baff",
+      "#fb8aa9",
+      "#e4de7a",
+    ];
+    const periods = [
+      "1–14 января",
+      "Январь и февраль",
+      "Февраль и март",
+      "Январь — март",
+    ];
+    let run, selected, focused;
+    function options(id, values) {
+      el(id).replaceChildren(...values.map((x) => new Option(x, x)));
+    }
+    options("server", [...new Set(data.rows.map((r) => r.server))]);
+    options("period", periods);
+    el("period").selectedIndex = 3;
+    function authors() {
+      options("who", [
+        "Весь сервер",
+        ...new Set(
+          data.rows
+            .filter((r) => r.server === el("server").value)
+            .map((r) => r.author),
+        ),
+      ]);
+      load();
+    }
+    function load() {
+      const n = el("period").selectedIndex;
+      run = data.runs.filter(
+        (r) =>
+          r.server === el("server").value &&
+          r.author === (el("who").selectedIndex ? el("who").value : null),
+      )[n];
+      el("count").textContent =
+        Object.keys(run.points).length +
+        " реплик · " +
+        run.clusters.length +
+        " групп";
+      el("meta").textContent = [
+        data.time,
+        data.profile,
+        data.algorithm,
+        "seed " + run.seed,
+      ].join(" · ");
+      const d = run.delta,
+        list = (a) => a.map((x) => "№" + x).join(", ") || "—";
+      const arrows = (m, rev) =>
+        Object.entries(m)
+          .map(([a, b]) =>
+            rev ? list(b) + " → №" + a : "№" + a + " → " + list(b),
+          )
+          .join(" · ") || "—";
+      el("change").innerHTML = d
+        ? "<strong>Сравнение с периодом «" +
+          periods[n - 1] +
+          "»</strong><p>Появились " +
+          list(d.new) +
+          "　 Исчезли " +
+          list(d.gone) +
+          "</p>Разделились " +
+          arrows(d.split, false) +
+          "<br>Объединились " +
+          arrows(d.merged, true) +
+          "<p>Связь требует двух общих реплик. Номера действуют внутри одного снимка.</p>"
+        : "Первый снимок серии";
+      choose(null);
+    }
+    function group(id) {
+      return run.clusters.find((g) => g.members.includes(id));
+    }
+    function choose(k, id) {
+      selected = k;
+      focused = id;
+      const g = run.clusters.find((g) => g.id === k),
+        ids = g ? g.members : k === 0 ? run.singles : Object.keys(run.points);
+      el("title").textContent = g
+        ? "Группа №" + k + " · " + (g.topic || "шум")
+        : k === 0
+          ? "Без группы"
+          : "Исходные реплики";
+      const pct = (a, b) => (b ? Math.round((a / b) * 100) + "%" : "—"),
+        ratio = (a, b) => (b ? a + "/" + b : "—");
+      if (g) {
+        const [a, b, c, d] = g.recovery;
+        el("info").innerHTML =
+          "Точность <strong>" +
+          pct(g.hits, ids.length) +
+          "</strong> · Полнота <strong>" +
+          pct(g.hits, g.total) +
+          "</strong><p>Общая тема у трёх опор " +
+          (g.correct ? "есть" : "отсутствует") +
+          " · Балл " +
+          g.score.toFixed(3) +
+          "</p>Восстановление тройки " +
+          ratio(a, b) +
+          " · С заменой " +
+          ratio(c, d);
+      } else
+        el("info").textContent = run.clusters.length
+          ? "Одна точка соответствует одной реплике."
+          : "В этом периоде ядра не найдены.";
+      el("legend").replaceChildren();
+      for (const [key, name] of [
+        [null, "Все"],
+        ...run.clusters.map((c) => [
+          c.id,
+          "№" + c.id + " · " + (c.topic || "шум"),
+        ]),
+        [0, "Без группы · " + run.singles.length],
+      ]) {
+        const btn = document.createElement("button");
+        btn.textContent = name;
+        btn.style.setProperty("--ink", colors[key - 1] || "#b9c9de");
+        btn.setAttribute("aria-pressed", key === k);
+        btn.onclick = () => choose(key);
+        el("legend").append(btn);
+      }
+      draw();
+      el("source").replaceChildren();
+      if (id) {
+        const channel = data.rows.filter(
+            (r) =>
+              r.server === run.server &&
+              r.date >= run.start &&
+              r.date < run.end,
+          ),
+          n = channel.indexOf(rows[id]);
+        el("source").textContent = "#общий · " + id + " · v" + rows[id].version;
+        for (const i of [n - 1, n + 1])
+          if (channel[i]) {
+            const p = document.createElement("p");
+            p.textContent =
+              (i < n ? "До · " : "После · ") +
+              channel[i].author +
+              " — " +
+              channel[i].text;
+            el("source").append(p);
+          }
+      }
+      el("feed").replaceChildren();
+      for (const key of ids) {
+        const r = rows[key],
+          btn = document.createElement("button"),
+          label = document.createElement("small");
+        label.textContent = [
+          r.date,
+          r.author,
+          r.topics.join(" + ") || "шум",
+          group(key)?.core.includes(key) ? "◯ опора" : "",
+        ]
+          .filter(Boolean)
+          .join(" · ");
+        btn.append(label, r.text);
+        btn.setAttribute("aria-pressed", id === key);
+        btn.onclick = () => choose(group(key)?.id || 0, key);
+        el("feed").append(btn);
+      }
+      el("feed")
+        .querySelector("[aria-pressed=true]")
+        ?.scrollIntoView({ block: "nearest" });
+    }
+    function draw() {
+      const sky = el("sky"),
+        p = Object.values(run.points);
+      const extent = (i) => [
+          Math.min(...p.map((v) => v[i])),
+          Math.max(...p.map((v) => v[i])),
+        ],
+        [x, X] = extent(0),
+        [y, Y] = extent(1),
+        s = Math.min(606 / (X - x || 1), 354 / (Y - y || 1));
+      sky.replaceChildren();
+      for (const [id, [a, b]] of Object.entries(run.points)) {
+        const g = group(id),
+          k = g?.id || 0,
+          core = g?.core.includes(id),
+          dot = document.createElementNS(sky.namespaceURI, "circle"),
+          title = document.createElementNS(sky.namespaceURI, "title");
+        title.textContent = rows[id].author + " · " + rows[id].text;
+        dot.append(title);
+        for (const [key, v] of Object.entries({
+          cx: 330 + (a - (X + x) / 2) * s,
+          cy: 205 + (b - (Y + y) / 2) * s,
+          r: focused === id ? 11 : core ? 8 : 6,
+          fill: colors[k - 1] || "#8a9ab2",
+          stroke: focused === id || core ? "white" : "none",
+          opacity: selected === null || selected === k ? 1 : 0.22,
+          tabindex: 0,
+          role: "button",
+          "aria-label": title.textContent,
+        }))
+          dot.setAttribute(key, v);
+        dot.onclick = () => choose(k, id);
+        dot.onkeydown = (e) => {
+          if (e.key === "Enter") choose(k, id);
+        };
+        sky.append(dot);
+      }
+    }
+    el("server").onchange = authors;
+    el("who").onchange = el("period").onchange = load;
+    authors();
+  </script>
+</html>

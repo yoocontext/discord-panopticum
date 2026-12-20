@@ -1,0 +1,3 @@
+snapshots/*
+!snapshots/20261220T125155Z/
+snapshots/*/index.html
