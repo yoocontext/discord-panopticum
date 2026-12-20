@@ -35,7 +35,7 @@ class AnalyticsScheduler:
                         result = await worker.act(
                             command=BuildCm(guild_id=guild)
                         )
-                        busy |= result.processed > 0
+                        busy |= result.processed > 0 or result.rebuilt > 0
 
                 except Exception as error:
                     logger.error("Analytics failed (%s)", type(error).__name__)

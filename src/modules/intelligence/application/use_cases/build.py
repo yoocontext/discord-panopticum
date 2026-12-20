@@ -7,11 +7,14 @@ from modules.discord.application.api import ReadableSourcesCm, ReadableSourcesUc
 from modules.intelligence.application.contracts.analytics import (
     AnalyticsPolicy,
     Publication,
+    boundary,
 )
 from modules.intelligence.application.contracts.embedding import Profile
 from modules.intelligence.application.interfaces.queries.analytics import (
     IAnalytics,
 )
+from modules.intelligence.application.interfaces.queries.turns import ITurns
+from modules.intelligence.application.services.turns import join_lines
 from seedwork.application.command import BaseCm
 from seedwork.application.result import BaseRs
 from seedwork.application.use_case import BaseUc
@@ -25,6 +28,7 @@ class BuildCm(BaseCm):
 @dataclass(frozen=True, slots=True, kw_only=True)
 class BuildRs(BaseRs):
     processed: int
+    rebuilt: int = 0
 
 
 @dataclass(kw_only=True)
@@ -32,6 +36,7 @@ class BuildUc(BaseUc[BuildCm, BuildRs]):
     _access: ReadableSourcesUc
     _policy: AnalyticsPolicy
     _profile: Profile
+    _turns: ITurns
     _queries: IAnalytics
     _session: AsyncSession
 
@@ -74,4 +79,39 @@ class BuildUc(BaseUc[BuildCm, BuildRs]):
                 limit=self._policy.batch,
             )
 
-        return BuildRs(processed=count)
+        rebuilt = 0
+
+        for _ in range(self._policy.batch):
+            async with self._session.begin():
+                await self._queries.snapshot_for_write()
+                item = await self._turns.next_day(build=build)
+
+                if not item:
+                    break
+
+                channel, day = item
+                lines = await self._turns.lines(
+                    build=build, channel=channel, day=day
+                )
+                join_lines(lines=lines, pause_ms=self._policy.turn_ms)
+                start = boundary(
+                    at=now.replace(
+                        year=day.year,
+                        month=day.month,
+                        day=day.day,
+                        hour=0,
+                        minute=0,
+                        second=0,
+                        microsecond=0,
+                    )
+                )
+                await self._turns.save(
+                    build=build,
+                    channel=channel,
+                    day=day,
+                    lines=[line for line in lines if line.id >= start],
+                    pause_ms=self._policy.turn_ms,
+                )
+                rebuilt += 1
+
+        return BuildRs(processed=count, rebuilt=rebuilt)

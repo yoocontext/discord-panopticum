@@ -37,6 +37,7 @@ class Publication:
 class AnalyticsPolicy:
     sources: frozenset[Source]
     days: int
+    turn_ms: int
     batch: int
     enabled: bool
 

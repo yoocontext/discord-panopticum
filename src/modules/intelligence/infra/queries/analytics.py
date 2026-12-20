@@ -163,7 +163,7 @@ class Analytics:
             WITH batch AS (
                 SELECT build,channel_id,day FROM intelligence.analytics_day
                 WHERE build=:build AND built_at IS NULL
-                ORDER BY day DESC,channel_id LIMIT :limit
+                ORDER BY day,channel_id LIMIT :limit
                 FOR UPDATE SKIP LOCKED
             ), saved AS (
                 INSERT INTO intelligence.activity
@@ -182,8 +182,11 @@ class Analytics:
                     OFFSET 0
                 ) f
                 GROUP BY b.build,b.channel_id,b.day,f.author_id
+                RETURNING channel_id,day
             )
-            UPDATE intelligence.analytics_day d SET built_at=:at
+            UPDATE intelligence.analytics_day d SET built_at=:at,
+                pending=d.pending OR (b.channel_id,b.day) IN (SELECT * FROM
+                    saved)
             FROM batch b WHERE (d.build,d.channel_id,d.day)=
                 (b.build,b.channel_id,b.day) RETURNING d.day
         """),
@@ -225,6 +228,11 @@ class Analytics:
         )
 
         return [mapper.coverage(row=row) for row in rows.mappings()]
+
+    async def snapshot_for_write(self) -> None:
+        await self.session.execute(
+            text("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ")
+        )
 
     async def snapshot(self) -> None:
         await self.session.execute(

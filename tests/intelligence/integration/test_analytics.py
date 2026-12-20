@@ -266,6 +266,8 @@ async def _publication(
             engine=engine,
         )
 
+        await _midnight(container=container, engine=engine)
+
         other = sources - public
         new_grants = HistoryGrants(
             bot=sources,
@@ -437,3 +439,43 @@ async def _overview(
         assert edge["totals"]["indexed"] == 0
         assert month["totals"]["messages"] == 9
         assert [x["messages"] for x in month["timeline"]] == [8, 1]
+
+
+async def _midnight(*, container: AsyncContainer, engine: AsyncEngine) -> None:
+    async with engine.begin() as conn:
+        await conn.execute(
+            text("""
+            INSERT INTO discord.message
+            (channel_id,message_id,author_id,first_seen_at,kind,first_source,
+                content,reply_to_id)
+            SELECT 11,intelligence.day_id('2026-01-01')+(ms::bigint<<22),
+                author,now(),0,1,'part',reply
+            FROM (VALUES (-30000,5,NULL),(25000,5,NULL),(26000,5,1),
+                (27000,5,NULL),(28000,6,NULL)) v(ms,author,reply)
+        """)
+        )
+
+    for expected in ([3, 2, 1], [1, 2, 2, 1]):
+        async with container() as request:
+            job = await request.get(BuildUc)
+            await job.act(command=BuildCm(guild_id=10))
+
+        async with engine.begin() as conn:
+            sizes = await conn.scalars(
+                text("""
+                SELECT count(*) FROM intelligence.turn_line
+                WHERE day>='2025-12-31'
+                GROUP BY turn_id ORDER BY turn_id
+            """)
+            )
+            assert list(sizes) == expected
+
+            if len(expected) == 3:
+                await conn.execute(
+                    text("""
+                    INSERT INTO discord.sync_gap
+                        (guild_id,channel_id,from_at,until_at,reason,scope)
+                    VALUES (10,11,'2025-12-31 23:59:40 UTC',
+                        '2025-12-31 23:59:50 UTC',1,1)
+                """)
+                )

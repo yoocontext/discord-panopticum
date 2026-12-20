@@ -172,6 +172,7 @@ class McpSettings(BaseSettings):
 
 
 class AnalyticsSettings(BaseSettings):
+    turn_ms: int = Field(default=30000, ge=0, le=86400000)
     model_config = SettingsConfigDict(
         env_file=".dev.env",
         env_prefix="ANALYTICS__",
