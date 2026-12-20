@@ -11,6 +11,7 @@ from modules.intelligence.application.api import (
     Quote,
     TopicRank,
 )
+from modules.mcp.application.use_cases.mappers import evolution as dynamics
 from modules.mcp.application.use_cases.mappers.output import stamp
 
 
@@ -50,6 +51,7 @@ def status(
         state=state if result.enabled else "paused",
         build_id=str(result.build) if result.build else None,
         version=result.publication.algorithm,
+        snapshot_version="monthly/v1",
         channels=channels,
         history=dict(
             synced=ranges(days=[r.day for r in rows if r.synced and not r.gap]),
@@ -151,6 +153,21 @@ def overview(
                 if total
                 else [],
             )
+
+            if result.baseline:
+                dynamics.compare(result=result, data=data)
+
+            if result.months:
+                states = dynamics.coverage(result=result, window=window)
+                data["coverage_by_bucket"] = list(states.values())
+                data["snapshot_revisions"] = [
+                    row.revision
+                    for row in result.months
+                    if row.topic == result.months[0].topic
+                ]
+                dynamics.trends(
+                    result=result, window=window, topics=data["top_topics"]
+                )
 
     return data
 
@@ -287,6 +304,7 @@ def review(
         dict(
             topic_id=str(card.candidate.topic),
             revision=card.candidate.revision,
+            reason=card.candidate.reason,
             discussions=card.candidate.discussions,
             authors=card.candidate.authors,
             excerpts=excerpts(
@@ -304,3 +322,32 @@ def review(
         remaining=result.cards[0].candidate.remaining if cards else 0,
         cards=cards,
     )
+
+
+def evolution(
+    *, result: AnalyticsRs, window: Overview, topic: str
+) -> dict[str, Any]:
+    data = status(result=result)
+    data["topic_id"] = topic
+
+    if result.outside:
+        data["state"] = "outside_window"
+
+    elif not result.ready:
+        data["state"] = "building" if result.enabled else "paused"
+
+    elif not result.months:
+        data["state"] = "topic_unavailable"
+
+    else:
+        first = result.months[0]
+        data.update(
+            title=first.title,
+            status=first.status,
+            months=dynamics.timeline(
+                rows=result.months,
+                states=dynamics.coverage(result=result, window=window),
+            ),
+        )
+
+    return data

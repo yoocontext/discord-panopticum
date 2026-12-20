@@ -214,7 +214,13 @@ class TopicWindow(AnalyticsStatus):
 
 
 class ServerOverview(TopicWindow):
+    compare_to: Literal["previous_period"] | None = None
     limit: int = Field(default=10, ge=1, le=20)
+
+
+class TopicEvolution(AnalyticsStatus):
+    period: Window
+    topic_id: Id
 
 
 class TopicDetails(TopicWindow):
@@ -229,9 +235,9 @@ class ReviewTopics(AnalyticsStatus):
         ge=1,
         le=10,
     )
-    status: Literal["unlabelled", "deferred", "mixed", "labelled"] = (
-        "unlabelled"
-    )
+    status: Literal[
+        "pending", "needs_review", "unlabelled", "deferred", "mixed", "labelled"
+    ] = "pending"
     cursor: Ref | None = None
     topic_id: Id | None = None
     sample_cursor: Ref | None = None

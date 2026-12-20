@@ -13,6 +13,7 @@ from modules.intelligence.application.contracts.embedding import Profile
 from modules.intelligence.application.interfaces.queries.analytics import (
     IAnalytics,
 )
+from modules.intelligence.application.interfaces.queries.months import IMonths
 from modules.intelligence.application.interfaces.queries.topics import ITopics
 from modules.intelligence.application.interfaces.queries.turns import ITurns
 from modules.intelligence.application.services.discussions import discuss
@@ -47,6 +48,7 @@ class BuildUc(BaseUc[BuildCm, BuildRs]):
     _policy: AnalyticsPolicy
     _profile: Profile
     _topics: ITopics
+    _months: IMonths
     _turns: ITurns
     _queries: IAnalytics
     _session: AsyncSession
@@ -102,9 +104,11 @@ class BuildUc(BaseUc[BuildCm, BuildRs]):
                 threshold=self._policy.topic_similarity,
             )
 
+        published = await self._publish_months(build=build, at=now)
+
         return BuildRs(
             processed=count,
-            rebuilt=rebuilt + matched,
+            rebuilt=rebuilt + matched + published,
         )
 
     async def _rebuild_discussions(
@@ -147,3 +151,27 @@ class BuildUc(BaseUc[BuildCm, BuildRs]):
                 rebuilt += 1
 
         return rebuilt
+
+    async def _publish_months(self, *, build: int, at: datetime) -> int:
+        async with self._session.begin():
+            await self._queries.snapshot_for_write()
+
+            if not await self._queries.catalogue_ready(build=build):
+                return 0
+
+            pending = await self._months.pending(
+                build=build, limit=self._policy.batch + 1
+            )
+            months = pending[: self._policy.batch]
+
+            for month in months:
+                await self._months.publish(build=build, month=month, at=at)
+
+            if months and len(months) == len(pending):
+                await self._months.connect(
+                    build=build,
+                    neighbors=self._policy.neighbors,
+                    threshold=self._policy.topic_similarity,
+                )
+
+            return len(months)

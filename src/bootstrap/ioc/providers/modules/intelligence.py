@@ -34,6 +34,7 @@ from modules.intelligence.application.interfaces.queries.embeddings import (
 from modules.intelligence.application.interfaces.queries.excerpts import (
     IExcerpts,
 )
+from modules.intelligence.application.interfaces.queries.months import IMonths
 from modules.intelligence.application.interfaces.queries.review import IReview
 from modules.intelligence.application.interfaces.queries.selection import (
     ISelectionQueries,
@@ -48,6 +49,7 @@ from modules.intelligence.infra.embedding.media import Decoder
 from modules.intelligence.infra.queries.analytics import Analytics
 from modules.intelligence.infra.queries.embeddings import Embeddings
 from modules.intelligence.infra.queries.excerpts import Excerpts
+from modules.intelligence.infra.queries.months import Months
 from modules.intelligence.infra.queries.review import ReviewQueries
 from modules.intelligence.infra.queries.selection import SelectionQueries
 from modules.intelligence.infra.queries.topics import Topics
@@ -70,6 +72,7 @@ class IntelligenceProvider(Provider):
         )
 
     build = provide(BuildUc)
+    months = provide(Months, provides=IMonths)
     topics = provide(Topics, provides=ITopics)
     turns = provide(Turns, provides=ITurns)
 

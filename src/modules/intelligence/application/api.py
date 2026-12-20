@@ -18,6 +18,10 @@ from modules.intelligence.application.contracts.context import (
 from modules.intelligence.application.contracts.embedding import (
     SemanticUnavailableError,
 )
+from modules.intelligence.application.contracts.evolution import (
+    TopicMonth,
+    Transition,
+)
 from modules.intelligence.application.contracts.excerpts import Quote
 from modules.intelligence.application.contracts.review import (
     Review,
@@ -62,6 +66,8 @@ from modules.intelligence.application.use_cases.selection import (
 )
 
 __all__ = [
+    "TopicMonth",
+    "Transition",
     "Review",
     "StaleCursorError",
     "LabelCm",

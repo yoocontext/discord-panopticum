@@ -160,7 +160,7 @@ async def _check(
     grants: AsyncMock,
 ) -> None:
     tools = (await session.list_tools()).tools
-    assert len(tools) == 20
+    assert len(tools) == 21
     assert "label_topics" not in {tool.name for tool in tools}
     review = await _call(
         session=session,
@@ -177,6 +177,21 @@ async def _check(
         ],
     )
     assert review["items"][0]["state"] == "building"
+    evolution = await _call(
+        session=session,
+        name="topic_evolution",
+        items=[
+            dict(
+                key="trend",
+                guild_id="10",
+                topic_id="1",
+                period=dict(
+                    start="2025-01-01T00:00:00Z", end="2026-01-01T00:00:00Z"
+                ),
+            )
+        ],
+    )
+    assert evolution["items"][0]["topics"] == "building"
     details = await _call(
         session=session,
         name="topic_details",

@@ -61,6 +61,8 @@ class IAnalytics(Protocol):
         window: Overview,
     ) -> list[Activity]: ...
 
+    async def catalogue_ready(self, *, build: int) -> bool: ...
+
     async def ready(
         self,
         *,
@@ -75,3 +77,7 @@ class IAnalytics(Protocol):
         topic: int | None,
         limit: int,
     ) -> list[TopicRank]: ...
+
+    async def volume(
+        self, *, build: int, window: Overview, topics: list[int]
+    ) -> dict[int, int]: ...

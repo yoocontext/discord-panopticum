@@ -43,6 +43,7 @@ from modules.mcp.application.contracts.items import (
     Stats,
     SyncStatus,
     TopicDetails,
+    TopicEvolution,
 )
 from modules.mcp.application.use_cases.mappers import (
     analytics,
@@ -169,7 +170,7 @@ class QueryUc(BaseUc[QueryCm, QueryRs]):
         if isinstance(item, ReviewTopics):
             return await self._review(item=item)
 
-        if isinstance(item, (ServerOverview, TopicDetails)):
+        if isinstance(item, (ServerOverview, TopicDetails, TopicEvolution)):
             return await self._topics(item=item)
 
         if isinstance(item, AnalyticsStatus):
@@ -412,23 +413,33 @@ class QueryUc(BaseUc[QueryCm, QueryRs]):
     async def _topics(
         self,
         *,
-        item: ServerOverview | TopicDetails,
+        item: ServerOverview | TopicDetails | TopicEvolution,
     ) -> Data:
         window = Overview(
             period=item.period.period(),
-            bucket=item.bucket,
+            bucket="month" if isinstance(item, TopicEvolution) else item.bucket,
         )
         report = await self._analytics.act(
             command=AnalyticsCm(
                 guild_id=int(item.guild_id),
                 window=window,
                 topic=int(item.topic_id)
-                if isinstance(item, TopicDetails)
+                if not isinstance(item, ServerOverview)
                 else None,
+                evolution=isinstance(item, TopicEvolution),
+                compare=isinstance(item, ServerOverview)
+                and item.compare_to is not None,
                 seed=item.seed if isinstance(item, TopicDetails) else None,
                 limit=item.limit if isinstance(item, ServerOverview) else 1,
             ),
         )
+
+        if isinstance(item, TopicEvolution):
+            return analytics.evolution(
+                result=report,
+                window=window,
+                topic=item.topic_id,
+            )
 
         if isinstance(item, TopicDetails):
             return analytics.details(

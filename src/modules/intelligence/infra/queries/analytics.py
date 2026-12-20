@@ -16,7 +16,7 @@ from modules.intelligence.application.contracts.analytics import (
     boundary,
 )
 from modules.intelligence.infra.queries.mappers import analytics as mapper
-from modules.intelligence.infra.queries.ranking import ranking_sql
+from modules.intelligence.infra.queries.ranking import baseline_sql, ranking_sql
 
 partial_days = """
     UNION ALL
@@ -120,6 +120,15 @@ class Analytics:
                 build=build,
                 first=first,
             ),
+        )
+
+        await self.session.execute(
+            text("""
+                DELETE FROM intelligence.analytics_month WHERE build=:build
+                    AND month<date_trunc(
+                        'month',CAST(:first AS date)::timestamp)
+            """),
+            dict(build=build, first=first),
         )
 
         # a retained discussion may have started before the new window
@@ -304,7 +313,18 @@ class Analytics:
 
         return [mapper.activity(row=row) for row in rows.mappings()]
 
-    async def ready(
+    async def ready(self, *, build: int) -> bool:
+        return await self.catalogue_ready(
+            build=build
+        ) and not await self.session.scalar(
+            text("""
+                SELECT EXISTS(SELECT FROM intelligence.analytics_month
+                    WHERE build=:build AND published_at IS NULL)
+            """),
+            dict(build=build),
+        )
+
+    async def catalogue_ready(
         self,
         *,
         build: int,
@@ -345,3 +365,22 @@ class Analytics:
         )
 
         return [mapper.rank(row=row) for row in rows.mappings()]
+
+    async def volume(
+        self, *, build: int, window: Overview, topics: list[int]
+    ) -> dict[int, int]:
+        rows = await self.session.execute(
+            text(baseline_sql),
+            dict(
+                build=build,
+                first=window.first,
+                last=window.last,
+                topics=topics,
+                edges=window.edges,
+                lo=boundary(at=window.period.start),
+                hi=boundary(at=window.period.end),
+            ),
+        )
+
+        # zero is reserved for the remainder including noise
+        return {topic or 0: count for topic, count in rows}

@@ -24,14 +24,17 @@ queue_sql = """
                 WHERE x.build=t.build AND x.turn_id=t.turn_id AND
                     x.message_id>=:hi)
     ), cards AS (
-        SELECT r.topic,r.revision,count(DISTINCT a.discussion) discussions,
+        SELECT r.topic,r.revision,r.reason,count(DISTINCT a.discussion)
+            discussions,
             count(DISTINCT a.author_id) authors
         FROM activity a JOIN intelligence.discussion d ON d.id=a.discussion
             AND d.build=:build
         JOIN intelligence.topic_review r USING(build,topic)
-        WHERE (CAST(:topic AS bigint) IS NULL AND r.status=:status) OR
+        WHERE (CAST(:topic AS bigint) IS NULL AND (r.status=:status OR
+            (:status='pending' AND r.status IN ('unlabelled',
+                'needs_review')))) OR
             r.topic=:topic
-        GROUP BY r.topic,r.revision
+        GROUP BY r.topic,r.revision,r.reason
     ), counted AS (
         SELECT *,count(*) OVER () remaining FROM cards
     )
@@ -98,7 +101,7 @@ class ReviewQueries:
             text("""
             WITH changed AS (
                 UPDATE intelligence.topic_review r SET
-                    revision=revision+1,status=:status,title=:title
+                    revision=revision+1,status=:status,title=:title,reason=NULL
                 WHERE build=:build AND topic=:topic AND revision=:expected
                     AND EXISTS (SELECT FROM intelligence.discussion
                         WHERE build=:build AND topic=:topic)

@@ -351,6 +351,10 @@ async def _publication(
             )
             assert denied["items"][0]["build_id"] is None
             assert "excerpts" not in denied["items"][0]
+            args = _arguments(topic=topic)
+            args["items"][0].pop("seed")
+            closed = await handler.call(name="topic_evolution", arguments=args)
+            assert "months" not in closed["items"][0]
 
     finally:
         await container.close()
@@ -362,6 +366,8 @@ async def _changes(
     engine: AsyncEngine,
 ) -> None:
     first = year()[0].id
+
+    revision = 1
 
     for statement, total, indexed in (
         (
@@ -387,6 +393,12 @@ async def _changes(
     ):
         async with engine.begin() as conn:
             await conn.execute(text(statement), dict(id=first))
+            assert not await conn.scalar(
+                text("""
+                SELECT count(*) FROM intelligence.topic_month
+                WHERE month='2025-01-01'
+            """)
+            )
             assert (
                 await conn.scalar(
                     text("""
@@ -428,6 +440,14 @@ async def _changes(
             """)
             )
             assert tuple(result.one()) == (total + 1, indexed)
+            revision += 1
+            revisions = await conn.scalars(
+                text("""
+                SELECT revision FROM intelligence.analytics_month
+                WHERE month<'2026-01-01' ORDER BY month
+            """)
+            )
+            assert list(revisions) == [revision] + [1] * 11
 
 
 async def _overview(
@@ -442,6 +462,7 @@ async def _overview(
                 items=[
                     dict(
                         key="year",
+                        compare_to="previous_period",
                         guild_id="10",
                         period=dict(
                             start="2025-01-01T00:00:00Z",
@@ -472,11 +493,51 @@ async def _overview(
         assert not data["messages"]
         assert annual["topics"] == "ready"
         assert annual["turns"] == 96
+        assert annual["baseline"]["turns"] is None
+        assert annual["top_topics"][0]["change_pp"] is None
+        comparison = await handler.call(
+            name="server_overview",
+            arguments=dict(
+                items=[
+                    dict(
+                        key="growth",
+                        guild_id="10",
+                        compare_to="previous_period",
+                        period=dict(
+                            start="2025-08-01T00:00:00Z",
+                            end="2025-09-01T00:00:00Z",
+                        ),
+                    )
+                ]
+            ),
+        )
+        growth = comparison["items"][0]
+        assert growth["baseline"]["turns"] == 5
+        assert sorted(row["change_pp"] for row in growth["top_topics"]) == [
+            -35.555556,
+            44.444444,
+        ]
         first, second = annual["top_topics"]
         assert first["turns_by_bucket"] == [4] * 12
         assert first["share"] == 0.5
         assert first["authors"] == 4
         assert second["turns_by_bucket"][4:7] == [0, 0, 0]
+        assert annual["snapshot_revisions"] == [1] * 12
+        assert annual["coverage_by_bucket"][1] == "gap"
+        assert second["change_pp_by_bucket"][1:3] == [None, None]
+        assert second["change_pp_by_bucket"][7] == 44.444444
+        args = _arguments(topic=second["topic_id"])
+        args["items"][0].pop("seed")
+        evolution = await handler.call(name="topic_evolution", arguments=args)
+        months = evolution["items"][0]["months"]
+        assert len(months) == 12
+        assert months[0]["noise_turns"] == 1
+        assert months[1]["coverage"] == "gap"
+        assert months[1]["share"] is None
+        assert months[1]["observed_share"] == 0.444444
+        assert months[4]["turns"] == 0 and months[4]["share"] == 0
+        assert months[7]["parents"][0]["kind"] == "return"
+        assert months[7]["distance"] is None
         assert edge["turns"] == 2
         assert edge["top_topics"][0]["discussions"] == 0
         assert month["turns"] == 9
@@ -1051,3 +1112,140 @@ async def _review(
             )
             == 4
         )
+
+
+def test_monthly_lineage(monkeypatch: pytest.MonkeyPatch) -> None:
+    asyncio.run(isolated(monkeypatch=monkeypatch, scenario=_lineage))
+
+
+async def _lineage(*, monkeypatch: pytest.MonkeyPatch, database: str) -> None:
+    monkeypatch.setenv("DISCORD__SOURCES", '{"10":[11]}')
+    monkeypatch.setenv("MCP__SOURCES", '{"10":[11]}')
+    monkeypatch.setenv("DISCORD__READER_ID", "101")
+    monkeypatch.setenv("MCP__EDIT_TOPICS", "true")
+    monkeypatch.setenv("DISCORD__RETENTION_DAYS", "36500")
+    monkeypatch.setenv("ANALYTICS__DAYS", "366")
+    monkeypatch.setenv("ANALYTICS__BATCH", "512")
+    monkeypatch.setenv("ANALYTICS__ENABLED", "true")
+    clock = Mock()
+    clock.now.return_value = datetime(2026, 1, 1, tzinfo=UTC)
+    monkeypatch.setattr(reporting, "datetime", clock)
+    monkeypatch.setattr(worker, "datetime", clock)
+    sources = frozenset({Source(guild_id=10, channel_id=11)})
+    grants = HistoryGrants(bot=sources, reader=sources)
+    monkeypatch.setattr(
+        DiscordHistory, "current", AsyncMock(return_value=grants)
+    )
+    container = create_container()
+
+    try:
+        engine = await container.get(AsyncEngine)
+        assert engine.url.database == database
+
+        async with engine.begin() as conn:
+            for stmt in """
+                INSERT INTO discord.guild VALUES (10,'test',1);
+                INSERT INTO discord.channel(channel_id,guild_id,kind)
+                    VALUES(11,10,0);
+                INSERT INTO discord.channel_sync(channel_id,since_id,state,
+                    verified_at)
+                    VALUES(11,1,2,now())
+            """.split(";"):
+                await conn.execute(text(stmt))
+
+        await _verify_transitions(container=container, engine=engine)
+
+    finally:
+        await container.close()
+
+
+async def _verify_transitions(
+    *, container: AsyncContainer, engine: AsyncEngine
+) -> None:
+    profile = await container.get(Profile)
+    base = _arguments(topic="1")["items"][0]
+    base.pop("seed")
+    base.pop("topic_id")
+
+    for phase in range(3):
+        async with engine.begin() as conn:
+            await conn.execute(
+                text("""
+                INSERT INTO discord.message
+                    (channel_id,message_id,author_id,first_seen_at,kind,
+                        first_source,content)
+                SELECT 11,intelligence.day_id(make_date(2025,m,d)),1,now(),0,1,
+                    CASE WHEN d>2 THEN 'beta branch' ELSE 'alpha atlas' END
+                FROM generate_series(1,5) m,
+                    generate_series(1,CASE WHEN m=2 THEN 4 ELSE 2 END) d
+                WHERE CASE WHEN m=1 THEN 0 WHEN m=5 THEN 2 ELSE 1 END=:phase
+            """),
+                dict(phase=phase),
+            )
+            await conn.execute(
+                text("""
+                INSERT INTO intelligence.embedding
+                    (channel_id,message_id,version,profile,embedding)
+                SELECT channel_id,message_id,sha256(convert_to(content,'UTF8')),
+                    :profile, array_fill(CASE WHEN
+                        message_id>=intelligence.day_id('2025-04-01')
+                        THEN -1::real ELSE 1::real END,ARRAY[768])::vector
+                FROM discord.message ON CONFLICT DO NOTHING
+            """),
+                dict(profile=profile.text_key),
+            )
+
+        async with container() as request:
+            job = await request.get(BuildUc)
+            await job.act(command=BuildCm(guild_id=10))
+            handler = await request.get(Handlers)
+            overview = await handler.call(
+                name="server_overview", arguments=dict(items=[base])
+            )
+            topic = overview["items"][0]["top_topics"][0]
+
+            if phase == 1:
+                assert (
+                    topic["status"] == "needs_review" and topic["title"] is None
+                )
+                queue = await handler.call(
+                    name="list_topics_for_review", arguments=dict(items=[base])
+                )
+                cards = queue["items"][0]["cards"]
+                assert len(cards) == 2 and all(c["reason"] for c in cards)
+                report = await handler.call(
+                    name="topic_evolution",
+                    arguments=dict(
+                        items=[dict(base, topic_id=topic["topic_id"])]
+                    ),
+                )
+                months = report["items"][0]["months"]
+                assert len(months[0]["children"]) == 2
+                assert months[1]["parents"][0]["kind"] == "split"
+                assert len(months[2]["parents"]) == 2
+                assert months[2]["parents"][0]["kind"] == "merge"
+                assert months[3]["parents"][0]["kind"] == "shift"
+                assert months[3]["distance"] == 2
+                assert months[3]["change_pp"] == 0
+
+            if phase == 2:
+                assert topic["title"] == "Atlas"
+                assert topic["distance_by_bucket"][4] == 0
+                continue
+
+            saved = await handler.call(
+                name="label_topics",
+                arguments=dict(
+                    items=[
+                        dict(
+                            key="sign",
+                            guild_id="10",
+                            topic_id=topic["topic_id"],
+                            expected_revision=topic["revision"],
+                            action="label",
+                            title="Atlas",
+                        )
+                    ]
+                ),
+            )
+            assert saved["items"][0]["status"] == "labelled"

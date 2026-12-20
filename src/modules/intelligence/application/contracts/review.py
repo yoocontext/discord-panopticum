@@ -17,6 +17,7 @@ class Review:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class Candidate:
+    reason: str | None
     topic: int
     revision: int
     discussions: int

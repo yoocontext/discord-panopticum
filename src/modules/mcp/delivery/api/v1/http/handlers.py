@@ -40,7 +40,15 @@ tools: dict[str, tuple[type[items.Item], str]] = {
         items.ServerOverview,
         "Prepared server activity, distinct authors and UTC timeline. "
         "Ranked topics and shares including noise in denominators. "
+        "Monthly changes in percentage points and semantic distances. "
+        "Optional compare_to=previous_period for equal-duration baseline. "
         "Check coverage and topics readiness.",
+    ),
+    "topic_evolution": (
+        items.TopicEvolution,
+        "Monthly snapshots for a persistent topic. Use UTC calendar months. "
+        "Share changes in percentage points, semantic distances, parent and "
+        "child topics. Gaps and partial months cannot establish absence.",
     ),
     "topic_details": (
         items.TopicDetails,

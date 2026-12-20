@@ -1,5 +1,5 @@
 # Only boundary days need individual utterance starts.
-ranking_sql = """
+facts_sql = """
     WITH activity AS (
         SELECT a.discussion,a.day,a.author_id,a.turns
         FROM intelligence.topic_day a
@@ -16,7 +16,17 @@ ranking_sql = """
         SELECT a.*,d.topic,d.channel_id
         FROM activity a JOIN intelligence.discussion d
             ON d.build=:build AND d.id=a.discussion
-    ), top AS (
+    )
+"""
+
+baseline_sql = f"""
+    {facts_sql}
+    SELECT CASE WHEN topic=ANY(CAST(:topics AS bigint[])) THEN topic END id,
+        sum(turns)::bigint turns FROM facts GROUP BY 1
+"""
+
+ranking_sql = f"""
+    {facts_sql}, top AS (
         SELECT topic,sum(turns) turns,
             count(DISTINCT discussion) FILTER(
                 WHERE discussion>=:lo AND discussion<:hi) discussions,

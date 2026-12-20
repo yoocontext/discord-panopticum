@@ -9,6 +9,7 @@ from datetime import (
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from modules.discord.application.api import (
+    Period,
     ReadableSourcesCm,
     ReadableSourcesUc,
 )
@@ -21,6 +22,10 @@ from modules.intelligence.application.contracts.analytics import (
     TopicRank,
 )
 from modules.intelligence.application.contracts.embedding import Profile
+from modules.intelligence.application.contracts.evolution import (
+    Baseline,
+    TopicMonth,
+)
 from modules.intelligence.application.contracts.excerpts import Quote
 from modules.intelligence.application.contracts.review import (
     Card,
@@ -34,6 +39,7 @@ from modules.intelligence.application.interfaces.queries.analytics import (
 from modules.intelligence.application.interfaces.queries.excerpts import (
     IExcerpts,
 )
+from modules.intelligence.application.interfaces.queries.months import IMonths
 from modules.intelligence.application.interfaces.queries.review import IReview
 from seedwork.application.command import BaseCm
 from seedwork.application.result import BaseRs
@@ -52,6 +58,8 @@ class AnalyticsCm(BaseCm):
     seed: int | None = None
     limit: int = 10
     review: Review | None = None
+    evolution: bool = False
+    compare: bool = False
 
 
 @dataclass(
@@ -60,6 +68,8 @@ class AnalyticsCm(BaseCm):
     kw_only=True,
 )
 class AnalyticsRs(BaseRs):
+    baseline: Baseline | None
+    months: list[TopicMonth]
     cards: list[Card]
     publication: Publication
     build: int | None
@@ -78,6 +88,7 @@ class AnalyticsRs(BaseRs):
 
 @dataclass(kw_only=True)
 class AnalyticsUc(BaseUc[AnalyticsCm, AnalyticsRs]):
+    _months: IMonths
     _review: IReview
     _excerpts: IExcerpts
     _access: ReadableSourcesUc
@@ -118,6 +129,8 @@ class AnalyticsUc(BaseUc[AnalyticsCm, AnalyticsRs]):
         ranking: list[TopicRank] = []
         quotes: list[Quote] = []
         cards: list[Card] = []
+        baseline = None
+        months: list[TopicMonth] = []
         seed = command.seed
 
         if window:
@@ -157,13 +170,13 @@ class AnalyticsUc(BaseUc[AnalyticsCm, AnalyticsRs]):
                         limit=command.limit,
                     )
 
-                if not command.review:
+                if not command.review and not command.evolution:
                     activity = await self._queries.activity(
                         build=build,
                         window=window,
                     )
 
-                if ready and not command.review:
+                if ready and not command.review and not command.evolution:
                     ranking = await self._queries.ranking(
                         build=build,
                         window=window,
@@ -171,21 +184,35 @@ class AnalyticsUc(BaseUc[AnalyticsCm, AnalyticsRs]):
                         limit=command.limit,
                     )
 
-                    if command.topic is not None and len(ranking) > 1:
-                        if seed is None:
-                            seed = secrets.randbits(53)
+                    baseline = await self._baseline(
+                        command=command,
+                        window=window,
+                        build=build,
+                        ranking=ranking,
+                        days=days,
+                        now=now,
+                    )
+                    seed, quotes = await self._examples(
+                        command=command,
+                        build=build,
+                        window=window,
+                        ranking=ranking,
+                    )
 
-                        quotes = await self._excerpts.sample(
-                            build=build,
-                            topic=command.topic,
-                            window=window,
-                            seed=seed,
-                        )
+                if ready and window.bucket == "month" and not command.review:
+                    months = await self._history(
+                        build=build,
+                        window=window,
+                        topic=command.topic,
+                        ranking=ranking,
+                    )
 
         if command.review and command.review.sample_cursor and not cards:
             raise StaleCursorError
 
         return AnalyticsRs(
+            months=months,
+            baseline=baseline,
             cards=cards,
             ready=ready,
             ranking=ranking,
@@ -276,3 +303,96 @@ class AnalyticsUc(BaseUc[AnalyticsCm, AnalyticsRs]):
             )
 
         return cards
+
+    async def _history(
+        self,
+        *,
+        build: int,
+        window: Overview,
+        topic: int | None,
+        ranking: list[TopicRank],
+    ) -> list[TopicMonth]:
+        topics = (
+            [topic]
+            if topic
+            else [r.topic for r in ranking if r.topic is not None]
+        )
+
+        if not topics:
+            return []
+
+        return await self._months.history(
+            build=build,
+            first=window.first.replace(day=1),
+            last=window.last,
+            topics=topics,
+        )
+
+    async def _examples(
+        self,
+        *,
+        command: AnalyticsCm,
+        build: int,
+        window: Overview,
+        ranking: list[TopicRank],
+    ) -> tuple[int | None, list[Quote]]:
+        if command.topic is None or len(ranking) < 2:
+            return command.seed, []
+
+        seed = (
+            command.seed if command.seed is not None else secrets.randbits(53)
+        )
+        quotes = await self._excerpts.sample(
+            build=build,
+            topic=command.topic,
+            window=window,
+            seed=seed,
+        )
+
+        return seed, quotes
+
+    async def _baseline(
+        self,
+        *,
+        command: AnalyticsCm,
+        window: Overview,
+        build: int,
+        ranking: list[TopicRank],
+        days: list[CoverageDay],
+        now: datetime,
+    ) -> Baseline | None:
+        if not command.compare:
+            return None
+
+        end = window.period.start
+        period = Period(start=end - (window.period.end - end), end=end)
+        prior = Overview(period=period, bucket=window.bucket)
+        first = now.date() - timedelta(days=self._policy.days - 1)
+
+        if prior.first < first:
+            return Baseline(
+                period=period, complete=False, turns=None, volume={}
+            )
+
+        history = await self._queries.coverage(
+            build=build,
+            first=prior.first,
+            last=prior.last,
+        )
+        volume = await self._queries.volume(
+            build=build,
+            window=prior,
+            topics=[r.topic for r in ranking if r.topic is not None],
+        )
+        complete = (
+            window.period.end <= now
+            and len(history) == (prior.last - prior.first).days + 1
+            and all(d.synced and not d.gap for d in history + days)
+        )
+
+        return Baseline(
+            period=period,
+            complete=complete,
+            turns=sum(volume.values()),
+            volume=volume,
+        )
