@@ -25,6 +25,9 @@ from modules.discord.application.interfaces.history import (
 from modules.discord.application.interfaces.queries.history import (
     IHistoryQueries,
 )
+from modules.discord.application.services.history_progress import (
+    HistoryProgress,
+)
 from modules.discord.application.services.projection import (
     Applied,
     Projection,
@@ -62,6 +65,7 @@ class SyncUc(BaseUc[SyncCm, SyncRs]):
     _history: IHistory
     _projection: Projection
     _schedule: Schedule
+    _progress: HistoryProgress
     _policy: Policy
     _observe: ObserveUc
 
@@ -224,6 +228,12 @@ class SyncUc(BaseUc[SyncCm, SyncRs]):
                 page=page,
             )
 
+        self._progress.committed(
+            source=source,
+            messages=len(page.ids),
+            at=datetime.now(UTC),
+        )
+
         changed = result.changed
 
         for key in result.ambiguous:
@@ -289,6 +299,9 @@ class SyncUc(BaseUc[SyncCm, SyncRs]):
         at: datetime,
         error: UnavailableError,
     ) -> None:
+        if error.reason == "rate_limit":
+            self._progress.rate_limited(source=source)
+
         blocked = error.reason in {"forbidden", "missing", "invalid_source"}
         self._schedule.errors[source] = error.reason
 

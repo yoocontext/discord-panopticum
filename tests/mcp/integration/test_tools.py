@@ -144,7 +144,29 @@ async def _check(
     engine: AsyncEngine,
     grants: AsyncMock,
 ) -> None:
-    assert len((await session.list_tools()).tools) == 15
+    assert len((await session.list_tools()).tools) == 16
+
+    status = await _call(
+        session=session,
+        name="sync_status",
+        items=[
+            dict(
+                key="visible",
+                guild_id="10",
+            ),
+            dict(
+                key="unknown",
+                guild_id="20",
+            ),
+        ],
+    )
+
+    visible, unknown = status["items"]
+    assert visible["channels"]["total"] == visible["channels"]["waiting"] == 1
+    assert visible["entries"][0]["channel_id"] == "11"
+    assert visible["pages"] == 0
+    assert unknown["error"] == "unavailable_or_stale"
+
     channels = await _call(
         session=session,
         name="list_channels",

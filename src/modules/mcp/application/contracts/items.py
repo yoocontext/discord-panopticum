@@ -87,6 +87,10 @@ class Page(Item):
     )
 
 
+class SyncStatus(Page):
+    guild_id: Id
+
+
 class Channels(Page):
     guild_ids: Ids | None = None
 

@@ -1,4 +1,8 @@
 from dataclasses import dataclass
+from datetime import (
+    UTC,
+    datetime,
+)
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -18,6 +22,10 @@ from modules.discord.application.interfaces.queries.history import (
     IHistoryQueries,
 )
 from modules.discord.application.interfaces.queries.search import ISearchQueries
+from modules.discord.application.services.history_progress import (
+    HistoryProgress,
+    Progress,
+)
 from modules.discord.application.services.schedule import Schedule
 from modules.discord.application.use_cases.readable_sources import (
     ReadableSourcesCm,
@@ -43,6 +51,8 @@ class DiagnosticsCm(BaseCm):
     kw_only=True,
 )
 class DiagnosticsRs(BaseRs):
+    progress: dict[Source, Progress]
+    retries: dict[Source, datetime]
     directory: tuple[DirectoryEntry, ...]
     connection: Connection
     channels: tuple[Cursor, ...]
@@ -57,6 +67,7 @@ class DiagnosticsUc(BaseUc[DiagnosticsCm, DiagnosticsRs]):
     _queries: IHistoryQueries
     _history: IHistory
     _readable: ReadableSourcesUc
+    _progress: HistoryProgress
     _schedule: Schedule
 
     async def act(
@@ -82,6 +93,15 @@ class DiagnosticsUc(BaseUc[DiagnosticsCm, DiagnosticsRs]):
             )
 
         return DiagnosticsRs(
+            progress=self._progress.snapshot(
+                sources=access.sources,
+                at=datetime.now(UTC),
+            ),
+            retries={
+                s: retry
+                for s, retry in self._schedule.retries.items()
+                if s in access.sources
+            },
             directory=tuple(e for e in directory if e.source in access.sources),
             connection=self._history.status(),
             channels=channels,

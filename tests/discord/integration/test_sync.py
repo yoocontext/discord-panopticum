@@ -377,6 +377,17 @@ async def _check_data(
         diagnostics = await request.get(DiagnosticsUc)
         status = await diagnostics.act(command=DiagnosticsCm())
         assert len(status.gaps) == 2
+
+        progress = status.progress[
+            Source(
+                guild_id=10,
+                channel_id=11,
+            )
+        ]
+
+        assert progress.pages == 5
+        assert progress.messages == 402
+        assert progress.last_page_at is not None
         assert all(g.until_at for g in status.gaps)
         assert all(c.state == State.DONE for c in status.channels)
 
@@ -457,6 +468,13 @@ async def _check_failure(
         )
 
         assert retry and retry > datetime.now(UTC)
+
+    async with container() as request:
+        diagnostics = await request.get(DiagnosticsUc)
+        status = await diagnostics.act(command=DiagnosticsCm())
+
+        assert sum(p.rate_limits for p in status.progress.values()) == 1
+        assert retry in status.retries.values()
 
     transport.limited = False
     transport.revoke = True

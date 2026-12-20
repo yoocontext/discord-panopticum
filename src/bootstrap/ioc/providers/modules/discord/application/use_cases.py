@@ -16,12 +16,16 @@ from modules.discord.application.api import (
     SyncUc,
 )
 from modules.discord.application.contracts.voice import VoiceAccess
+from modules.discord.application.services.history_progress import (
+    HistoryProgress,
+)
 from modules.discord.application.services.projection import Projection
 from modules.discord.application.use_cases.voice import VoiceUc
 
 
 class DiscordUseCasesProvider(Provider):
     scope = Scope.REQUEST
+    progress = provide(HistoryProgress, scope=Scope.APP)
     catalog = provide(CatalogUc)
     media = provide(MediaUc)
     lookup = provide(LookupUc)

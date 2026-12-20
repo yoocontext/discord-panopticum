@@ -21,6 +21,12 @@ from modules.mcp.application.use_cases.query import (
 type Data = dict[str, Any]
 tools: dict[str, tuple[type[items.Item], str]] = {
     "list_servers": (items.Page, "Discover readable server IDs."),
+    "sync_status": (
+        items.SyncStatus,
+        "History sync for one readable server. Channel totals, pages and "
+        "messages scanned since startup and in the last minute, retries "
+        "and paginated channel cursors. Total page count is unknown.",
+    ),
     "list_channels": (
         items.Channels,
         "List channels, history bounds and gaps. Check before claiming "

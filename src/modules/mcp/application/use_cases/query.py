@@ -31,6 +31,7 @@ from modules.mcp.application.contracts.items import (
     Select,
     Similar,
     Stats,
+    SyncStatus,
 )
 from modules.mcp.application.use_cases.mappers import (
     output,
@@ -166,6 +167,13 @@ class QueryUc(BaseUc[QueryCm, QueryRs]):
             listing = await self._diagnostics.act(
                 command=DiagnosticsCm(sources=sources)
             )
+
+            if isinstance(item, SyncStatus):
+                return output.sync_status(
+                    item=item,
+                    result=listing,
+                    limit=limit,
+                )
 
             return output.directory(
                 item=item,

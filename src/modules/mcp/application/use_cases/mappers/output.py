@@ -6,6 +6,7 @@ from typing import Any
 
 from modules.discord.application.api import (
     DiagnosticsRs,
+    State,
     StatisticsRs,
 )
 from modules.intelligence.application.api import (
@@ -18,6 +19,7 @@ from modules.mcp.application.contracts.items import (
     Channels,
     Page,
     Resolve,
+    SyncStatus,
 )
 
 type Data = dict[str, Any]
@@ -214,4 +216,76 @@ def statistics(
         voice_average=result.voice.average,
         voice_incomplete=result.voice.incomplete,
         observed_seconds=result.voice.observed.total_seconds(),
+    )
+
+
+def sync_status(
+    *,
+    item: SyncStatus,
+    result: DiagnosticsRs,
+    limit: int,
+) -> Data:
+    sources = sorted(
+        (s for s in result.progress if s.guild_id == int(item.guild_id)),
+        key=lambda s: s.channel_id,
+    )
+
+    if not sources:
+        raise PermissionError
+
+    cursors = {c.source: c for c in result.channels}
+    names = {e.source: e.channel for e in result.directory}
+    errors = dict(result.errors)
+    gaps = {g.source for g in result.gaps}
+    counts = {state.name.lower(): 0 for state in State}
+    end = item.offset + min(item.limit, limit)
+    rows: list[Data] = []
+
+    for index, source in enumerate(sources):
+        cursor = cursors.get(source)
+        state = cursor.state if cursor else State.WAITING
+        counts[state.name.lower()] += 1
+
+        if not item.offset <= index < end:
+            continue
+
+        progress = result.progress[source]
+        retry = result.retries.get(source) or (
+            cursor.next_attempt_at if cursor else None
+        )
+
+        rows.append(
+            dict(
+                channel_id=str(source.channel_id),
+                name=names.get(source),
+                state=state.name.lower(),
+                pages=progress.pages,
+                messages_scanned=progress.messages,
+                cursor_at=stamp(mid=cursor.before_id)
+                if cursor and cursor.before_id
+                else None,
+                last_page_at=progress.last_page_at.isoformat()
+                if progress.last_page_at
+                else None,
+                has_gaps=source in gaps,
+                last_error=errors.get(source)
+                or (cursor.last_error if cursor else None),
+                retry_at=retry.isoformat() if retry else None,
+            )
+        )
+
+    totals = [result.progress[s] for s in sources]
+
+    return dict(
+        guild_id=item.guild_id,
+        gateway_ready=result.connection.ready,
+        channels=dict(total=len(sources), **counts),
+        channels_with_gaps=len(gaps.intersection(sources)),
+        pages=sum(p.pages for p in totals),
+        messages_scanned=sum(p.messages for p in totals),
+        pages_last_minute=sum(p.pages_last_minute for p in totals),
+        messages_last_minute=sum(p.messages_last_minute for p in totals),
+        rate_limits=sum(p.rate_limits for p in totals),
+        entries=rows,
+        next_offset=end if end < len(sources) else None,
     )
