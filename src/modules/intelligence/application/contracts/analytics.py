@@ -20,3 +20,10 @@ class Publication:
             raise PermissionError
 
         return ids
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class AnalyticsPolicy:
+    sources: frozenset[Source]
+    days: int
+    batch: int

@@ -9,6 +9,7 @@ from dishka import AsyncContainer
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from bootstrap.background.analytics import AnalyticsScheduler
 from bootstrap.background.discord.history_scheduler import HistoryScheduler
 from bootstrap.background.discord.voice import VoiceScheduler
 from bootstrap.ioc.container import create_container
@@ -57,6 +58,12 @@ async def discord_runtime(
             ),
         )
 
+        analytics = await container.get(AnalyticsScheduler)
+        aggregation = (
+            tasks.create_task(analytics.run(ready=client.is_ready))
+            if (await container.get(Settings)).analytics.enabled
+            else None
+        )
         monitor = tasks.create_task(voice.run())
         worker = tasks.create_task(scheduler.run())
         embedding = (await container.get(Settings)).embedding
@@ -70,6 +77,9 @@ async def discord_runtime(
             yield
 
         finally:
+            if aggregation:
+                aggregation.cancel()
+
             if index:
                 index.cancel()
 

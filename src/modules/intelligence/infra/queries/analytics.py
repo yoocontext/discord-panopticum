@@ -1,4 +1,8 @@
 from dataclasses import dataclass
+from datetime import (
+    date,
+    datetime,
+)
 
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -54,3 +58,68 @@ class Analytics:
         assert build is not None
 
         return build
+
+    async def schedule(
+        self,
+        *,
+        build: int,
+        first: date,
+        last: date,
+    ) -> None:
+        await self.session.execute(
+            text("""
+            DELETE FROM intelligence.analytics_day
+            WHERE build=:build AND day<:first
+        """),
+            dict(
+                build=build,
+                first=first,
+            ),
+        )
+
+        await self.session.execute(
+            text("""
+            INSERT INTO intelligence.analytics_day(build,channel_id,day)
+            SELECT b.id,c,CAST(:first AS date)+n
+            FROM intelligence.analytics_build b,unnest(b.channels) c,
+                generate_series(0,CAST(:last AS date)-CAST(:first AS date)) n
+            WHERE b.id=:build AND NOT EXISTS (
+                SELECT FROM intelligence.analytics_day d
+                WHERE (d.build,d.channel_id,d.day)=
+                    (b.id,c,CAST(:first AS date)+n))
+            ON CONFLICT DO NOTHING
+        """),
+            dict(
+                build=build,
+                first=first,
+                last=last,
+            ),
+        )
+
+    async def publish(
+        self,
+        *,
+        build: int,
+        at: datetime,
+        limit: int,
+    ) -> int:
+        rows = await self.session.execute(
+            text("""
+            WITH batch AS (
+                SELECT build,channel_id,day FROM intelligence.analytics_day
+                WHERE build=:build AND built_at IS NULL
+                ORDER BY day DESC,channel_id LIMIT :limit
+                FOR UPDATE SKIP LOCKED
+            )
+            UPDATE intelligence.analytics_day d SET built_at=:at
+            FROM batch b WHERE (d.build,d.channel_id,d.day)=
+                (b.build,b.channel_id,b.day) RETURNING d.day
+        """),
+            dict(
+                build=build,
+                at=at,
+                limit=limit,
+            ),
+        )
+
+        return len(rows.all())

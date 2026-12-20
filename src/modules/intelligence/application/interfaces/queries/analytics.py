@@ -1,3 +1,7 @@
+from datetime import (
+    date,
+    datetime,
+)
 from typing import Protocol
 
 from modules.intelligence.application.contracts.analytics import Publication
@@ -14,4 +18,20 @@ class IAnalytics(Protocol):
         self,
         *,
         publication: Publication,
+    ) -> int: ...
+
+    async def schedule(
+        self,
+        *,
+        build: int,
+        first: date,
+        last: date,
+    ) -> None: ...
+
+    async def publish(
+        self,
+        *,
+        build: int,
+        at: datetime,
+        limit: int,
     ) -> int: ...

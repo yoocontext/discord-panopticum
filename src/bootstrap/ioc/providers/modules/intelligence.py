@@ -10,14 +10,17 @@ from dishka import (
     provide,  # pyright: ignore[reportUnknownVariableType]
 )
 
+from bootstrap.background.analytics import AnalyticsScheduler
 from bootstrap.background.embeddings import EmbeddingScheduler
 from bootstrap.settings import Settings
 from modules.intelligence.application.api import (
+    BuildUc,
     ContextUc,
     IndexUc,
     SearchUc,
     Source,
 )
+from modules.intelligence.application.contracts.analytics import AnalyticsPolicy
 from modules.intelligence.application.contracts.embedding import Profile
 from modules.intelligence.application.interfaces.encoder import IEncoder
 from modules.intelligence.application.interfaces.queries.analytics import (
@@ -41,6 +44,36 @@ from modules.intelligence.infra.queries.selection import SelectionQueries
 class IntelligenceProvider(Provider):
     scope = Scope.REQUEST
     analytics = provide(Analytics, provides=IAnalytics)
+    build = provide(BuildUc)
+
+    @provide(scope=Scope.APP)
+    def analytics_policy(self, settings: Settings) -> AnalyticsPolicy:
+        return AnalyticsPolicy(
+            sources=frozenset(
+                Source(
+                    guild_id=g,
+                    channel_id=c,
+                )
+                for g, ids in settings.mcp.sources.items()
+                for c in ids
+            ),
+            days=min(
+                settings.analytics.days, settings.discord.retention_days or 0
+            ),
+            batch=settings.analytics.batch,
+        )
+
+    @provide(scope=Scope.APP)
+    def analytics_scheduler(
+        self, container: AsyncContainer, settings: Settings
+    ) -> AnalyticsScheduler:
+        return AnalyticsScheduler(
+            container=container,
+            guilds=tuple(settings.mcp.sources),
+            interval=settings.analytics.interval,
+            pause=settings.analytics.pause,
+        )
+
     selection = provide(SelectionUc)
     points = provide(SelectionQueries, provides=ISelectionQueries)
 

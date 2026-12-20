@@ -171,6 +171,27 @@ class McpSettings(BaseSettings):
     budget: PositiveInt = 32000
 
 
+class AnalyticsSettings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=".dev.env",
+        env_prefix="ANALYTICS__",
+        extra="ignore",
+    )
+    enabled: bool = False
+    days: int = Field(
+        default=730,
+        ge=1,
+        le=36500,
+    )
+    batch: int = Field(
+        default=32,
+        ge=1,
+        le=512,
+    )
+    interval: PositiveFloat = 60
+    pause: PositiveFloat = 1
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=".dev.env",
@@ -178,6 +199,7 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
+    analytics: AnalyticsSettings = Field(default_factory=AnalyticsSettings)
     mcp: McpSettings = Field(default_factory=McpSettings)
     embedding: EmbeddingSettings = Field(default_factory=EmbeddingSettings)
     discord: DiscordSettings = Field(default_factory=DiscordSettings)

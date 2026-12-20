@@ -4,6 +4,7 @@ from datetime import (
     UTC,
     datetime,
 )
+from unittest.mock import AsyncMock, Mock
 
 import pytest
 from ioc.database import isolated
@@ -16,12 +17,16 @@ from modules.discord.application.api import (
     Record,
     Source,
 )
+from modules.discord.application.interfaces.history_access import HistoryGrants
+from modules.discord.infra.sdk.history import DiscordHistory
+from modules.intelligence.application.api import BuildCm, BuildUc
 from modules.intelligence.application.contracts.analytics import Publication
 from modules.intelligence.application.contracts.selection import Point
 from modules.intelligence.application.interfaces.queries.analytics import (
     IAnalytics,
 )
 from modules.intelligence.application.services.geometry import clusters
+from modules.intelligence.application.use_cases import build as worker
 
 
 def year() -> list[Point]:
@@ -127,6 +132,15 @@ async def _publication(
     monkeypatch: pytest.MonkeyPatch,
     database: str,
 ) -> None:
+    monkeypatch.setenv("DISCORD__SOURCES", '{"10":[11,12]}')
+    monkeypatch.setenv("MCP__SOURCES", '{"10":[11,12]}')
+    monkeypatch.setenv("DISCORD__READER_ID", "101")
+    monkeypatch.setenv("DISCORD__RETENTION_DAYS", "36500")
+    monkeypatch.setenv("ANALYTICS__DAYS", "366")
+    monkeypatch.setenv("ANALYTICS__BATCH", "200")
+    clock = Mock()
+    clock.now.return_value = datetime(2026, 1, 1, tzinfo=UTC)
+    monkeypatch.setattr(worker, "datetime", clock)
     container = create_container()
 
     try:
@@ -152,6 +166,20 @@ async def _publication(
                 replace(scope, algorithm="v2"),
             ):
                 assert await store.find(publication=changed) is None
+
+        grants = HistoryGrants(
+            bot=sources,
+            reader=public,
+        )
+        monkeypatch.setattr(
+            DiscordHistory, "current", AsyncMock(return_value=grants)
+        )
+
+        for expected in (200, 166, 0):
+            async with container() as request:
+                job = await request.get(BuildUc)
+                result = await job.act(command=BuildCm(guild_id=10))
+                assert result.processed == expected
 
     finally:
         await container.close()
