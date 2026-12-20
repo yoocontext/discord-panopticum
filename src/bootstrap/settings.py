@@ -1,3 +1,5 @@
+from typing import Literal
+
 from pydantic import (
     AliasChoices,
     Field,
@@ -110,7 +112,7 @@ class EmbeddingSettings(BaseSettings):
     enabled: bool = False
     model: str = "~/models/embeddinggemma-2"
     revision: str = "embeddinggemma-2-v1"
-    device: str = "mps"
+    device: Literal["auto", "cuda", "mps", "cpu"] = "auto"
     page_size: int = Field(
         default=32,
         ge=1,

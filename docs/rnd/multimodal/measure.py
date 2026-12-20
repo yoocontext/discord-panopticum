@@ -357,7 +357,10 @@ async def measure(*, monkeypatch, database):
             print(
                 "peak RSS", resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
             )
-            if torch.backends.mps.is_available():
+            if torch.cuda.is_initialized():
+                print("CUDA device", torch.cuda.get_device_name())
+                print("CUDA peak bytes", torch.cuda.max_memory_allocated())
+            elif torch.backends.mps.is_available():
                 print("MPS driver bytes", torch.mps.driver_allocated_memory())
 
     finally:

@@ -31,6 +31,40 @@ For a containerized process use `just app-docker` in place of `just app`.
 It also starts PostgreSQL and runs migrations from the host. Stop the
 application with `just app-down` before stopping PostgreSQL.
 
+## Windows and NVIDIA (Docker Desktop)
+
+Use Linux containers with GPU support. Copy `.dev.env.example` to
+`.dev.env` on first use and set `MODEL_DIR` to the absolute Windows folder
+containing the local [EmbeddingGemma 2](https://huggingface.co/google/embeddinggemma-2)
+snapshot (forward slashes, e.g. `C:/models/embeddinggemma-2`). The CUDA
+override mounts it read-only and selects CUDA explicitly. Keep the weights
+outside the build context. From PowerShell in the repository root run
+
+```powershell
+.\scripts\cuda.ps1 up
+.\scripts\cuda.ps1 test
+.\scripts\cuda.ps1 bench
+```
+
+`up` builds the development image with PyTorch and FFmpeg on first use,
+starts PostgreSQL, runs migrations and starts the app. Repeat after changing
+`.dev.env`. Use `.\scripts\cuda.ps1 up -Build` after code or dependency changes.
+`test` runs the integration suite and `bench` exercises the real model on
+synthetic text, pictures and video in a temporary database. Use
+`.\scripts\cuda.ps1 down` to stop the stack and retain the database volume.
+
+Discord and indexing stay off until configured. Keep `DS__BOT_TOKEN` in
+`.dev.env`. Set the reader, retention and channel scope following the
+[Discord guide](docs/discord.md#доступ-к-истории) before enabling the bot.
+Set `EMBEDDING__SOURCES` and `EMBEDDING__ENABLED=true` to index allowed channels.
+
+On Apple Silicon run the model on the host with `just pg`,
+`just alembic-upgrade-head` and
+`PYTHONPATH=src uv run --locked --extra embeddings python -m bootstrap.main`.
+Install FFmpeg with ffprobe for video. The native `EMBEDDING__DEVICE=auto`
+preference order is CUDA, MPS, CPU. Explicit `cuda` or `mps` requires the
+requested accelerator. The model loads on first use.
+
 Architecture rules for coding agents live in `AGENTS.md`. The root file contains
 project-wide rules, while files inside specific directories add instructions for
 the layer or module an agent is currently working with.

@@ -1,0 +1,17 @@
+services:
+  discord-panopticum:
+    image: discord-panopticum:cuda
+    build:
+      args:
+        EMBEDDINGS: "true"
+    gpus: all
+    environment:
+      EMBEDDING__DEVICE: cuda
+      EMBEDDING__MODEL: /models/embeddinggemma-2
+    volumes:
+      - type: bind
+        source: ${MODEL_DIR:?Set MODEL_DIR to the local EmbeddingGemma 2 directory}
+        target: /models/embeddinggemma-2
+        read_only: true
+        bind:
+          create_host_path: false

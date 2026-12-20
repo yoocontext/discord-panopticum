@@ -1,4 +1,5 @@
 import asyncio
+import logging
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import (
     dataclass,
@@ -17,6 +18,28 @@ from modules.intelligence.application.interfaces.encoder import (
     InvalidMediaError,
 )
 from modules.intelligence.infra.embedding.media import Decoder
+
+logger = logging.getLogger(__name__)
+
+
+def select_device(
+    *,
+    torch: Any,
+    requested: str,
+) -> str:
+    if requested == "cpu":
+        return "cpu"
+
+    if requested in ("auto", "cuda") and torch.cuda.is_available():
+        return "cuda"
+
+    if requested in ("auto", "mps") and torch.backends.mps.is_available():
+        return "mps"
+
+    if requested == "auto":
+        return "cpu"
+
+    raise SemanticUnavailableError(f"PyTorch device unavailable: {requested}")
 
 
 @dataclass(kw_only=True)
@@ -73,7 +96,7 @@ class Gemma:
                 self.executor, partial(self._encode, **kwargs)
             )
 
-        except InvalidMediaError:
+        except (InvalidMediaError, SemanticUnavailableError):
             raise
 
         except Exception as error:
@@ -86,6 +109,15 @@ class Gemma:
         *,
         torch: Any,
     ) -> None:
+        device = select_device(
+            torch=torch,
+            requested=self.device,
+        )
+        dtype = torch.float32 if device == "cpu" else torch.bfloat16
+
+        if device == "cuda" and not torch.cuda.is_bf16_supported():
+            dtype = torch.float32
+
         transformers: Any = import_module("transformers")
         processor: Any = import_module(
             "transformers.models.gemma4.image_processing_pil_gemma4"
@@ -99,13 +131,14 @@ class Gemma:
             self.path,
             local_files_only=True,
             attn_implementation="eager",
-            dtype=torch.float32 if self.device == "cpu" else torch.bfloat16,
+            dtype=dtype,
         )
 
         if model.config.model_type != "embedding_gemma2":
             raise ValueError("Expected EmbeddingGemma 2")
 
-        self._model = model.eval().to(self.device)
+        self._model = model.eval().to(device)
+        logger.info("EmbeddingGemma 2 loaded on %s (%s)", device, dtype)
 
     def _encode(
         self,
@@ -125,7 +158,11 @@ class Gemma:
                     data=data,
                     video=video,
                 )
-                vectors = torch.cat([self._image(frame=f) for f in frames])
+                vectors = self._frames(
+                    torch=torch,
+                    frames=frames,
+                )
+
                 pooled = vectors.mean(0, keepdim=True)
 
             else:
@@ -150,15 +187,28 @@ class Gemma:
 
             return [tuple(row) for row in output.tolist()]
 
-    def _image(
+    def _frames(
         self,
         *,
-        frame: Any,
+        torch: Any,
+        frames: list[Any],
+    ) -> Any:
+        if self._model.device.type == "cuda":
+            return self._images(frames=frames)
+
+        return torch.cat([self._images(frames=[f]) for f in frames])
+
+    def _images(
+        self,
+        *,
+        frames: list[Any],
     ) -> Any:
         values = self._processor(
-            images=[frame],
+            images=frames,
             return_tensors="pt",
         )
+
+        # the decoder scales all frames of a clip to the same size
         count = int(values.pop("num_soft_tokens_per_image")[0])
         t = self._tokenizer
         prompt = (
@@ -168,7 +218,7 @@ class Gemma:
             + t.eoi_token
         )
         tokens = t(
-            prompt,
+            [prompt] * len(frames),
             return_tensors="pt",
             return_token_type_ids=False,
         )
@@ -182,7 +232,7 @@ class Gemma:
         *,
         tokens: Any,
     ) -> Any:
-        tokens = tokens.to(self.device)
+        tokens = tokens.to(self._model.device)
         hidden = self._model(**tokens).last_hidden_state.float()
         mask = tokens.attention_mask.unsqueeze(-1)
 
