@@ -1,3 +1,4 @@
+ARG APP_BASE=runtime
 FROM rust:1-slim-trixie AS rust
 FROM python:3.15-trixie AS build
 RUN pip install --no-cache-dir uv
@@ -11,7 +12,7 @@ RUN --mount=type=cache,target=/root/.cache/uv --mount=type=cache,target=/root/.c
     if [ "$EMBEDDINGS" = true ]; then uv sync --frozen --extra embeddings; \
     else uv sync --frozen --no-dev; fi
 
-FROM python:3.15-slim-trixie
+FROM python:3.15-slim-trixie AS runtime
 ARG EMBEDDINGS=false
 RUN if [ "$EMBEDDINGS" = true ]; then \
     apt-get update && apt-get install -y --no-install-recommends ffmpeg \
@@ -19,6 +20,8 @@ RUN if [ "$EMBEDDINGS" = true ]; then \
 WORKDIR /app
 COPY --from=build /app/.venv .venv
 ENV PYTHONPATH=/app/src
+
+FROM ${APP_BASE} AS app
 COPY alembic.ini .
 COPY migrations migrations
 COPY src src

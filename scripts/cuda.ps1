@@ -1,7 +1,8 @@
 param(
-    [ValidateSet('up', 'test', 'bench', 'down')]
+    [ValidateSet('up', 'test', 'bench', 'down', 'build')]
     [string]$Action = 'up',
-    [switch]$Build
+    [switch]$Build,
+    [switch]$RefreshRuntime
 )
 
 $ErrorActionPreference = 'Stop'
@@ -14,6 +15,25 @@ function Invoke-PanopticumCompose {
     }
 }
 
+function Build-PanopticumCuda {
+    $hashes = Get-FileHash -Algorithm SHA256 -Path Dockerfile, pyproject.toml, uv.lock
+    $key = ($hashes | ForEach-Object { $_.Hash.Substring(0, 20) }) -join '-'
+    $runtime = "discord-panopticum:cuda-runtime-$key".ToLowerInvariant()
+
+    if ($RefreshRuntime -or !(docker image ls --quiet $runtime)) {
+        $options = @()
+        if ($RefreshRuntime) {
+            $options += '--pull'
+        }
+        & docker build @options --target runtime --build-arg EMBEDDINGS=true -t $runtime .
+        if ($LASTEXITCODE -ne 0) {
+            throw "CUDA runtime build failed (exit $LASTEXITCODE)"
+        }
+    }
+
+    Invoke-PanopticumCompose build --build-arg "APP_BASE=$runtime" discord-panopticum
+}
+
 Push-Location (Join-Path $PSScriptRoot '..')
 try {
     if ($Action -eq 'down') {
@@ -21,8 +41,11 @@ try {
         return
     }
 
-    if ($Build -or !(docker image ls --quiet discord-panopticum:cuda)) {
-        Invoke-PanopticumCompose build discord-panopticum
+    if ($Action -eq 'build' -or $Build -or $RefreshRuntime -or !(docker image ls --quiet discord-panopticum:cuda)) {
+        Build-PanopticumCuda
+    }
+    if ($Action -eq 'build') {
+        return
     }
     Invoke-PanopticumCompose up -d --wait discord-panopticum-pg
     if ($Action -eq 'up') {

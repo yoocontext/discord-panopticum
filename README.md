@@ -53,6 +53,15 @@ starts PostgreSQL, runs migrations and starts the app. Repeat after changing
 synthetic text, pictures and video in a temporary database. Use
 `.\scripts\cuda.ps1 down` to stop the stack and retain the database volume.
 
+The Windows script keeps Python, PyTorch, CUDA libraries and FFmpeg in a
+local `discord-panopticum:cuda-runtime-*` image keyed by the contents of
+`Dockerfile`, `pyproject.toml` and `uv.lock`. With that image present,
+`.\scripts\cuda.ps1 up -Build` only rebuilds the application after edits to
+source or migrations. Use `.\scripts\cuda.ps1 build` to build without
+restarting. Changed dependency inputs or a missing runtime image trigger
+a runtime build. Run `.\scripts\cuda.ps1 up -RefreshRuntime` to check for
+updated upstream base images even when the local runtime exists.
+
 Discord and indexing stay off until configured. Keep `DS__BOT_TOKEN` in
 `.dev.env`. Set the reader, retention and channel scope following the
 [Discord guide](docs/discord.md#доступ-к-истории) before enabling the bot.
