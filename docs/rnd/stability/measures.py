@@ -11,7 +11,7 @@ from recovery import (
 )
 from sklearn.preprocessing import normalize
 from study import digest
-from topics import evidence
+from topics import evidence, terms
 
 
 def support(
@@ -95,7 +95,14 @@ def evaluate_author(
         weakest = min(semantic[i, j] for i, j in combinations(core, 2))
         outside = np.delete(semantic[list(core)], core, axis=1)
         background = np.partition(outside, -10, axis=1)[:, -10].mean()
+        words = [terms(text=texts[i]) for i in core]
+        diversity = 1 - max(
+            len(x & y) / len(x | y) for x, y in combinations(words, 2)
+        )
+
         rows[core] = {
+            "diversity": diversity,
+            "weight": min(weights[list(core)]),
             "other": other,
             "base": base,
             "history": extra,

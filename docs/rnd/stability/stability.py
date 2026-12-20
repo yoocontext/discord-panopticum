@@ -16,14 +16,8 @@ from signals import (
 from study import digest
 
 
-def main() -> None:
-    verify()
-
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--cache", required=True, type=Path)
-    parser.add_argument("--review", action="store_true")
-    args = parser.parse_args()
-    data = dataset(cache=args.cache)
+def benchmark(*, cache: Path, review: bool = False) -> tuple | None:
+    data = dataset(cache=cache)
     grades = data.grades
 
     grades.update(
@@ -34,6 +28,7 @@ def main() -> None:
         )
     )
 
+    authors = []
     selections = []
     thresholds = []
     sizes = []
@@ -45,8 +40,10 @@ def main() -> None:
             texts=data.clean[a],
             matrix=data.vectors[a],
             stamps=np.array([t[0][0].time for t in panel]),
-            cache=args.cache,
+            cache=cache,
         )
+
+        authors.append(rows)
 
         methods = choose(rows=rows, threshold=threshold)
         assert methods["fixed"] == data.selections[a]["names_0.25"]
@@ -70,7 +67,7 @@ def main() -> None:
     substitutes.sort(key=lambda x: digest(value=x))
     signature = digest(value=(data.header, extra, substitutes))
 
-    if args.review:
+    if review:
         print(signature)
 
         for n, (a, core) in enumerate(extra):
@@ -92,13 +89,19 @@ def main() -> None:
                 " ".join(data.texts[a][other].split())[:75],
             )
 
-        return
+        return None
 
     grades.update(
-        read(path=Path("labels.txt"), keys=extra, signature=signature)
+        read(
+            path=Path(__file__).with_name("labels.txt"),
+            keys=extra,
+            signature=signature,
+        )
     )
 
-    checks = Path("substitutes.txt").read_text().splitlines()
+    checks = (
+        Path(__file__).with_name("substitutes.txt").read_text().splitlines()
+    )
     reviewed = list(zip(substitutes, checks, strict=True))
     assert set(checks) <= {"0", "1"}
     assert all(
@@ -118,7 +121,22 @@ def main() -> None:
         "methods": summarize(selections=selections, grades=grades),
     }
 
-    print(json.dumps(report, indent=2))
+    return report, authors, grades
+
+
+def main() -> None:
+    verify()
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--cache", required=True, type=Path)
+    parser.add_argument("--review", action="store_true")
+    args = parser.parse_args()
+    result = benchmark(cache=args.cache, review=args.review)
+
+    if result:
+        report, _, _ = result
+
+        print(json.dumps(report, indent=2))
 
 
 if __name__ == "__main__":
