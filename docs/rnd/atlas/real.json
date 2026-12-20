@@ -1,0 +1,68 @@
+{
+  "transfer": {
+    "1": {
+      "total": 10,
+      "correct": 5
+    },
+    "3": {
+      "total": 25,
+      "correct": 7
+    },
+    "6": {
+      "total": 43,
+      "correct": 12
+    },
+    "turns": 2229,
+    "samples": 12,
+    "empty": 2,
+    "all": {
+      "total": 76,
+      "correct": 14
+    },
+    "topic": {
+      "recovery": [
+        100,
+        143,
+        45,
+        146
+      ],
+      "members": 116
+    },
+    "other": {
+      "recovery": [
+        352,
+        602,
+        196,
+        662
+      ],
+      "members": 400
+    }
+  },
+  "recurrence": {
+    "turns": 588,
+    "independent": {
+      "groups": 30,
+      "assigned": 225,
+      "marked": 153,
+      "marked_assigned": 72,
+      "labels": 155,
+      "best_overlap": 59,
+      "pairs_with_label": 779,
+      "pairs_found": 553,
+      "pairs_returned": 1490,
+      "pairs_expected": 2443
+    },
+    "pooled": {
+      "groups": 25,
+      "assigned": 143,
+      "marked": 153,
+      "marked_assigned": 63,
+      "labels": 155,
+      "best_overlap": 36,
+      "pairs_with_label": 202,
+      "pairs_found": 181,
+      "pairs_returned": 361,
+      "pairs_expected": 2443
+    }
+  }
+}
