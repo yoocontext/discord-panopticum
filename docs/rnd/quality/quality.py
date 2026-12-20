@@ -104,25 +104,19 @@ def candidates(
     return rows
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--cache", required=True, type=Path)
-    parser.add_argument("--review", action="store_true")
-    args = parser.parse_args()
-
-    data, panels, vectors = prepare(
-        cache=args.cache / "full.npz",
-        start=3,
-        count=6,
-    )
-
-    texts = [inputs(data=p) for p in panels]
+def review_set(
+    *,
+    panels: list,
+    vectors: list,
+    texts: list,
+    cache: Path,
+) -> tuple:
     groups = [
         candidates(
             panel=p,
             matrix=vectors[a],
             texts=texts[a],
-            cache=args.cache / f"mask{a}.npz",
+            cache=cache / f"mask{a}.npz",
         )
         for a, p in enumerate(panels)
     ]
@@ -136,6 +130,29 @@ def main() -> None:
     keys = list(selected)
     keys.sort(key=lambda x: digest(value=x))
     signature = digest(value=(texts, keys))
+
+    return groups, keys, signature
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--cache", required=True, type=Path)
+    parser.add_argument("--review", action="store_true")
+    args = parser.parse_args()
+
+    data, panels, vectors = prepare(
+        cache=args.cache / "full.npz",
+        start=3,
+        count=6,
+    )
+
+    texts = [inputs(data=p) for p in panels]
+    groups, keys, signature = review_set(
+        panels=panels,
+        vectors=vectors,
+        texts=texts,
+        cache=args.cache,
+    )
 
     if args.review:
         print(signature)
