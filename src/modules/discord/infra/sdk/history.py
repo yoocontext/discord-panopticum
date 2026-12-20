@@ -113,38 +113,67 @@ class DiscordHistory:
         reader_id: int,
         sources: frozenset[Source],
     ) -> HistoryGrants:
-        confirmed: set[Source] = set()
+        grouped: dict[int, list[Source]] = {}
 
         for source in sources:
+            grouped.setdefault(source.guild_id, []).append(source)
+
+        confirmed: set[Source] = set()
+
+        for guild_id, candidates in grouped.items():
             try:
-                await self.channel(
-                    source=source,
-                    reader_id=reader_id,
-                )
+                guild = self._guild(guild_id=guild_id)
+
+                with translate_errors():
+                    channels = {c.id: c for c in await guild.fetch_channels()}
+                    bot = await guild.fetch_member(guild.me.id)
+                    reader = await guild.fetch_member(reader_id)
 
             except UnavailableError:
                 continue
 
-            confirmed.add(source)
+            for source in candidates:
+                try:
+                    await self._readable_feed(
+                        source=source,
+                        channel=channels.get(source.channel_id),
+                        bot=bot,
+                        reader=reader,
+                    )
+
+                except UnavailableError:
+                    continue
+
+                confirmed.add(source)
 
         return HistoryGrants(
             bot=frozenset(confirmed),
             reader=frozenset(confirmed),
         )
 
-    async def channel(
+    def _guild(
         self,
         *,
-        source: Source,
-        reader_id: int,
-    ) -> Channel:
-        guild = self.client.get_guild(source.guild_id)
+        guild_id: int,
+    ) -> discord.Guild:
+        guild = self.client.get_guild(guild_id)
 
         if not self.client.is_ready() or guild is None or guild.unavailable:
             raise UnavailableError(reason="offline")
 
+        return guild
+
+    async def _readable_feed(
+        self,
+        *,
+        source: Source,
+        channel: discord.abc.GuildChannel | None,
+        bot: discord.Member,
+        reader: discord.Member,
+    ) -> Feed:
         with translate_errors():
-            feed = await self.client.fetch_channel(source.channel_id)
+            # guild channel listings exclude threads
+            feed = channel or await self.client.fetch_channel(source.channel_id)
 
             if (
                 not isinstance(
@@ -160,21 +189,33 @@ class DiscordHistory:
             ):
                 raise UnavailableError(reason="invalid_source")
 
+            for member in (bot, reader):
+                if not await allowed(
+                    channel=feed,
+                    member=member,
+                ):
+                    raise UnavailableError(reason="forbidden")
+
+        return feed
+
+    async def channel(
+        self,
+        *,
+        source: Source,
+        reader_id: int,
+    ) -> Channel:
+        guild = self._guild(guild_id=source.guild_id)
+
+        with translate_errors():
             bot = await guild.fetch_member(guild.me.id)
-
-            if not await allowed(
-                channel=feed,
-                member=bot,
-            ):
-                raise UnavailableError(reason="forbidden")
-
             reader = await guild.fetch_member(reader_id)
 
-            if not await allowed(
-                channel=feed,
-                member=reader,
-            ):
-                raise UnavailableError(reason="forbidden")
+        feed = await self._readable_feed(
+            source=source,
+            channel=None,
+            bot=bot,
+            reader=reader,
+        )
 
         thread = feed if isinstance(feed, discord.Thread) else None
         parent = thread.parent if thread else None

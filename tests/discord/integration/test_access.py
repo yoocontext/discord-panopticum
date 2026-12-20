@@ -142,7 +142,7 @@ def test_private_thread_requires_both_members(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setenv("DISCORD__READER_ID", "101")
-    monkeypatch.setenv("DISCORD__SOURCES", '{"10":[13]}')
+    monkeypatch.setenv("DISCORD__SOURCES", '{"10":[11,13]}')
     asyncio.run(_private_thread(monkeypatch=monkeypatch))
 
 
@@ -160,8 +160,24 @@ async def _private_thread(
             me=Mock(id=99),
         )
         guild.fetch_member = AsyncMock(
-            side_effect=[Mock(id=i) for i in (99, 101, 99, 101, 99)]
+            side_effect=[Mock(id=i) for i in (99, 101, 99, 101, 99, 101)]
         )
+
+        channel = Mock(
+            spec=discord.TextChannel,
+            id=11,
+            guild=guild,
+        )
+
+        channel.permissions_for.side_effect = [
+            discord.Permissions.all(),
+            discord.Permissions.all(),
+            discord.Permissions.all(),
+            discord.Permissions.none(),
+            discord.Permissions.none(),
+        ]
+
+        guild.fetch_channels = AsyncMock(return_value=[channel])
 
         thread = Mock(
             spec=discord.Thread,
@@ -203,10 +219,14 @@ async def _private_thread(
 
             await client.on_resumed()
             assert (await access.act(command=command)).sources == {
-                private_thread
+                lobby,
+                private_thread,
             }
             assert not (await access.act(command=command)).sources
             assert not (await access.act(command=command)).sources
+
+            assert guild.fetch_channels.await_count == 3
+            assert guild.fetch_member.await_count == 6
 
     finally:
         await container.close()
