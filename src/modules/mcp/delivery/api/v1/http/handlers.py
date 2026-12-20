@@ -21,6 +21,11 @@ from modules.mcp.application.use_cases.query import (
 type Data = dict[str, Any]
 tools: dict[str, tuple[type[items.Item], str]] = {
     "list_servers": (items.Page, "Discover readable server IDs."),
+    "server_overview": (
+        items.ServerOverview,
+        "Prepared server activity, distinct authors and UTC timeline. "
+        "Check coverage. No topic model or message text.",
+    ),
     "analytics_status": (
         items.AnalyticsStatus,
         "Prepared activity, history gaps and text index coverage. "

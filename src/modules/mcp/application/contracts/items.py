@@ -206,3 +206,8 @@ class Similar(Item):
 
 class AnalyticsStatus(Item):
     guild_id: Id
+
+
+class ServerOverview(AnalyticsStatus):
+    period: Window
+    bucket: Literal["month", "day"] = "month"

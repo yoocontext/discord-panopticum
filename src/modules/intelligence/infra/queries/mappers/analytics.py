@@ -1,6 +1,9 @@
 from sqlalchemy import RowMapping
 
-from modules.intelligence.application.contracts.analytics import CoverageDay
+from modules.intelligence.application.contracts.analytics import (
+    Activity,
+    CoverageDay,
+)
 
 
 def coverage(
@@ -13,6 +16,21 @@ def coverage(
         synced=row.synced,
         gap=row.gap,
         latest=row.latest,
+        texts=int(row.texts),
+        indexed=int(row.indexed),
+        failed=int(row.failed),
+    )
+
+
+def activity(
+    *,
+    row: RowMapping,
+) -> Activity:
+    return Activity(
+        bucket=row.bucket,
+        messages=int(row.messages),
+        authors=row.authors,
+        active_days=row.active_days,
         texts=int(row.texts),
         indexed=int(row.indexed),
         failed=int(row.failed),

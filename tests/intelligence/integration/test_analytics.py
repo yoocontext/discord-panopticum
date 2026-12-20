@@ -242,10 +242,54 @@ async def _publication(
             assert status["embeddings"]["pending"] == 63
             assert status["activity"]["built_channel_days"] == 366
 
+        async with engine.begin() as conn:
+            await conn.execute(
+                text("""
+                INSERT INTO discord.message
+                    (channel_id,message_id,author_id,first_seen_at,kind,
+                        first_source,content)
+                VALUES (11,intelligence.day_id('2026-01-01'),5,now(),0,1,'new')
+            """)
+            )
+
+        async with container() as request:
+            job = await request.get(BuildUc)
+            assert (await job.act(command=BuildCm(guild_id=10))).processed == 1
+
+        history = AsyncMock()
+        monkeypatch.setattr(DiscordHistory, "page", history)
+        await _overview(container=container)
+        history.assert_not_awaited()
+
         await _changes(
             container=container,
             engine=engine,
         )
+
+        other = sources - public
+        new_grants = HistoryGrants(
+            bot=sources,
+            reader=other,
+        )
+        monkeypatch.setattr(
+            DiscordHistory, "current", AsyncMock(return_value=new_grants)
+        )
+
+        async with container() as request:
+            handler = await request.get(Handlers)
+            data = await handler.call(
+                name="analytics_status",
+                arguments=dict(
+                    items=[
+                        dict(
+                            key="changed",
+                            guild_id="10",
+                        )
+                    ]
+                ),
+            )
+            assert data["items"][0]["build_id"] is None
+            assert data["items"][0]["embeddings"]["indexed"] == 0
 
     finally:
         await container.close()
@@ -293,6 +337,26 @@ async def _changes(
             )
 
         async with container() as request:
+            handler = await request.get(Handlers)
+            data = await handler.call(
+                name="server_overview",
+                arguments=dict(
+                    items=[
+                        dict(
+                            key="dirty",
+                            guild_id="10",
+                            period=dict(
+                                start="2025-01-01T00:00:00Z",
+                                end="2026-01-01T00:00:00Z",
+                            ),
+                        )
+                    ]
+                ),
+            )
+            assert data["items"][0]["state"] == "building"
+            assert "totals" not in data["items"][0]
+
+        async with container() as request:
             job = await request.get(BuildUc)
             assert (await job.act(command=BuildCm(guild_id=10))).processed == 1
 
@@ -302,4 +366,74 @@ async def _changes(
                 SELECT sum(messages),sum(indexed) FROM intelligence.activity
             """)
             )
-            assert tuple(result.one()) == (total, indexed)
+            assert tuple(result.one()) == (total + 1, indexed)
+
+
+async def _overview(
+    *,
+    container: AsyncContainer,
+) -> None:
+    async with container() as request:
+        handler = await request.get(Handlers)
+        data = await handler.call(
+            name="server_overview",
+            arguments=dict(
+                items=[
+                    dict(
+                        key="year",
+                        guild_id="10",
+                        period=dict(
+                            start="2025-01-01T00:00:00Z",
+                            end="2026-01-01T00:00:00Z",
+                        ),
+                    ),
+                    dict(
+                        key="edge",
+                        guild_id="10",
+                        bucket="day",
+                        period=dict(
+                            start="2025-01-01T00:00:00.000001Z",
+                            end="2025-01-01T00:03:00Z",
+                        ),
+                    ),
+                    dict(
+                        key="month",
+                        guild_id="10",
+                        period=dict(
+                            start="2025-01-01T00:01:00Z",
+                            end="2025-02-01T00:01:00Z",
+                        ),
+                    ),
+                ]
+            ),
+        )
+        annual, edge, month = data["items"]
+        assert not data["messages"]
+        assert annual["totals"] == dict(
+            messages=96,
+            authors=4,
+            active_days=12,
+            texts=96,
+            indexed=33,
+            failed=0,
+        )
+        assert [x["messages"] for x in annual["timeline"]] == [
+            9,
+            9,
+            9,
+            9,
+            5,
+            5,
+            5,
+            9,
+            9,
+            9,
+            9,
+            9,
+        ]
+        assert annual["history"]["gaps"] == [["2025-02-02", "2025-02-03"]]
+        assert edge["totals"]["messages"] == 2
+        assert edge["totals"]["authors"] == 2
+        assert edge["totals"]["indexed"] == 0
+        assert month["totals"]["messages"] == 9
+        assert [x["messages"] for x in month["timeline"]] == [8, 1]

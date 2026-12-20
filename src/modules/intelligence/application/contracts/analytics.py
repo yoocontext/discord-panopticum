@@ -1,10 +1,17 @@
 from dataclasses import dataclass
 from datetime import (
+    UTC,
     date,
     datetime,
+    time,
+    timedelta,
 )
+from typing import Literal
 
-from modules.discord.application.api import Source
+from modules.discord.application.api import (
+    Period,
+    Source,
+)
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -44,3 +51,51 @@ class CoverageDay:
     texts: int
     indexed: int
     failed: int
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class Activity:
+    bucket: date | None
+    messages: int
+    authors: int
+    active_days: int
+    texts: int
+    indexed: int
+    failed: int
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class Overview:
+    period: Period
+    bucket: Literal["day", "month"]
+
+    @property
+    def first(self) -> date:
+        return self.period.start.date()
+
+    @property
+    def last(self) -> date:
+        return (self.period.end - timedelta(microseconds=1)).date()
+
+    @property
+    def edges(self) -> list[date]:
+        days: set[date] = set()
+
+        if self.period.start.time() != time.min:
+            days.add(self.first)
+
+        if self.period.end.time() != time.min:
+            days.add(self.last)
+
+        return sorted(days)
+
+
+def boundary(
+    *,
+    at: datetime,
+) -> int:
+    # snowflake timestamps have millisecond resolution
+    delta = at - datetime(2015, 1, 1, tzinfo=UTC)
+    millis = -(-delta // timedelta(milliseconds=1))
+
+    return millis << 22

@@ -6,6 +6,10 @@ from modules.discord.application.api import (
     Record,
     Source,
 )
+from modules.intelligence.application.contracts.analytics import (
+    Activity,
+    Overview,
+)
 from modules.intelligence.application.contracts.context import (
     ContextLine,
     Reason,
@@ -47,6 +51,8 @@ from modules.intelligence.application.use_cases.selection import (
 )
 
 __all__ = [
+    "Activity",
+    "Overview",
     "AnalyticsCm",
     "AnalyticsRs",
     "AnalyticsUc",

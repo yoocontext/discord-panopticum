@@ -40,6 +40,7 @@ from modules.discord.application.contracts.history import (
     State,
 )
 from modules.discord.application.interfaces.history import UnavailableError
+from modules.discord.application.interfaces.history_access import HistoryGrants
 from modules.discord.application.interfaces.queries.history import (
     IHistoryQueries,
 )
@@ -113,6 +114,17 @@ class Transport:
         self.denied = False
         self.limited = False
         self.revoke = False
+
+    async def current(
+        self,
+        *,
+        sources: frozenset[Source],
+        reader_id: int,
+    ) -> HistoryGrants:
+        return HistoryGrants(
+            bot=sources,
+            reader=frozenset() if self.denied else sources,
+        )
 
     async def channel(
         self,
@@ -217,6 +229,7 @@ async def _exercise(
 ) -> None:
     transport = Transport()
     monkeypatch.setattr(DiscordHistory, "channel", transport.channel)
+    monkeypatch.setattr(DiscordHistory, "current", transport.current)
     monkeypatch.setattr(Bot, "get_partial_messageable", transport.feed)
     monkeypatch.setattr(Bot, "is_ready", Mock(return_value=True))
     container = create_container()

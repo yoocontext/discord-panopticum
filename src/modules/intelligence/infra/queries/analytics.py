@@ -8,10 +8,31 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from modules.intelligence.application.contracts.analytics import (
+    Activity,
     CoverageDay,
+    Overview,
     Publication,
+    boundary,
 )
 from modules.intelligence.infra.queries.mappers import analytics as mapper
+
+partial_days = """
+    UNION ALL
+    SELECT d.day,f.author_id,count(*),count(*) FILTER (WHERE f.has_text),
+        count(f.embedding) FILTER (WHERE f.profile=v.profile),
+        count(f.failure) FILTER (WHERE f.profile=v.profile)
+    FROM intelligence.analytics_day d
+    JOIN intelligence.analytics_build v ON v.id=d.build
+    CROSS JOIN LATERAL (
+        SELECT * FROM intelligence.text_fact
+        WHERE channel_id=d.channel_id
+            AND message_id>=greatest(intelligence.day_id(d.day),:lo)
+            AND message_id<least(intelligence.day_id(d.day+1),:hi)
+        OFFSET 0
+    ) f
+    WHERE d.build=:build AND d.day=ANY(CAST(:edges AS date[]))
+    GROUP BY d.day,f.author_id
+"""
 
 
 @dataclass(kw_only=True)
@@ -204,3 +225,56 @@ class Analytics:
         )
 
         return [mapper.coverage(row=row) for row in rows.mappings()]
+
+    async def snapshot(self) -> None:
+        await self.session.execute(
+            text("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
+        )
+
+    async def activity(
+        self,
+        *,
+        build: int,
+        window: Overview,
+    ) -> list[Activity]:
+        edges = window.edges
+        partial = partial_days if edges else ""
+        rows = await self.session.execute(
+            text(f"""
+            WITH calendar AS (
+                SELECT CAST(:first AS date)+n AS day
+                FROM generate_series(
+                    0,CAST(:last AS date)-CAST(:first AS date)
+                ) n
+            ), facts AS (
+                SELECT day,author_id,messages,texts,indexed,failed
+                FROM intelligence.activity
+                WHERE build=:build AND day BETWEEN :first AND :last
+                    AND day<>ALL(CAST(:edges AS date[]))
+                {partial}
+            ), series AS (
+                SELECT date_trunc(:unit,c.day::timestamp)::date AS bucket,
+                    c.day,f.author_id,f.messages,f.texts,f.indexed,f.failed
+                FROM calendar c LEFT JOIN facts f USING(day)
+            )
+            SELECT bucket,coalesce(sum(messages),0) AS messages,
+                count(DISTINCT author_id) AS authors,
+                count(DISTINCT day) FILTER (WHERE messages>0) AS active_days,
+                coalesce(sum(texts),0) AS texts,
+                coalesce(sum(indexed),0) AS indexed,
+                coalesce(sum(failed),0) AS failed
+            FROM series GROUP BY GROUPING SETS ((),(bucket))
+            ORDER BY bucket NULLS FIRST
+        """),
+            dict(
+                build=build,
+                first=window.first,
+                last=window.last,
+                unit=window.bucket,
+                edges=edges,
+                lo=boundary(at=window.period.start),
+                hi=boundary(at=window.period.end),
+            ),
+        )
+
+        return [mapper.activity(row=row) for row in rows.mappings()]

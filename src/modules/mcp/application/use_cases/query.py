@@ -16,6 +16,7 @@ from modules.intelligence.application.api import (
     ContextCm,
     ContextUc,
     Material,
+    Overview,
     SearchCm,
     SearchUc,
     SelectionUc,
@@ -32,6 +33,7 @@ from modules.mcp.application.contracts.items import (
     Read,
     Search,
     Select,
+    ServerOverview,
     Similar,
     Stats,
     SyncStatus,
@@ -132,6 +134,23 @@ class QueryUc(BaseUc[QueryCm, QueryRs]):
     ) -> Data:
         item = command.item
         limit = command.limit
+
+        if isinstance(item, ServerOverview):
+            window = Overview(
+                period=item.period.period(),
+                bucket=item.bucket,
+            )
+            report = await self._analytics.act(
+                command=AnalyticsCm(
+                    guild_id=int(item.guild_id),
+                    window=window,
+                ),
+            )
+
+            return analytics.overview(
+                result=report,
+                window=window,
+            )
 
         if isinstance(item, AnalyticsStatus):
             report = await self._analytics.act(

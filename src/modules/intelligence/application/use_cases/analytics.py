@@ -12,8 +12,10 @@ from modules.discord.application.api import (
     ReadableSourcesUc,
 )
 from modules.intelligence.application.contracts.analytics import (
+    Activity,
     AnalyticsPolicy,
     CoverageDay,
+    Overview,
     Publication,
 )
 from modules.intelligence.application.contracts.embedding import Profile
@@ -28,6 +30,7 @@ from seedwork.application.use_case import BaseUc
 @dataclass(frozen=True, slots=True, kw_only=True)
 class AnalyticsCm(BaseCm):
     guild_id: int
+    window: Overview | None = None
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -39,6 +42,8 @@ class AnalyticsRs(BaseRs):
     now: datetime
     embedding_channels: int
     enabled: bool
+    activity: list[Activity]
+    outside: bool
 
 
 @dataclass(kw_only=True)
@@ -72,23 +77,50 @@ class AnalyticsUc(BaseUc[AnalyticsCm, AnalyticsRs]):
         now = datetime.now(UTC)
         first = now.date() - timedelta(days=self._policy.days - 1)
 
+        last = now.date()
+        window = command.window
+        outside = False
+        activity: list[Activity] = []
+
+        if window:
+            outside = window.first < first or window.last > last
+            first = max(window.first, first)
+            last = min(window.last, last)
+
+        expected = max(0, (last - first).days + 1)
+
         async with self._session.begin():
+            await self._queries.snapshot()
             build = await self._queries.find(publication=publication)
             days = (
                 await self._queries.coverage(
                     build=build,
                     first=first,
-                    last=now.date(),
+                    last=last,
                 )
                 if build is not None
                 else []
             )
 
+            if (
+                window
+                and not outside
+                and build is not None
+                and len(days) == expected
+                and all(d.built == len(grants.sources) for d in days)
+            ):
+                activity = await self._queries.activity(
+                    build=build,
+                    window=window,
+                )
+
         return AnalyticsRs(
             publication=publication,
             build=build,
             days=days,
-            expected=self._policy.days,
+            expected=expected,
+            activity=activity,
+            outside=outside,
             now=now,
             enabled=self._policy.enabled,
             embedding_channels=len(grants.sources & self._profile.sources)

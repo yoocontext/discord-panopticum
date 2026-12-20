@@ -5,7 +5,9 @@ from datetime import (
 from typing import Protocol
 
 from modules.intelligence.application.contracts.analytics import (
+    Activity,
     CoverageDay,
+    Overview,
     Publication,
 )
 
@@ -46,3 +48,12 @@ class IAnalytics(Protocol):
         first: date,
         last: date,
     ) -> list[CoverageDay]: ...
+
+    async def snapshot(self) -> None: ...
+
+    async def activity(
+        self,
+        *,
+        build: int,
+        window: Overview,
+    ) -> list[Activity]: ...

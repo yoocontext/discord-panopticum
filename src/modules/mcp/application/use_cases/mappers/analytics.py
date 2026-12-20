@@ -4,7 +4,11 @@ from datetime import (
 )
 from typing import Any
 
-from modules.intelligence.application.api import AnalyticsRs
+from modules.intelligence.application.api import (
+    Activity,
+    AnalyticsRs,
+    Overview,
+)
 
 
 def ranges(
@@ -77,3 +81,46 @@ def status(
         ),
         topics="not_implemented",
     )
+
+
+def counts(
+    *,
+    row: Activity,
+) -> dict[str, int]:
+    return dict(
+        messages=row.messages,
+        authors=row.authors,
+        active_days=row.active_days,
+        texts=row.texts,
+        indexed=row.indexed,
+        failed=row.failed,
+    )
+
+
+def overview(
+    *,
+    result: AnalyticsRs,
+    window: Overview,
+) -> dict[str, Any]:
+    data = status(result=result)
+    data.pop("embeddings")
+    data.update(
+        start=window.period.start.isoformat(),
+        end=window.period.end.isoformat(),
+        bucket=window.bucket,
+        profile=result.publication.profile,
+    )
+
+    if result.outside:
+        data["state"] = "outside_window"
+
+    if result.activity:
+        totals, *series = result.activity
+        data.update(
+            totals=counts(row=totals),
+            timeline=[
+                dict(date=str(row.bucket), **counts(row=row)) for row in series
+            ],
+        )
+
+    return data

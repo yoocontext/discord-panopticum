@@ -159,7 +159,22 @@ async def _check(
     engine: AsyncEngine,
     grants: AsyncMock,
 ) -> None:
-    assert len((await session.list_tools()).tools) == 17
+    assert len((await session.list_tools()).tools) == 18
+    overview = await _call(
+        session=session,
+        name="server_overview",
+        items=[
+            dict(
+                key="year",
+                guild_id="10",
+                period=dict(
+                    start="2025-01-01T00:00:00Z",
+                    end="2026-01-01T00:00:00Z",
+                ),
+            )
+        ],
+    )
+    assert "totals" not in overview["items"][0]
     analytics = await _call(
         session=session,
         name="analytics_status",
