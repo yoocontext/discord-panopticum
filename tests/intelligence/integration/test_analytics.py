@@ -1490,6 +1490,24 @@ async def _direction_tools(
     first, replay, conflict = saved["items"]
     assert first["revision"] == replay["revision"] == card["revision"] + 1
     assert conflict["error"] == "stale_revision"
+    response = await handler.call(
+        name="direction_details",
+        arguments=dict(items=[dict(target, seed=41)]),
+    )
+    details = response["items"][0]
+    assert details["direction"]["title"] == "Space"
+    assert details["direction"]["turns"] == 4
+    assert len(details["excerpts"]) == 3
+    response = await handler.call(
+        name="direction_evolution",
+        arguments=dict(items=[target]),
+    )
+    july, august = response["items"][0]["months"]
+    assert july["events"] == ["first_observed"]
+    assert set(july["topic_ids"]) == members
+    assert august["parents"][0]["direction_id"] == card["direction_id"]
+    assert august["change_pp"] == 0
+    assert august["turns"] == 2
 
 
 async def _direction_regrouping(

@@ -160,10 +160,12 @@ async def _check(
     grants: AsyncMock,
 ) -> None:
     tools = (await session.list_tools()).tools
-    assert len(tools) == 22
+    assert len(tools) == 24
     assert "label_directions" not in {tool.name for tool in tools}
     assert "label_topics" not in {tool.name for tool in tools}
     for name in (
+        "direction_details",
+        "direction_evolution",
         "list_directions_for_review",
     ):
         result = await _call(
