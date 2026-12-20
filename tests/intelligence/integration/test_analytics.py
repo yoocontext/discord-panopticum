@@ -1,17 +1,26 @@
+import asyncio
+from dataclasses import replace
 from datetime import (
     UTC,
     datetime,
 )
 
+import pytest
+from ioc.database import isolated
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine
 
+from bootstrap.ioc.container import create_container
 from modules.discord.application.api import (
     Message,
     Record,
     Source,
 )
+from modules.intelligence.application.contracts.analytics import Publication
 from modules.intelligence.application.contracts.selection import Point
+from modules.intelligence.application.interfaces.queries.analytics import (
+    IAnalytics,
+)
 from modules.intelligence.application.services.geometry import clusters
 
 
@@ -102,3 +111,47 @@ async def seed_year(
                 for p in year()
             ],
         )
+
+
+def test_publication(monkeypatch: pytest.MonkeyPatch) -> None:
+    asyncio.run(
+        isolated(
+            monkeypatch=monkeypatch,
+            scenario=_publication,
+        )
+    )
+
+
+async def _publication(
+    *,
+    monkeypatch: pytest.MonkeyPatch,
+    database: str,
+) -> None:
+    container = create_container()
+
+    try:
+        engine = await container.get(AsyncEngine)
+        assert engine.url.database == database
+        await seed_year(engine=engine)
+        sources = frozenset(p.record.source for p in year())
+        scope = Publication(
+            guild_id=10,
+            sources=sources,
+            profile="a",
+        )
+
+        async with container() as request:
+            store = await request.get(IAnalytics)
+            build = await store.register(publication=scope)
+            assert build == await store.register(publication=scope)
+            public = frozenset(s for s in sources if s.channel_id == 11)
+
+            for changed in (
+                replace(scope, sources=public),
+                replace(scope, profile="b"),
+                replace(scope, algorithm="v2"),
+            ):
+                assert await store.find(publication=changed) is None
+
+    finally:
+        await container.close()

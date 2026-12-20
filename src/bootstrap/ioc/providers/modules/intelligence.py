@@ -20,6 +20,9 @@ from modules.intelligence.application.api import (
 )
 from modules.intelligence.application.contracts.embedding import Profile
 from modules.intelligence.application.interfaces.encoder import IEncoder
+from modules.intelligence.application.interfaces.queries.analytics import (
+    IAnalytics,
+)
 from modules.intelligence.application.interfaces.queries.embeddings import (
     IEmbeddings,
 )
@@ -30,12 +33,14 @@ from modules.intelligence.application.services.snapshots import Snapshots
 from modules.intelligence.application.use_cases.selection import SelectionUc
 from modules.intelligence.infra.embedding.gemma import Gemma
 from modules.intelligence.infra.embedding.media import Decoder
+from modules.intelligence.infra.queries.analytics import Analytics
 from modules.intelligence.infra.queries.embeddings import Embeddings
 from modules.intelligence.infra.queries.selection import SelectionQueries
 
 
 class IntelligenceProvider(Provider):
     scope = Scope.REQUEST
+    analytics = provide(Analytics, provides=IAnalytics)
     selection = provide(SelectionUc)
     points = provide(SelectionQueries, provides=ISelectionQueries)
 
