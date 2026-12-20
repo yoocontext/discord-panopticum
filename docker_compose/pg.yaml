@@ -4,27 +4,31 @@ services:
   discord-panopticum-pg:
     image: pgvector/pgvector:pg17
     container_name: discord-panopticum-pg
-    env_file:
-      - ../.dev.env
     environment:
       POSTGRES_DB: ${PG__DB}
       POSTGRES_USER: ${PG__USER}
       POSTGRES_PASSWORD: ${PG__PASSWORD}
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "${PG__USER}", "-d", "${PG__DB}"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
     ports:
-      - "${PG__PORT}:5432"
+      - "127.0.0.1:${PG__PORT}:5432"
     volumes:
       - discord_panopticum_pg:/var/lib/postgresql/data
     networks:
       - backend
 
   discord-panopticum-pgadmin:
+    profiles: [admin]
     image: dpage/pgadmin4:latest
     container_name: discord-panopticum-pgadmin
     environment:
-      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL}
-      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD}
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:-admin@example.org}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:-}
     ports:
-      - "${PGADMIN_PORT}:80"
+      - "${PGADMIN_PORT:-5050}:80"
     depends_on:
       - discord-panopticum-pg
     volumes:

@@ -2,14 +2,19 @@ set dotenv-load := true
 
 compose := "docker compose --env-file .dev.env"
 
+stack := compose + " -f docker_compose/pg.yaml -f docker_compose/app.yaml"
+
 app:
-    {{compose}} -f docker_compose/app.yaml up -d --build
+    PYTHONPATH=src uv run python -m bootstrap.main
+
+app-docker: pg alembic-upgrade-head
+    {{stack}} up -d --build discord-panopticum
 
 app-down:
-    {{compose}} -f docker_compose/app.yaml down
+    {{stack}} rm -sf discord-panopticum
 
 pg:
-    {{compose}} -f docker_compose/pg.yaml up -d
+    {{compose}} -f docker_compose/pg.yaml up -d --wait discord-panopticum-pg
 
 pg-down:
     {{compose}} -f docker_compose/pg.yaml down

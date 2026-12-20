@@ -12,12 +12,10 @@ services:
     environment:
       PG__HOST: discord-panopticum-pg
       PG__PORT: "5432"
-      REDIS__HOST: discord-panopticum-redis
-      REDIS__PORT: "6379"
-      S3__ENDPOINT_URL: http://discord-panopticum-minio:9000
-    ports:
-      - "${APP_PORT}:8003"
-    command: "./.venv/bin/uvicorn bootstrap.main:create_app --host 0.0.0.0 --port 8003 --factory"
+    command: [".venv/bin/python", "-m", "bootstrap.main"]
+    depends_on:
+      discord-panopticum-pg:
+        condition: service_healthy
     networks:
       - backend
 

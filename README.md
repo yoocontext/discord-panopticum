@@ -1,9 +1,30 @@
 # discord-panopticum
 
-A Python 3.15 foundation for modular backend applications. It provides the
-project structure, dependency rules, Docker Compose infrastructure, dependency
-injection, and code-quality checks; the application itself is added on top of
-this foundation.
+A local Discord search and analytics service in development. See the
+[MVP plan](docs/project/mvp.md) and [architecture](docs/project/architecture.md).
+
+## Local startup
+
+Use Python 3.15, uv, just and Docker Compose on macOS or Linux. Run from
+the repository root. Keep an existing `.dev.env` if you have one.
+
+```bash
+cp -n .dev.env.example .dev.env
+uv sync --locked
+just pg
+just alembic-upgrade-head
+uv run pytest -q
+just app
+```
+
+Only PostgreSQL starts in Docker. The example uses loopback port 55432.
+The process logs the pgvector version and waits for Ctrl+C or SIGTERM.
+Step 1A needs no Discord token or model weights. Run `just pg-down` to
+stop PostgreSQL and keep its volume.
+
+For a containerized process use `just app-docker` in place of `just app`.
+It also starts PostgreSQL and runs migrations from the host. Stop the
+application with `just app-down` before stopping PostgreSQL.
 
 Architecture rules for coding agents live in `AGENTS.md`. The root file contains
 project-wide rules, while files inside specific directories add instructions for
@@ -39,11 +60,7 @@ being committed.
 ## Development
 
 ```bash
-uv sync --all-groups
 uv run pre-commit install
-
-just pg redis minio                 # start infrastructure
-just pg-down redis-down minio-down  # stop infrastructure
-uv run pre-commit run --all-files   # run project checks
-uv run pytest                       # run tests
+uv run pre-commit run --all-files
+uv run pytest  # requires the migrated PostgreSQL instance above
 ```

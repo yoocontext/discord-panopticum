@@ -1,10 +1,15 @@
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic import Field
+from pydantic_settings import (
+    BaseSettings,
+    SettingsConfigDict,
+)
+from sqlalchemy import URL
 
 
 class PgSettings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=".dev.env",
-        env_nested_delimiter="__",
+        env_prefix="PG__",
         extra="ignore",
     )
 
@@ -15,10 +20,14 @@ class PgSettings(BaseSettings):
     password: str = "discord_panopticum"
 
     @property
-    def sqlalchemy_url(self) -> str:
-        return (
-            "postgresql+asyncpg://"
-            f"{self.user}:{self.password}@{self.host}:{self.port}/{self.db}"
+    def sqlalchemy_url(self) -> URL:
+        return URL.create(
+            "postgresql+asyncpg",
+            username=self.user,
+            password=self.password,
+            host=self.host,
+            port=self.port,
+            database=self.db,
         )
 
 
@@ -64,7 +73,7 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    pg: PgSettings = PgSettings()
+    pg: PgSettings = Field(default_factory=PgSettings)
     redis: RedisSettings = RedisSettings()
     rmq: RmqSettings = RmqSettings()
     minio: MinioSettings = MinioSettings()
