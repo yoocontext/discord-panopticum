@@ -13,6 +13,7 @@ from unittest.mock import Mock
 import discord
 import pytest
 from dishka import AsyncContainer
+from ioc.database import isolated
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
@@ -47,7 +48,6 @@ from modules.discord.application.services.schedule import Schedule
 from modules.discord.infra.sdk.client import Bot
 from modules.discord.infra.sdk.history import DiscordHistory
 
-from .database import isolated
 from .history import (
     gallery,
     lobby,

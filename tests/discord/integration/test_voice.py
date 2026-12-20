@@ -17,6 +17,7 @@ from dishka import (
     AsyncContainer,
     make_async_container,
 )
+from ioc.database import isolated
 from ioc.discord_access import (
     NamedAccessProvider,
     SyntheticAccess,
@@ -58,8 +59,6 @@ from modules.discord.application.use_cases.voice import (
 )
 from modules.discord.infra.sdk.client import Bot
 from modules.discord.infra.sdk.history import DiscordHistory
-
-from .database import isolated
 
 start = datetime(2019, 1, 1, 18, tzinfo=UTC)
 a = Channel(

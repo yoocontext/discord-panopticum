@@ -6,9 +6,11 @@ from dishka import (
 
 from modules.discord.application.api import (
     DiagnosticsUc,
+    LookupUc,
     ObserveUc,
     ReadHistoryUc,
     StatisticsUc,
+    SurroundingsUc,
     SyncUc,
 )
 from modules.discord.application.contracts.voice import VoiceAccess
@@ -18,6 +20,8 @@ from modules.discord.application.use_cases.voice import VoiceUc
 
 class DiscordUseCasesProvider(Provider):
     scope = Scope.REQUEST
+    lookup = provide(LookupUc)
+    surroundings = provide(SurroundingsUc)
     projection = provide(Projection)
     sync = provide(SyncUc)
     observe = provide(ObserveUc)

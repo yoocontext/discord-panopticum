@@ -6,12 +6,24 @@ from modules.discord.application.contracts.history import (
     Message,
     State,
 )
+from modules.discord.application.contracts.search import (
+    Filters,
+    LexicalMode,
+    Match,
+    Record,
+    Surroundings,
+)
 from modules.discord.application.contracts.sources import Source
 from modules.discord.application.contracts.statistics import Period
 from modules.discord.application.use_cases.diagnostics import (
     DiagnosticsCm,
     DiagnosticsRs,
     DiagnosticsUc,
+)
+from modules.discord.application.use_cases.lookup import (
+    LookupCm,
+    LookupRs,
+    LookupUc,
 )
 from modules.discord.application.use_cases.observe import (
     ObserveCm,
@@ -33,6 +45,11 @@ from modules.discord.application.use_cases.statistics import (
     StatisticsRs,
     StatisticsUc,
 )
+from modules.discord.application.use_cases.surroundings import (
+    SurroundingsCm,
+    SurroundingsRs,
+    SurroundingsUc,
+)
 from modules.discord.application.use_cases.sync import (
     SyncCm,
     SyncRs,
@@ -40,6 +57,17 @@ from modules.discord.application.use_cases.sync import (
 )
 
 __all__ = [
+    "Filters",
+    "LexicalMode",
+    "Match",
+    "Record",
+    "Surroundings",
+    "LookupCm",
+    "LookupRs",
+    "LookupUc",
+    "SurroundingsCm",
+    "SurroundingsRs",
+    "SurroundingsUc",
     "Period",
     "StatisticsCm",
     "StatisticsRs",

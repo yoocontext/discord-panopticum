@@ -1,9 +1,5 @@
 from dataclasses import dataclass
-from datetime import (
-    UTC,
-    datetime,
-    timedelta,
-)
+from datetime import datetime
 from typing import Any
 
 from sqlalchemy import text
@@ -11,17 +7,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from modules.discord.application.contracts.statistics import Period
 from modules.discord.application.interfaces.queries.statistics import Sample
+from modules.discord.infra.queries.bounds import boundary
 from modules.discord.infra.queries.mappers import statistics as mapper
-
-
-def _boundary(
-    *,
-    at: datetime,
-) -> int:
-    delta = at - datetime(2015, 1, 1, tzinfo=UTC)
-    millis = -(-delta // timedelta(milliseconds=1))
-
-    return min(2**63 - 1, max(0, millis << 22))
 
 
 @dataclass(kw_only=True)
@@ -44,8 +31,8 @@ class StatisticsQueries:
             ids=list(ids),
             start=start,
             end=period.end,
-            left_id=_boundary(at=start),
-            right_id=_boundary(at=period.end),
+            left_id=boundary(at=start),
+            right_id=boundary(at=period.end),
             zone=period.timezone,
             named=named,
         )
