@@ -10,20 +10,32 @@ from modules.intelligence.application.contracts.context import (
     ContextLine,
     Reason,
 )
+from modules.intelligence.application.contracts.embedding import (
+    SemanticUnavailableError,
+)
 from modules.intelligence.application.use_cases.context import (
     ContextCm,
     ContextRs,
     ContextUc,
 )
+from modules.intelligence.application.use_cases.index import (
+    IndexCm,
+    IndexRs,
+    IndexUc,
+)
 from modules.intelligence.application.use_cases.search import (
+    Material,
     SearchCm,
     SearchMode,
     SearchRs,
     SearchUc,
-    SemanticUnavailableError,
 )
 
 __all__ = [
+    "IndexCm",
+    "IndexRs",
+    "IndexUc",
+    "Material",
     "Source",
     "Period",
     "FileKind",

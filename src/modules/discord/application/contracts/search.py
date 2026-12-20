@@ -48,6 +48,7 @@ class Match:
     score: float
     text_match: bool
     file_ids: tuple[int, ...]
+    best_file: int | None = None
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

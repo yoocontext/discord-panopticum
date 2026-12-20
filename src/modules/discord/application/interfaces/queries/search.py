@@ -1,5 +1,6 @@
 from typing import Protocol
 
+from modules.discord.application.contracts.catalog import Catalog
 from modules.discord.application.contracts.search import (
     Filters,
     LexicalMode,
@@ -11,6 +12,14 @@ from modules.discord.application.contracts.statistics import Period
 
 
 class ISearchQueries(Protocol):
+    def catalog(
+        self,
+        *,
+        sources: frozenset[Source],
+        since_id: int,
+        filters: Filters,
+    ) -> Catalog: ...
+
     async def find(
         self,
         *,

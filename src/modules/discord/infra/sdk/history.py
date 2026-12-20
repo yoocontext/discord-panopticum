@@ -253,6 +253,25 @@ class DiscordHistory:
             attachment_url=url if message.content is not None else None,
         )
 
+    async def media(
+        self,
+        *,
+        source: Source,
+        message_id: int,
+        attachment_id: int,
+        size: int,
+    ) -> bytes | None:
+        with translate_errors():
+            item = await self._feed(source=source).fetch_message(message_id)
+
+            for file in item.attachments:
+                if file.id == attachment_id and file.size == size:
+                    data = await file.read()
+
+                    return data if len(data) == size else None
+
+        return None
+
     async def pins(
         self,
         *,

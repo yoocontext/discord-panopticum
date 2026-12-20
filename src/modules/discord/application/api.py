@@ -1,3 +1,4 @@
+from modules.discord.application.contracts.catalog import Catalog
 from modules.discord.application.contracts.history import (
     Attachment,
     Cursor,
@@ -15,6 +16,11 @@ from modules.discord.application.contracts.search import (
 )
 from modules.discord.application.contracts.sources import Source
 from modules.discord.application.contracts.statistics import Period
+from modules.discord.application.use_cases.catalog import (
+    CatalogCm,
+    CatalogRs,
+    CatalogUc,
+)
 from modules.discord.application.use_cases.diagnostics import (
     DiagnosticsCm,
     DiagnosticsRs,
@@ -24,6 +30,11 @@ from modules.discord.application.use_cases.lookup import (
     LookupCm,
     LookupRs,
     LookupUc,
+)
+from modules.discord.application.use_cases.media import (
+    MediaCm,
+    MediaRs,
+    MediaUc,
 )
 from modules.discord.application.use_cases.observe import (
     ObserveCm,
@@ -57,6 +68,13 @@ from modules.discord.application.use_cases.sync import (
 )
 
 __all__ = [
+    "MediaUc",
+    "MediaCm",
+    "MediaRs",
+    "CatalogUc",
+    "CatalogCm",
+    "CatalogRs",
+    "Catalog",
     "Filters",
     "LexicalMode",
     "Match",

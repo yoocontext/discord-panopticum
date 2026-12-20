@@ -5,8 +5,10 @@ from dishka import (
 )
 
 from modules.discord.application.api import (
+    CatalogUc,
     DiagnosticsUc,
     LookupUc,
+    MediaUc,
     ObserveUc,
     ReadHistoryUc,
     StatisticsUc,
@@ -20,6 +22,8 @@ from modules.discord.application.use_cases.voice import VoiceUc
 
 class DiscordUseCasesProvider(Provider):
     scope = Scope.REQUEST
+    catalog = provide(CatalogUc)
+    media = provide(MediaUc)
     lookup = provide(LookupUc)
     surroundings = provide(SurroundingsUc)
     projection = provide(Projection)

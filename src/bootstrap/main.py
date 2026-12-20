@@ -42,11 +42,20 @@ async def discord_runtime(
 
         monitor = tasks.create_task(voice.run())
         worker = tasks.create_task(scheduler.run())
+        embedding = (await container.get(Settings)).embedding
+        index = (
+            tasks.create_task(scheduler.embeddings.run())
+            if embedding.enabled and embedding.sources
+            else None
+        )
 
         try:
             yield
 
         finally:
+            if index:
+                index.cancel()
+
             monitor.cancel()
             worker.cancel()
             await client.close()

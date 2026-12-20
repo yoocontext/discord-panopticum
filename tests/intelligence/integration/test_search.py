@@ -32,6 +32,7 @@ def test_search(
     monkeypatch.setenv("DISCORD__SOURCES", '{"10":[11,12],"20":[21]}')
     monkeypatch.setenv("DISCORD__READER_ID", "101")
     monkeypatch.setenv("DISCORD__ENABLED", "false")
+    monkeypatch.setenv("EMBEDDING__ENABLED", "false")
     monkeypatch.setenv("DISCORD__MESSAGE_CONTENT", "true")
     monkeypatch.setenv("DISCORD__RETENTION_DAYS", "36500")
     asyncio.run(

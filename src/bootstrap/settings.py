@@ -97,6 +97,42 @@ class DiscordSettings(BaseSettings):
     )
 
 
+class EmbeddingSettings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=".dev.env",
+        env_prefix="EMBEDDING__",
+        extra="ignore",
+    )
+
+    enabled: bool = False
+    model: str = "~/models/embeddinggemma-2"
+    revision: str = "embeddinggemma-2-v1"
+    device: str = "mps"
+    page_size: int = Field(
+        default=32,
+        ge=1,
+        le=128,
+    )
+    tokens: int = Field(
+        default=512,
+        ge=32,
+        le=2048,
+    )
+    frames: int = Field(
+        default=4,
+        ge=1,
+        le=16,
+    )
+    max_bytes: PositiveInt = 8388608
+    max_pixels: PositiveInt = 4194304
+    max_seconds: PositiveInt = 30
+    timeout: PositiveFloat = 15
+    interval: PositiveFloat = 60
+    sources: dict[PositiveInt, frozenset[PositiveInt]] = Field(
+        default_factory=dict[int, frozenset[int]],
+    )
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=".dev.env",
@@ -104,6 +140,7 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
+    embedding: EmbeddingSettings = Field(default_factory=EmbeddingSettings)
     discord: DiscordSettings = Field(default_factory=DiscordSettings)
     pg: PgSettings = Field(default_factory=PgSettings)
     redis: RedisSettings = RedisSettings()

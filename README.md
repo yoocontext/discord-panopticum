@@ -62,6 +62,16 @@ Commit the generated `AGENTS.md` files with the module.
 The check is also part of pre-commit, preventing outdated generated guides from
 being committed.
 
+## Local semantic search
+
+The [optional model](docs/intelligence.md#локальный-поиск-4b) is disabled by
+default. Run the [offline benchmark](docs/rnd/multimodal/README.md) on synthetic
+data with local EmbeddingGemma 2 weights, FFmpeg and PostgreSQL.
+
+```sh
+PYTHONPATH=src:tests uv run --locked --extra embeddings python docs/rnd/multimodal/measure.py
+```
+
 ## Development
 
 ```bash

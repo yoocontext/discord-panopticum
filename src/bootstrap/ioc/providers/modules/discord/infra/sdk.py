@@ -15,6 +15,7 @@ from bootstrap.background.discord.voice import (
     VoiceScheduler,
     VoiceSink,
 )
+from bootstrap.background.embeddings import EmbeddingScheduler
 from bootstrap.settings import Settings
 from modules.discord.application.contracts.sources import ReadingScope
 from modules.discord.application.interfaces.history import IHistory
@@ -122,8 +123,10 @@ class DiscordSdkProvider(Provider):
         container: AsyncContainer,
         client: Bot,
         settings: Settings,
+        embeddings: EmbeddingScheduler,
     ) -> HistoryScheduler:
         return HistoryScheduler(
+            embeddings=embeddings,
             container=container,
             client=client,
             idle=settings.discord.idle_seconds,

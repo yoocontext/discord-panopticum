@@ -37,6 +37,7 @@ from bootstrap.ioc.providers.modules.discord.infra.queries import (
     DiscordQueriesProvider,
 )
 from bootstrap.ioc.providers.modules.discord.infra.sdk import DiscordSdkProvider
+from bootstrap.ioc.providers.modules.intelligence import IntelligenceProvider
 from bootstrap.ioc.providers.seedwork.infra.alchemy import AlchemyProvider
 from modules.discord.application.api import (
     Period,
@@ -111,6 +112,7 @@ async def _exercise(
         DiscordUseCasesProvider(),
         DiscordQueriesProvider(),
         DiscordSdkProvider(),
+        IntelligenceProvider(),
         SyntheticAccessProvider(),
         NamedAccessProvider(),
         context={

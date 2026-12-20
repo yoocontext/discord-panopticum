@@ -1,13 +1,116 @@
+import asyncio
+from collections.abc import AsyncIterator
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
 from dishka import (
+    AsyncContainer,
     Provider,
     Scope,
     provide,  # pyright: ignore[reportUnknownVariableType]
 )
 
-from modules.intelligence.application.api import ContextUc, SearchUc
+from bootstrap.background.embeddings import EmbeddingScheduler
+from bootstrap.settings import Settings
+from modules.intelligence.application.api import (
+    ContextUc,
+    IndexUc,
+    SearchUc,
+    Source,
+)
+from modules.intelligence.application.contracts.embedding import Profile
+from modules.intelligence.application.interfaces.encoder import IEncoder
+from modules.intelligence.application.interfaces.queries.embeddings import (
+    IEmbeddings,
+)
+from modules.intelligence.infra.embedding.gemma import Gemma
+from modules.intelligence.infra.embedding.media import Decoder
+from modules.intelligence.infra.queries.embeddings import Embeddings
 
 
 class IntelligenceProvider(Provider):
     scope = Scope.REQUEST
     search = provide(SearchUc)
     context = provide(ContextUc)
+    index = provide(IndexUc)
+    queries = provide(
+        Embeddings,
+        provides=IEmbeddings,
+        scope=Scope.REQUEST,
+    )
+
+    @provide(scope=Scope.APP)
+    def scheduler(
+        self,
+        container: AsyncContainer,
+        settings: Settings,
+    ) -> EmbeddingScheduler:
+        config = settings.embedding
+
+        return EmbeddingScheduler(
+            container=container,
+            interval=config.interval,
+            capacity=config.page_size if config.enabled else 0,
+        )
+
+    @provide(scope=Scope.APP)
+    def profile(
+        self,
+        settings: Settings,
+    ) -> Profile:
+        config = settings.embedding
+        sources = frozenset(
+            Source(
+                guild_id=g,
+                channel_id=c,
+            )
+            for g, channels in config.sources.items()
+            for c in channels
+        )
+        base = f"message_search/v1/{config.revision}/768"
+        image = f"{base}/70/{config.max_pixels}/{config.max_bytes}"
+
+        return Profile(
+            enabled=config.enabled,
+            sources=sources,
+            text_key=f"{base}/tokens/{config.tokens}",
+            image_key=image,
+            video_key=f"{image}/mean/{config.frames}/{config.max_seconds}",
+            page_size=config.page_size,
+            max_bytes=config.max_bytes,
+        )
+
+    @provide(scope=Scope.APP)
+    def decoder(
+        self,
+        settings: Settings,
+    ) -> Decoder:
+        config = settings.embedding
+
+        return Decoder(
+            max_pixels=config.max_pixels,
+            max_seconds=config.max_seconds,
+            frames=config.frames,
+            timeout=config.timeout,
+        )
+
+    @provide(scope=Scope.APP)
+    async def encoder(
+        self,
+        settings: Settings,
+        decoder: Decoder,
+    ) -> AsyncIterator[IEncoder]:
+        config = settings.embedding
+        executor = ThreadPoolExecutor(max_workers=1)
+
+        try:
+            yield Gemma(
+                path=Path(config.model).expanduser(),
+                device=config.device,
+                tokens=config.tokens,
+                decoder=decoder,
+                executor=executor,
+            )
+
+        finally:
+            await asyncio.to_thread(executor.shutdown, cancel_futures=True)

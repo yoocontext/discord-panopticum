@@ -51,6 +51,7 @@ class SyncCm(BaseCm):
 class SyncRs(BaseRs):
     worked: bool
     changed: frozenset[int] = frozenset()
+    source: Source | None = None
 
 
 @dataclass(kw_only=True)
@@ -238,6 +239,7 @@ class SyncUc(BaseUc[SyncCm, SyncRs]):
         return SyncRs(
             worked=True,
             changed=changed,
+            source=cursor.source,
         )
 
     async def _apply(

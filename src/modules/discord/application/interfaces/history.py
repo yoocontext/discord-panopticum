@@ -62,6 +62,15 @@ class IHistory(Protocol):
         attachment_id: int | None = None,
     ) -> Original | None: ...
 
+    async def media(
+        self,
+        *,
+        source: Source,
+        message_id: int,
+        attachment_id: int,
+        size: int,
+    ) -> bytes | None: ...
+
     async def pins(
         self,
         *,

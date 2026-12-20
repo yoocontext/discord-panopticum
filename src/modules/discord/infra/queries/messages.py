@@ -223,10 +223,23 @@ class MessageQueries:
             text("""
             DELETE FROM discord.attachment WHERE channel_id=:c
             AND message_id=ANY(CAST(:ids AS bigint[]))
+            AND NOT EXISTS (
+                SELECT FROM unnest(CAST(:owner AS bigint[]),
+                    CAST(:keep AS bigint[])) kept(mid,aid)
+                WHERE (kept.mid,kept.aid)=(message_id,attachment_id)
+            )
         """),
             dict(
                 c=channel,
                 ids=[m.message_id for m in messages],
+                owner=[
+                    m.message_id for m in messages for _ in m.attachments or ()
+                ],
+                keep=[
+                    a.attachment_id
+                    for m in messages
+                    for a in m.attachments or ()
+                ],
             ),
         )
 
@@ -249,6 +262,9 @@ class MessageQueries:
                 INSERT INTO discord.attachment
                 (channel_id,message_id,attachment_id,filename,kind,size)
                 VALUES(:c,:id,:file,:name,:kind,:size)
+                ON CONFLICT(channel_id,message_id,attachment_id)
+                DO UPDATE SET filename=excluded.filename,kind=excluded.kind,
+                    size=excluded.size
             """),
                 files,
             )

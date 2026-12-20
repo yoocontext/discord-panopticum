@@ -44,4 +44,5 @@ def match(
         score=row["score"],
         text_match=row["text_match"],
         file_ids=tuple(row["file_ids"] or ()),
+        best_file=row.get("best_file"),
     )

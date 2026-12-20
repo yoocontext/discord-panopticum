@@ -3,6 +3,7 @@ from typing import Any
 
 from sqlalchemy import text
 
+from modules.discord.application.contracts.catalog import Catalog
 from modules.discord.application.contracts.search import (
     Filters,
     LexicalMode,
@@ -118,21 +119,15 @@ class SearchQueries(WindowQueries):
             field="a.filename",
             mode=mode,
         )
-        params: dict[str, Any] = dict(
-            guilds=[s.guild_id for s in sources],
-            ids=[s.channel_id for s in sources],
+        params = self._params(
+            sources=sources,
             lo=lo,
             hi=hi,
+            filters=filters,
+        )
+        params.update(
             query=query,
             n=limit,
-            channels=list(filters.channel_ids or ()),
-            author=filters.author_id,
-            tag=filters.tag_id,
-            pinned=filters.pinned,
-            replies=filters.has_replies,
-            files=filters.has_files,
-            filename=filters.filename,
-            kind=filters.file_kind,
         )
 
         rows = await self.session.execute(
@@ -170,3 +165,71 @@ class SearchQueries(WindowQueries):
         )
 
         return tuple(mapper.match(row=r) for r in rows.mappings())
+
+    def _params(
+        self,
+        *,
+        sources: frozenset[Source],
+        lo: int,
+        hi: int,
+        filters: Filters,
+    ) -> dict[str, Any]:
+        params: dict[str, Any] = dict(
+            guilds=[s.guild_id for s in sources],
+            ids=[s.channel_id for s in sources],
+            lo=lo,
+            hi=hi,
+            channels=list(filters.channel_ids or ()),
+            author=filters.author_id,
+            tag=filters.tag_id,
+            pinned=filters.pinned,
+            replies=filters.has_replies,
+            files=filters.has_files,
+            filename=filters.filename,
+            kind=filters.file_kind,
+        )
+
+        return params
+
+    def catalog(
+        self,
+        *,
+        sources: frozenset[Source],
+        since_id: int,
+        filters: Filters,
+    ) -> Catalog:
+        lo, hi = bounds(
+            period=filters.period,
+            since_id=since_id,
+        )
+        messages = f"""
+            SELECT c.guild_id,m.*,{details}
+            FROM unnest(CAST(:guilds AS bigint[]),CAST(:ids AS bigint[]))
+                AS allowed(guild_id,channel_id)
+            JOIN discord.channel c USING(guild_id,channel_id)
+            JOIN discord.message m USING(channel_id)
+            WHERE {_predicate(filters=filters)}
+        """
+        parts = f"""
+            SELECT NULL::bigint attachment_id, 0 kind, 0::bigint size,
+                sha256(convert_to(m.content,'UTF8')) version
+            UNION ALL
+            SELECT a.attachment_id,a.kind,a.size,
+                sha256(convert_to(jsonb_build_array(
+                    a.kind,a.size,a.filename)::text,'UTF8'))
+            FROM discord.attachment a
+            WHERE (a.channel_id,a.message_id)=(m.channel_id,m.message_id)
+                AND {_file_filter(filters=filters)}
+        """
+
+        return Catalog(
+            messages=messages,
+            parts=parts,
+            params=self._params(
+                sources=sources,
+                lo=lo,
+                hi=hi,
+                filters=filters,
+            ),
+            decode=mapper.match,
+        )

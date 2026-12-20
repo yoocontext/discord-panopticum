@@ -17,6 +17,14 @@ dependencies = [
   "sqlalchemy>=2.0.41",
 ]
 
+[project.optional-dependencies]
+embeddings = [
+    "numpy>=2.5.5",
+    "pillow>=13.0.0",
+    "torch==2.16.0",
+    "transformers==5.27.1",
+]
+
 [dependency-groups]
 dev = [
   "mypy>=1.15.0",
