@@ -1,8 +1,4 @@
 import asyncio
-from collections.abc import (
-    Callable,
-    Coroutine,
-)
 from dataclasses import (
     dataclass,
     field,
@@ -13,17 +9,36 @@ from datetime import (
 )
 
 import discord
+from dishka import AsyncContainer
 
 from modules.discord.application.contracts.history import Channel
 from modules.discord.application.contracts.voice import (
     Frame,
     Room,
 )
+from modules.discord.application.use_cases.voice import (
+    VoiceCm,
+    VoiceUc,
+)
+
+
+@dataclass(kw_only=True)
+class VoiceHandler:
+    container: AsyncContainer
+
+    async def save(
+        self,
+        *,
+        frame: Frame,
+    ) -> None:
+        async with self.container() as request:
+            use_case = await request.get(VoiceUc)
+            await use_case.act(command=VoiceCm(frame=frame))
 
 
 @dataclass(kw_only=True)
 class VoiceFeed:
-    save: Callable[[Frame], Coroutine[object, object, None]]
+    handler: VoiceHandler
     channels: dict[int, tuple[Channel, ...]] = field(
         default_factory=dict[int, tuple[Channel, ...]]
     )
@@ -97,4 +112,4 @@ class VoiceFeed:
 
         async with self._lock:
             if generation == self.generation:
-                await self.save(frame)
+                await self.handler.save(frame=frame)

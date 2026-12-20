@@ -12,8 +12,20 @@ from bootstrap.background.discord.history_scheduler import HistoryScheduler
 from bootstrap.background.discord.voice import VoiceScheduler
 from bootstrap.ioc.container import create_container
 from bootstrap.settings import Settings
+from modules.discord.delivery.api.v1.events.gateway import Bot
 
 logger = logging.getLogger(__name__)
+
+
+async def connect_gateway(
+    *,
+    client: Bot,
+    token: str,
+) -> None:
+    await client.start(token, reconnect=True)
+
+    if not client.is_closed():
+        raise RuntimeError("Discord Gateway stopped unexpectedly")
 
 
 @asynccontextmanager
@@ -37,7 +49,10 @@ async def discord_runtime(
 
     async with asyncio.TaskGroup() as tasks:
         gateway = tasks.create_task(
-            scheduler.connect(token=config.token.get_secret_value()),
+            connect_gateway(
+                client=client,
+                token=config.token.get_secret_value(),
+            ),
         )
 
         monitor = tasks.create_task(voice.run())

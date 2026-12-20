@@ -1,9 +1,5 @@
 import asyncio
 import logging
-from collections.abc import (
-    Callable,
-    Coroutine,
-)
 
 import discord
 
@@ -13,8 +9,11 @@ from modules.discord.application.api import (
 )
 from modules.discord.application.contracts.sources import ReadingScope
 from modules.discord.application.interfaces.history import IConnectionEvents
-from modules.discord.infra.sdk.messages import snapshot
-from modules.discord.infra.sdk.voice import VoiceFeed
+from modules.discord.delivery.api.v1.events.handlers.messages import (
+    MessageHandler,
+)
+from modules.discord.delivery.api.v1.events.handlers.voice import VoiceFeed
+from modules.discord.delivery.api.v1.events.mappers.messages import snapshot
 
 logger = logging.getLogger(__name__)
 
@@ -25,7 +24,7 @@ class Bot(discord.Client):
         *,
         scope: ReadingScope,
         schedule: IConnectionEvents,
-        observe: Callable[[ObserveCm], Coroutine[object, object, None]],
+        messages: MessageHandler,
         voice: VoiceFeed,
         content: bool,
         timeout: float,
@@ -38,7 +37,8 @@ class Bot(discord.Client):
                 message_content=content,
             ),
             member_cache_flags=discord.MemberCacheFlags(
-                voice=True, joined=False
+                voice=True,
+                joined=False,
             ),
             chunk_guilds_at_startup=False,
             max_messages=None,
@@ -48,10 +48,14 @@ class Bot(discord.Client):
         self.voice = voice
         self.scope = scope
         self.schedule = schedule
-        self.observe = observe
+        self.messages = messages
         self.connected = False
         self.interrupted = False
         self.pending: set[asyncio.Task[None]] = set()
+
+    def is_ready(self) -> bool:
+        # discord.py can keep its ready flag while reconnecting
+        return self.connected and super().is_ready()
 
     async def on_ready(self) -> None:
         self.schedule.invalidate(lost=self.interrupted)
@@ -269,7 +273,7 @@ class Bot(discord.Client):
         if command.source not in self.scope.sources or self.is_closed():
             return
 
-        task = asyncio.create_task(self.observe(command))
+        task = asyncio.create_task(self.messages.observe(command=command))
         self.pending.add(task)
 
         try:

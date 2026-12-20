@@ -33,6 +33,9 @@ from bootstrap.ioc.providers.modules.discord.access import DiscordAccessProvider
 from bootstrap.ioc.providers.modules.discord.application.use_cases import (
     DiscordUseCasesProvider,
 )
+from bootstrap.ioc.providers.modules.discord.delivery.events import (
+    DiscordEventsProvider,
+)
 from bootstrap.ioc.providers.modules.discord.infra.queries import (
     DiscordQueriesProvider,
 )
@@ -58,7 +61,7 @@ from modules.discord.application.use_cases.voice import (
     VoiceCm,
     VoiceUc,
 )
-from modules.discord.infra.sdk.client import Bot
+from modules.discord.delivery.api.v1.events.gateway import Bot
 from modules.discord.infra.sdk.history import DiscordHistory
 
 start = datetime(2019, 1, 1, 18, tzinfo=UTC)
@@ -111,6 +114,7 @@ async def _exercise(
         DiscordAccessProvider(),
         DiscordUseCasesProvider(),
         DiscordQueriesProvider(),
+        DiscordEventsProvider(),
         DiscordSdkProvider(),
         IntelligenceProvider(),
         SyntheticAccessProvider(),

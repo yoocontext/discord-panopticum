@@ -45,7 +45,7 @@ from modules.discord.application.interfaces.queries.history import (
 )
 from modules.discord.application.services.projection import Projection
 from modules.discord.application.services.schedule import Schedule
-from modules.discord.infra.sdk.client import Bot
+from modules.discord.delivery.api.v1.events.gateway import Bot
 from modules.discord.infra.sdk.history import DiscordHistory
 
 from .history import (

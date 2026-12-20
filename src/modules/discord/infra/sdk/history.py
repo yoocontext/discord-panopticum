@@ -3,12 +3,14 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import datetime
 from math import isfinite
+from typing import Protocol
 
 import discord
 from aiohttp import ClientError
 
 from modules.discord.application.contracts.history import (
     Channel,
+    Message,
     Page,
 )
 from modules.discord.application.contracts.sources import Source
@@ -18,8 +20,6 @@ from modules.discord.application.interfaces.history import (
     UnavailableError,
 )
 from modules.discord.application.interfaces.history_access import HistoryGrants
-from modules.discord.infra.sdk.client import Bot
-from modules.discord.infra.sdk.messages import snapshot
 
 type Feed = (
     discord.TextChannel
@@ -70,15 +70,38 @@ async def allowed(
     return True
 
 
+class MessageMapper(Protocol):
+    def __call__(
+        self,
+        *,
+        item: discord.Message,
+        content: bool,
+    ) -> Message | None: ...
+
+
 @dataclass(kw_only=True)
 class DiscordHistory:
-    client: Bot
+    client: discord.Client
+    snapshot: MessageMapper
+
+    async def member_count(
+        self,
+        *,
+        guild_id: int,
+    ) -> int | None:
+        with translate_errors():
+            guild = await self.client.fetch_guild(
+                guild_id,
+                with_counts=True,
+            )
+
+        return guild.approximate_member_count
 
     def status(self) -> Connection:
         latency = self.client.latency
 
         return Connection(
-            ready=(self.client.connected and self.client.is_ready()),
+            ready=self.client.is_ready(),
             latency=latency if isfinite(latency) else None,
             intents=self.client.intents.value,
             content=self.client.intents.message_content,
@@ -117,11 +140,7 @@ class DiscordHistory:
     ) -> Channel:
         guild = self.client.get_guild(source.guild_id)
 
-        if (
-            not (self.client.connected and self.client.is_ready())
-            or guild is None
-            or guild.unavailable
-        ):
+        if not self.client.is_ready() or guild is None or guild.unavailable:
             raise UnavailableError(reason="offline")
 
         with translate_errors():
@@ -207,7 +226,7 @@ class DiscordHistory:
                 msg
                 for m in items
                 if (
-                    msg := snapshot(
+                    msg := self.snapshot(
                         item=m,
                         content=self.client.intents.message_content,
                     )
@@ -235,7 +254,7 @@ class DiscordHistory:
 
                 raise
 
-        message = snapshot(
+        message = self.snapshot(
             item=item,
             content=self.client.intents.message_content,
         )

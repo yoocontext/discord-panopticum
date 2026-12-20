@@ -9,7 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 
 from bootstrap.ioc.container import create_container
 from modules.discord.application.interfaces.history import UnavailableError
-from modules.discord.infra.sdk.client import Bot
+from modules.discord.delivery.api.v1.events.gateway import Bot
 from modules.discord.infra.sdk.history import DiscordHistory
 from modules.intelligence.application.api import (
     ContextCm,

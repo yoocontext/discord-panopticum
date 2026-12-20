@@ -8,6 +8,9 @@ from bootstrap.ioc.providers.modules.discord.access import DiscordAccessProvider
 from bootstrap.ioc.providers.modules.discord.application.use_cases import (
     DiscordUseCasesProvider,
 )
+from bootstrap.ioc.providers.modules.discord.delivery.events import (
+    DiscordEventsProvider,
+)
 from bootstrap.ioc.providers.modules.discord.infra.queries import (
     DiscordQueriesProvider,
 )
@@ -25,6 +28,7 @@ def create_container() -> AsyncContainer:
         DiscordAccessProvider(),
         DiscordUseCasesProvider(),
         DiscordQueriesProvider(),
+        DiscordEventsProvider(),
         DiscordSdkProvider(),
         IntelligenceProvider(),
     )

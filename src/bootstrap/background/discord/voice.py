@@ -10,39 +10,17 @@ from datetime import (
 )
 
 import discord
-from dishka import AsyncContainer
 
 from modules.discord.application.contracts.history import Channel
-from modules.discord.application.contracts.voice import Frame
-from modules.discord.application.interfaces.history import (
-    IHistory,
-    UnavailableError,
-)
-from modules.discord.application.use_cases.voice import (
-    VoiceCm,
-    VoiceUc,
-)
-from modules.discord.infra.sdk.client import Bot
-from modules.discord.infra.sdk.history import translate_errors
-
-
-@dataclass(kw_only=True)
-class VoiceSink:
-    container: AsyncContainer
-
-    async def __call__(
-        self,
-        frame: Frame,
-    ) -> None:
-        async with self.container() as request:
-            use_case = await request.get(VoiceUc)
-            await use_case.act(command=VoiceCm(frame=frame))
+from modules.discord.application.interfaces.history import UnavailableError
+from modules.discord.delivery.api.v1.events.gateway import Bot
+from modules.discord.infra.sdk.history import DiscordHistory
 
 
 @dataclass(kw_only=True)
 class VoiceScheduler:
     client: Bot
-    history: IHistory
+    history: DiscordHistory
     interval: float
     idle: float
     measured: dict[int, date] = field(default_factory=dict[int, date])
@@ -138,16 +116,13 @@ class VoiceScheduler:
                     reader_id=reader,
                 )
 
-                with translate_errors():
-                    snapshot = await self.client.fetch_guild(
-                        guild.id, with_counts=True
-                    )
+                total = await self.history.member_count(guild_id=guild.id)
 
             except UnavailableError:
                 continue
 
             self.measured[guild.id] = today
 
-            return snapshot.approximate_member_count
+            return total
 
         return None

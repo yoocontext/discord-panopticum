@@ -21,7 +21,7 @@ from modules.discord.application.api import (
     Source,
 )
 from modules.discord.application.interfaces.history_access import IHistoryAccess
-from modules.discord.infra.sdk.client import Bot
+from modules.discord.delivery.api.v1.events.gateway import Bot
 
 from .history import (
     Message,
@@ -191,12 +191,17 @@ async def _private_thread(
         monkeypatch.setattr(
             client, "fetch_channel", AsyncMock(return_value=thread)
         )
-        monkeypatch.setattr(client, "is_ready", Mock(return_value=True))
+        monkeypatch.setattr(discord.Client, "is_ready", Mock(return_value=True))
         await client.on_ready()
 
         async with container() as request:
             access = await request.get(ReadableSourcesUc)
             command = ReadableSourcesCm()
+
+            await client.on_disconnect()
+            assert not (await access.act(command=command)).sources
+
+            await client.on_resumed()
             assert (await access.act(command=command)).sources == {
                 private_thread
             }
