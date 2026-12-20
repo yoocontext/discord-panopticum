@@ -77,14 +77,22 @@ class Topics:
     session: AsyncSession
 
     async def match(
-        self, *, build: int, limit: int, neighbors: int, threshold: float
+        self,
+        *,
+        build: int,
+        limit: int,
+        neighbors: int,
+        threshold: float,
     ) -> int:
         rows = await self.session.execute(
             text("""
             SELECT id,old_topic FROM intelligence.topic_queue
             WHERE build=:build ORDER BY id LIMIT :limit FOR UPDATE
         """),
-            dict(build=build, limit=limit),
+            dict(
+                build=build,
+                limit=limit,
+            ),
         )
         batch = rows.all()
 
@@ -107,7 +115,10 @@ class Topics:
                 DELETE FROM intelligence.topic_queue
                 WHERE build=:build AND id=ANY(CAST(:ids AS bigint[]))
             """),
-                dict(build=build, ids=[r[0] for r in batch]),
+                dict(
+                    build=build,
+                    ids=[r[0] for r in batch],
+                ),
             )
 
         return len(batch)

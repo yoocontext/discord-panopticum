@@ -3,7 +3,10 @@ from sqlalchemy import RowMapping
 from modules.intelligence.application.services.turns import Line
 
 
-def line(*, row: RowMapping) -> Line:
+def line(
+    *,
+    row: RowMapping,
+) -> Line:
     return Line(
         id=row["message_id"],
         author=row["author_id"],

@@ -4,6 +4,7 @@ from datetime import (
     UTC,
     datetime,
 )
+from typing import Any
 from unittest.mock import AsyncMock, Mock
 
 import pytest
@@ -101,6 +102,8 @@ async def seed_year(
             INSERT INTO discord.guild VALUES (10,'test',1);
             INSERT INTO discord.channel(channel_id,guild_id,kind)
                 VALUES (11,10,0),(12,10,0);
+            INSERT INTO discord.member(guild_id,user_id,nick) VALUES (10,1,
+                'pilot');
             INSERT INTO discord.channel_sync
                 (channel_id,since_id,state,verified_at)
                 VALUES (11,1,2,now());
@@ -288,10 +291,13 @@ async def _publication(
                 == 1
             )
 
-        await _samples(container=container, engine=engine)
+        await _samples(
+            container=container,
+            engine=engine,
+        )
         history = AsyncMock()
         monkeypatch.setattr(DiscordHistory, "page", history)
-        await _overview(container=container)
+        topic = await _overview(container=container)
         history.assert_not_awaited()
 
         await _changes(
@@ -299,9 +305,17 @@ async def _publication(
             engine=engine,
         )
 
-        await _midnight(container=container, engine=engine)
+        await _midnight(
+            container=container,
+            engine=engine,
+        )
 
-        await _long_excerpt(container=container, engine=engine)
+        monkeypatch.setenv("ANALYTICS__BATCH", "1")
+        await _single_day_batches(engine=engine)
+        await _long_excerpt(
+            container=container,
+            engine=engine,
+        )
         other = sources - public
         new_grants = HistoryGrants(
             bot=sources,
@@ -326,6 +340,12 @@ async def _publication(
             )
             assert data["items"][0]["build_id"] is None
             assert data["items"][0]["embeddings"]["indexed"] == 0
+            denied = await handler.call(
+                name="topic_details",
+                arguments=_arguments(topic=topic),
+            )
+            assert denied["items"][0]["build_id"] is None
+            assert "excerpts" not in denied["items"][0]
 
     finally:
         await container.close()
@@ -408,7 +428,7 @@ async def _changes(
 async def _overview(
     *,
     container: AsyncContainer,
-) -> None:
+) -> str:
     async with container() as request:
         handler = await request.get(Handlers)
         data = await handler.call(
@@ -445,6 +465,20 @@ async def _overview(
         )
         annual, edge, month = data["items"]
         assert not data["messages"]
+        assert annual["topics"] == "ready"
+        assert annual["turns"] == 96
+        first, second = annual["top_topics"]
+        assert first["turns_by_bucket"] == [4] * 12
+        assert first["share"] == 0.5
+        assert first["authors"] == 4
+        assert second["turns_by_bucket"][4:7] == [0, 0, 0]
+        assert edge["turns"] == 2
+        assert edge["top_topics"][0]["discussions"] == 0
+        assert month["turns"] == 9
+        await _details(
+            handler=handler,
+            topic=first["topic_id"],
+        )
         assert annual["totals"] == dict(
             messages=96,
             authors=4,
@@ -474,8 +508,14 @@ async def _overview(
         assert month["totals"]["messages"] == 9
         assert [x["messages"] for x in month["timeline"]] == [8, 1]
 
+        return str(first["topic_id"])
 
-async def _midnight(*, container: AsyncContainer, engine: AsyncEngine) -> None:
+
+async def _midnight(
+    *,
+    container: AsyncContainer,
+    engine: AsyncEngine,
+) -> None:
     async with engine.begin() as conn:
         await conn.execute(
             text("""
@@ -533,7 +573,11 @@ async def _midnight(*, container: AsyncContainer, engine: AsyncEngine) -> None:
                 )
 
 
-async def _samples(*, container: AsyncContainer, engine: AsyncEngine) -> None:
+async def _samples(
+    *,
+    container: AsyncContainer,
+    engine: AsyncEngine,
+) -> None:
     async with engine.connect() as conn:
         result = await conn.execute(
             text("""
@@ -554,21 +598,32 @@ async def _samples(*, container: AsyncContainer, engine: AsyncEngine) -> None:
             bucket="month",
         )
         quotes = await store.sample(
-            build=build, topic=topic, window=window, seed=10
+            build=build,
+            topic=topic,
+            window=window,
+            seed=10,
         )
         assert len(quotes) == 12
         assert len({q.discussion for q in quotes}) == 3
         assert all(q.channel == 11 and q.content for q in quotes)
         assert quotes == await store.sample(
-            build=build, topic=topic, window=window, seed=10
+            build=build,
+            topic=topic,
+            window=window,
+            seed=10,
         )
         assert quotes != await store.sample(
-            build=build, topic=topic, window=window, seed=11
+            build=build,
+            topic=topic,
+            window=window,
+            seed=11,
         )
 
 
 async def _long_excerpt(
-    *, container: AsyncContainer, engine: AsyncEngine
+    *,
+    container: AsyncContainer,
+    engine: AsyncEngine,
 ) -> None:
     async with engine.begin() as conn:
         await conn.execute(
@@ -606,7 +661,10 @@ async def _long_excerpt(
     async with container() as request:
         store = await request.get(IExcerpts)
         quotes = await store.sample(
-            build=build, topic=topic, window=window, seed=10
+            build=build,
+            topic=topic,
+            window=window,
+            seed=10,
         )
         assert len(quotes) == 10
         assert sum(q.focal for q in quotes) == 2
@@ -625,5 +683,107 @@ async def _long_excerpt(
     async with container() as request:
         store = await request.get(IExcerpts)
         assert not await store.sample(
-            build=build, topic=topic, window=window, seed=10
+            build=build,
+            topic=topic,
+            window=window,
+            seed=10,
         )
+
+
+def _arguments(
+    *,
+    topic: str,
+) -> dict[str, Any]:
+    return dict(
+        items=[
+            dict(
+                key="topic",
+                guild_id="10",
+                topic_id=topic,
+                seed=41,
+                period=dict(
+                    start="2025-01-01T00:00:00Z",
+                    end="2026-01-01T00:00:00Z",
+                ),
+            )
+        ]
+    )
+
+
+async def _details(
+    *,
+    handler: Handlers,
+    topic: str,
+) -> None:
+    data = await handler.call(
+        name="topic_details",
+        arguments=_arguments(topic=topic),
+    )
+    item = data["items"][0]
+    assert item["topic"]["topic_id"] == topic
+    assert item["channels"] == ["11"]
+    assert item["seed"] == 41
+    assert len(item["excerpts"]) == 3
+
+    for group in item["excerpts"]:
+        assert len(group["turns"]) == 4
+        assert group["turns"][0]["author_name"] == "pilot"
+
+        for turn in group["turns"]:
+            message = turn["messages"][0]
+            assert message["content"].startswith("обсуждаем новую модель")
+            assert message["jump_url"].endswith(message["message_id"])
+
+    small = replace(handler, budget=5000)
+    limited = await small.call(
+        name="topic_details",
+        arguments=_arguments(topic=topic),
+    )
+    fewer = limited["items"][0]
+    assert fewer["limited"]
+    assert 0 < len(fewer["excerpts"]) < 3
+    assert all(t["messages"] for t in fewer["excerpts"][0]["turns"])
+
+
+async def _single_day_batches(
+    *,
+    engine: AsyncEngine,
+) -> None:
+    async with engine.begin() as conn:
+        before = (
+            await conn.execute(
+                text("""
+            SELECT message_id,turn_id,discussion,parent,reason
+            FROM intelligence.turn_line WHERE day>='2025-12-31'
+            ORDER BY message_id
+        """)
+            )
+        ).all()
+        await conn.execute(
+            text("""
+            UPDATE discord.message SET content=content
+            WHERE message_id>=intelligence.day_id('2025-12-31')
+        """)
+        )
+
+    container = create_container()
+
+    try:
+        for expected in [1, 1, 0]:
+            async with container() as request:
+                job = await request.get(BuildUc)
+                result = await job.act(command=BuildCm(guild_id=10))
+                assert result.processed == expected
+
+        async with engine.connect() as conn:
+            after = await conn.execute(
+                text("""
+                SELECT message_id,turn_id,discussion,parent,reason
+                FROM intelligence.turn_line WHERE day>='2025-12-31'
+                ORDER BY message_id
+            """)
+            )
+            assert after.all() == before
+
+    finally:
+        await container.close()

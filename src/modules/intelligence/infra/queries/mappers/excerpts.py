@@ -3,7 +3,10 @@ from sqlalchemy import RowMapping
 from modules.intelligence.application.contracts.excerpts import Quote
 
 
-def quote(*, row: RowMapping) -> Quote:
+def quote(
+    *,
+    row: RowMapping,
+) -> Quote:
     return Quote(
         discussion=row["discussion"],
         channel=row["channel_id"],

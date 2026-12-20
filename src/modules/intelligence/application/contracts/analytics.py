@@ -14,7 +14,11 @@ from modules.discord.application.api import (
 )
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
+@dataclass(
+    frozen=True,
+    slots=True,
+    kw_only=True,
+)
 class Publication:
     guild_id: int
     sources: frozenset[Source]
@@ -33,7 +37,11 @@ class Publication:
         return ids
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
+@dataclass(
+    frozen=True,
+    slots=True,
+    kw_only=True,
+)
 class AnalyticsPolicy:
     sources: frozenset[Source]
     days: int
@@ -53,7 +61,11 @@ class AnalyticsPolicy:
         )
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
+@dataclass(
+    frozen=True,
+    slots=True,
+    kw_only=True,
+)
 class CoverageDay:
     day: date
     built: int
@@ -65,7 +77,11 @@ class CoverageDay:
     failed: int
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
+@dataclass(
+    frozen=True,
+    slots=True,
+    kw_only=True,
+)
 class Activity:
     bucket: date | None
     messages: int
@@ -76,7 +92,11 @@ class Activity:
     failed: int
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
+@dataclass(
+    frozen=True,
+    slots=True,
+    kw_only=True,
+)
 class Overview:
     period: Period
     bucket: Literal["day", "month"]
@@ -111,3 +131,27 @@ def boundary(
     millis = -(-delta // timedelta(milliseconds=1))
 
     return millis << 22
+
+
+@dataclass(
+    frozen=True,
+    slots=True,
+    kw_only=True,
+)
+class TopicRank:
+    topic: int | None
+    kind: str | None
+    turns: int
+    discussions: int
+    authors: int
+    active_days: int
+    channels: list[int]
+    peak: date
+    volume: dict[str, int]
+
+
+def day_start(
+    *,
+    day: date,
+) -> int:
+    return boundary(at=datetime.combine(day, time.min, tzinfo=UTC))

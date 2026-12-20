@@ -208,6 +208,15 @@ class AnalyticsStatus(Item):
     guild_id: Id
 
 
-class ServerOverview(AnalyticsStatus):
+class TopicWindow(AnalyticsStatus):
     period: Window
     bucket: Literal["month", "day"] = "month"
+
+
+class ServerOverview(TopicWindow):
+    limit: int = Field(default=10, ge=1, le=20)
+
+
+class TopicDetails(TopicWindow):
+    topic_id: Id
+    seed: int | None = Field(default=None, ge=0, le=2**53 - 1)

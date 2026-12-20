@@ -12,9 +12,11 @@ from modules.intelligence.application.contracts.analytics import (
     CoverageDay,
     Overview,
     Publication,
+    TopicRank,
     boundary,
 )
 from modules.intelligence.infra.queries.mappers import analytics as mapper
+from modules.intelligence.infra.queries.ranking import ranking_sql
 
 partial_days = """
     UNION ALL
@@ -113,6 +115,21 @@ class Analytics:
             text("""
             DELETE FROM intelligence.analytics_day
             WHERE build=:build AND day<:first
+        """),
+            dict(
+                build=build,
+                first=first,
+            ),
+        )
+
+        # a retained discussion may have started before the new window
+        await self.session.execute(
+            text("""
+            UPDATE intelligence.analytics_day d SET pending=true
+            WHERE build=:build AND day=:first AND EXISTS (
+                SELECT FROM intelligence.turn_line t
+                WHERE t.build=d.build AND t.channel_id=d.channel_id
+                AND t.day=d.day AND t.discussion<intelligence.day_id(:first))
         """),
             dict(
                 build=build,
@@ -286,3 +303,45 @@ class Analytics:
         )
 
         return [mapper.activity(row=row) for row in rows.mappings()]
+
+    async def ready(
+        self,
+        *,
+        build: int,
+    ) -> bool:
+        return bool(
+            await self.session.scalar(
+                text("""
+            SELECT NOT EXISTS (SELECT FROM intelligence.analytics_day
+                WHERE build=:build AND (built_at IS NULL OR pending))
+            AND NOT EXISTS (SELECT FROM intelligence.topic_queue WHERE
+                build=:build)
+        """),
+                dict(build=build),
+            )
+        )
+
+    async def ranking(
+        self,
+        *,
+        build: int,
+        window: Overview,
+        topic: int | None,
+        limit: int,
+    ) -> list[TopicRank]:
+        rows = await self.session.execute(
+            text(ranking_sql),
+            dict(
+                build=build,
+                topic=topic,
+                limit=limit,
+                first=window.first,
+                last=window.last,
+                unit=window.bucket,
+                edges=window.edges,
+                lo=boundary(at=window.period.start),
+                hi=boundary(at=window.period.end),
+            ),
+        )
+
+        return [mapper.rank(row=row) for row in rows.mappings()]

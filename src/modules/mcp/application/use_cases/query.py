@@ -37,6 +37,7 @@ from modules.mcp.application.contracts.items import (
     Similar,
     Stats,
     SyncStatus,
+    TopicDetails,
 )
 from modules.mcp.application.use_cases.mappers import (
     analytics,
@@ -135,7 +136,7 @@ class QueryUc(BaseUc[QueryCm, QueryRs]):
         item = command.item
         limit = command.limit
 
-        if isinstance(item, ServerOverview):
+        if isinstance(item, (ServerOverview, TopicDetails)):
             window = Overview(
                 period=item.period.period(),
                 bucket=item.bucket,
@@ -144,8 +145,18 @@ class QueryUc(BaseUc[QueryCm, QueryRs]):
                 command=AnalyticsCm(
                     guild_id=int(item.guild_id),
                     window=window,
+                    topic=int(item.topic_id)
+                    if isinstance(item, TopicDetails)
+                    else None,
+                    seed=item.seed if isinstance(item, TopicDetails) else None,
+                    limit=item.limit if isinstance(item, ServerOverview) else 1,
                 ),
             )
+
+            if isinstance(item, TopicDetails):
+                return analytics.details(
+                    result=report, window=window, topic=item.topic_id
+                )
 
             return analytics.overview(
                 result=report,

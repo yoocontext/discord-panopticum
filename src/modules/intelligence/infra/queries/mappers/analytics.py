@@ -3,6 +3,7 @@ from sqlalchemy import RowMapping
 from modules.intelligence.application.contracts.analytics import (
     Activity,
     CoverageDay,
+    TopicRank,
 )
 
 
@@ -34,4 +35,21 @@ def activity(
         texts=int(row.texts),
         indexed=int(row.indexed),
         failed=int(row.failed),
+    )
+
+
+def rank(
+    *,
+    row: RowMapping,
+) -> TopicRank:
+    return TopicRank(
+        topic=row.topic,
+        kind=row.kind,
+        turns=int(row.turns),
+        discussions=row.discussions,
+        authors=row.authors,
+        active_days=row.days,
+        channels=row.channels,
+        peak=row.peak,
+        volume=row.volume,
     )

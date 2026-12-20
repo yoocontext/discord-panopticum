@@ -9,6 +9,7 @@ from modules.intelligence.application.contracts.analytics import (
     CoverageDay,
     Overview,
     Publication,
+    TopicRank,
 )
 
 
@@ -59,3 +60,18 @@ class IAnalytics(Protocol):
         build: int,
         window: Overview,
     ) -> list[Activity]: ...
+
+    async def ready(
+        self,
+        *,
+        build: int,
+    ) -> bool: ...
+
+    async def ranking(
+        self,
+        *,
+        build: int,
+        window: Overview,
+        topic: int | None,
+        limit: int,
+    ) -> list[TopicRank]: ...

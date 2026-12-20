@@ -7,7 +7,7 @@ from modules.discord.application.api import ReadableSourcesCm, ReadableSourcesUc
 from modules.intelligence.application.contracts.analytics import (
     AnalyticsPolicy,
     Publication,
-    boundary,
+    day_start,
 )
 from modules.intelligence.application.contracts.embedding import Profile
 from modules.intelligence.application.interfaces.queries.analytics import (
@@ -22,12 +22,20 @@ from seedwork.application.result import BaseRs
 from seedwork.application.use_case import BaseUc
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
+@dataclass(
+    frozen=True,
+    slots=True,
+    kw_only=True,
+)
 class BuildCm(BaseCm):
     guild_id: int
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
+@dataclass(
+    frozen=True,
+    slots=True,
+    kw_only=True,
+)
 class BuildRs(BaseRs):
     processed: int
     rebuilt: int = 0
@@ -83,6 +91,27 @@ class BuildUc(BaseUc[BuildCm, BuildRs]):
                 limit=self._policy.batch,
             )
 
+        rebuilt = await self._rebuild_discussions(build=build)
+
+        async with self._session.begin():
+            await self._queries.snapshot_for_write()
+            matched = await self._topics.match(
+                build=build,
+                limit=self._policy.batch,
+                neighbors=self._policy.neighbors,
+                threshold=self._policy.topic_similarity,
+            )
+
+        return BuildRs(
+            processed=count,
+            rebuilt=rebuilt + matched,
+        )
+
+    async def _rebuild_discussions(
+        self,
+        *,
+        build: int,
+    ) -> int:
         rebuilt = 0
 
         for _ in range(self._policy.batch):
@@ -95,21 +124,20 @@ class BuildUc(BaseUc[BuildCm, BuildRs]):
 
                 channel, day = item
                 lines = await self._turns.lines(
-                    build=build, channel=channel, day=day
+                    build=build,
+                    channel=channel,
+                    day=day,
                 )
-                join_lines(lines=lines, pause_ms=self._policy.turn_ms)
-                discuss(lines=lines, policy=self._policy)
-                start = boundary(
-                    at=now.replace(
-                        year=day.year,
-                        month=day.month,
-                        day=day.day,
-                        hour=0,
-                        minute=0,
-                        second=0,
-                        microsecond=0,
-                    )
+                join_lines(
+                    lines=lines,
+                    pause_ms=self._policy.turn_ms,
                 )
+                discuss(
+                    lines=lines,
+                    policy=self._policy,
+                )
+                start = day_start(day=day)
+
                 await self._turns.save(
                     build=build,
                     channel=channel,
@@ -118,13 +146,4 @@ class BuildUc(BaseUc[BuildCm, BuildRs]):
                 )
                 rebuilt += 1
 
-        async with self._session.begin():
-            await self._queries.snapshot_for_write()
-            matched = await self._topics.match(
-                build=build,
-                limit=self._policy.batch,
-                neighbors=self._policy.neighbors,
-                threshold=self._policy.topic_similarity,
-            )
-
-        return BuildRs(processed=count, rebuilt=rebuilt + matched)
+        return rebuilt

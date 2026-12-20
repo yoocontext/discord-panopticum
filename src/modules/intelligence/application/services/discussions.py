@@ -6,13 +6,24 @@ from modules.intelligence.application.services.geometry import similarity
 from modules.intelligence.application.services.turns import Line
 
 
-def words(*, line: Line) -> set[str]:
+def words(
+    *,
+    line: Line,
+) -> set[str]:
     return set(re.findall(r"[^\W\d_]{3,}", (line.content or "").casefold()))
 
 
-def evidence(*, left: Line, right: Line, policy: AnalyticsPolicy) -> str | None:
+def evidence(
+    *,
+    left: Line,
+    right: Line,
+    policy: AnalyticsPolicy,
+) -> str | None:
     if left.vector and right.vector:
-        score = similarity(left=left.vector, right=right.vector)
+        score = similarity(
+            left=left.vector,
+            right=right.vector,
+        )
 
         if score >= policy.discussion_similarity:
             return "semantic"
@@ -31,7 +42,11 @@ def evidence(*, left: Line, right: Line, policy: AnalyticsPolicy) -> str | None:
     return None
 
 
-def discuss(*, lines: list[Line], policy: AnalyticsPolicy) -> None:
+def discuss(
+    *,
+    lines: list[Line],
+    policy: AnalyticsPolicy,
+) -> None:
     seen: dict[int, Line] = {}
     recent: deque[Line] = deque(maxlen=policy.neighbors)
     previous: Line | None = None
@@ -94,7 +109,11 @@ def link(
         if (line.id >> 22) - (candidate.id >> 22) > policy.discussion_ms:
             break
 
-        reason = evidence(left=candidate, right=line, policy=policy)
+        reason = evidence(
+            left=candidate,
+            right=line,
+            policy=policy,
+        )
 
         if reason:
             line.discussion = candidate.discussion

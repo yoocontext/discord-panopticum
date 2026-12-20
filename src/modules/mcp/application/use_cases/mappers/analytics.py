@@ -8,7 +8,10 @@ from modules.intelligence.application.api import (
     Activity,
     AnalyticsRs,
     Overview,
+    Quote,
+    TopicRank,
 )
+from modules.mcp.application.use_cases.mappers.output import stamp
 
 
 def ranges(
@@ -79,7 +82,9 @@ def status(
             if latest
             else None,
         ),
-        topics="not_implemented",
+        topics="ready"
+        if result.ready
+        else ("building" if result.enabled else "paused"),
     )
 
 
@@ -119,8 +124,138 @@ def overview(
         data.update(
             totals=counts(row=totals),
             timeline=[
-                dict(date=str(row.bucket), **counts(row=row)) for row in series
+                dict(
+                    date=str(row.bucket),
+                    **counts(row=row),
+                )
+                for row in series
             ],
         )
 
+        if result.ready:
+            dates = [str(row.bucket) for row in series]
+            total = result.ranking[0] if result.ranking else None
+            data.update(
+                turns=total.turns if total else 0,
+                turns_by_bucket=[
+                    total.volume.get(day, 0) if total else 0 for day in dates
+                ],
+                top_topics=[
+                    topic_summary(
+                        rank=rank,
+                        total=total,
+                        dates=dates,
+                    )
+                    for rank in result.ranking[1:]
+                ]
+                if total
+                else [],
+            )
+
     return data
+
+
+def topic_summary(
+    *,
+    rank: TopicRank,
+    total: TopicRank,
+    dates: list[str],
+) -> dict[str, Any]:
+    return dict(
+        topic_id=str(rank.topic),
+        kind=rank.kind,
+        status="unlabelled",
+        turns=rank.turns,
+        discussions=rank.discussions,
+        authors=rank.authors,
+        active_days=rank.active_days,
+        peak_day=str(rank.peak),
+        share=round(rank.turns / total.turns, 6),
+        turns_by_bucket=[rank.volume.get(day, 0) for day in dates],
+        share_by_bucket=[
+            round(rank.volume.get(day, 0) / total.volume[day], 6)
+            if total.volume.get(day)
+            else None
+            for day in dates
+        ],
+    )
+
+
+def details(
+    *,
+    result: AnalyticsRs,
+    window: Overview,
+    topic: str,
+) -> dict[str, Any]:
+    data = overview(
+        result=result,
+        window=window,
+    )
+    data["topic_id"] = topic
+
+    if not result.activity or not result.ready:
+        return data
+
+    topics = data.pop("top_topics")
+
+    if not topics:
+        data["state"] = "topic_unavailable"
+        return data
+
+    data.update(
+        topic=topics[0],
+        channels=[str(c) for c in result.ranking[1].channels],
+        seed=result.seed,
+        excerpts=excerpts(
+            quotes=result.quotes,
+            guild=result.publication.guild_id,
+        ),
+    )
+
+    return data
+
+
+def excerpts(
+    *,
+    quotes: list[Quote],
+    guild: int,
+) -> list[dict[str, Any]]:
+    discussions: dict[int, dict[str, Any]] = {}
+    turns: dict[int, dict[str, Any]] = {}
+
+    for quote in quotes:
+        channel = quote.channel
+        link = f"https://discord.com/channels/{guild}/{channel}/{quote.message}"
+        group = discussions.setdefault(
+            quote.discussion,
+            dict(
+                discussion_id=str(quote.discussion),
+                channel_id=str(channel),
+                turns=[],
+            ),
+        )
+
+        if quote.turn not in turns:
+            turn = dict(
+                turn_id=str(quote.turn),
+                author_id=str(quote.author),
+                author_name=quote.name,
+                jump_url=link,
+                focal=quote.focal,
+                oversized=quote.content is None,
+            )
+            turns[quote.turn] = turn
+            group["turns"].append(turn)
+
+        if quote.content is not None:
+            turns[quote.turn].setdefault("messages", []).append(
+                dict(
+                    message_id=str(quote.message),
+                    created_at=stamp(mid=quote.message),
+                    reply_to_id=str(quote.reply) if quote.reply else None,
+                    jump_url=link,
+                    content=quote.content,
+                )
+            )
+
+    return list(discussions.values())

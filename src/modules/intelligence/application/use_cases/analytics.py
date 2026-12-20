@@ -1,3 +1,4 @@
+import secrets
 from dataclasses import dataclass
 from datetime import (
     UTC,
@@ -17,23 +18,39 @@ from modules.intelligence.application.contracts.analytics import (
     CoverageDay,
     Overview,
     Publication,
+    TopicRank,
 )
 from modules.intelligence.application.contracts.embedding import Profile
+from modules.intelligence.application.contracts.excerpts import Quote
 from modules.intelligence.application.interfaces.queries.analytics import (
     IAnalytics,
+)
+from modules.intelligence.application.interfaces.queries.excerpts import (
+    IExcerpts,
 )
 from seedwork.application.command import BaseCm
 from seedwork.application.result import BaseRs
 from seedwork.application.use_case import BaseUc
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
+@dataclass(
+    frozen=True,
+    slots=True,
+    kw_only=True,
+)
 class AnalyticsCm(BaseCm):
     guild_id: int
     window: Overview | None = None
+    topic: int | None = None
+    seed: int | None = None
+    limit: int = 10
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
+@dataclass(
+    frozen=True,
+    slots=True,
+    kw_only=True,
+)
 class AnalyticsRs(BaseRs):
     publication: Publication
     build: int | None
@@ -44,10 +61,15 @@ class AnalyticsRs(BaseRs):
     enabled: bool
     activity: list[Activity]
     outside: bool
+    ready: bool
+    ranking: list[TopicRank]
+    quotes: list[Quote]
+    seed: int | None
 
 
 @dataclass(kw_only=True)
 class AnalyticsUc(BaseUc[AnalyticsCm, AnalyticsRs]):
+    _excerpts: IExcerpts
     _access: ReadableSourcesUc
     _policy: AnalyticsPolicy
     _profile: Profile
@@ -83,6 +105,10 @@ class AnalyticsUc(BaseUc[AnalyticsCm, AnalyticsRs]):
         outside = False
         activity: list[Activity] = []
 
+        ranking: list[TopicRank] = []
+        quotes: list[Quote] = []
+        seed = command.seed
+
         if window:
             outside = window.first < first or window.last > last
             first = max(window.first, first)
@@ -93,6 +119,7 @@ class AnalyticsUc(BaseUc[AnalyticsCm, AnalyticsRs]):
         async with self._session.begin():
             await self._queries.snapshot()
             build = await self._queries.find(publication=publication)
+            ready = build is not None and await self._queries.ready(build=build)
             days = (
                 await self._queries.coverage(
                     build=build,
@@ -115,7 +142,30 @@ class AnalyticsUc(BaseUc[AnalyticsCm, AnalyticsRs]):
                     window=window,
                 )
 
+                if ready:
+                    ranking = await self._queries.ranking(
+                        build=build,
+                        window=window,
+                        topic=command.topic,
+                        limit=command.limit,
+                    )
+
+                    if command.topic is not None and len(ranking) > 1:
+                        if seed is None:
+                            seed = secrets.randbits(53)
+
+                        quotes = await self._excerpts.sample(
+                            build=build,
+                            topic=command.topic,
+                            window=window,
+                            seed=seed,
+                        )
+
         return AnalyticsRs(
+            ready=ready,
+            ranking=ranking,
+            quotes=quotes,
+            seed=seed,
             publication=publication,
             build=build,
             days=days,

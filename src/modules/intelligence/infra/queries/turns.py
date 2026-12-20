@@ -12,7 +12,11 @@ from modules.intelligence.infra.queries.mappers import turns as mapper
 class Turns:
     session: AsyncSession
 
-    async def next_day(self, *, build: int) -> tuple[int, date] | None:
+    async def next_day(
+        self,
+        *,
+        build: int,
+    ) -> tuple[int, date] | None:
         row = (
             await self.session.execute(
                 text("""
@@ -26,7 +30,13 @@ class Turns:
 
         return (row[0], row[1]) if row else None
 
-    async def lines(self, *, build: int, channel: int, day: date) -> list[Line]:
+    async def lines(
+        self,
+        *,
+        build: int,
+        channel: int,
+        day: date,
+    ) -> list[Line]:
         rows = await self.session.execute(
             text("""
             WITH source AS (
@@ -59,7 +69,11 @@ class Turns:
                 AND g.from_at<=s.stamp) segment
             FROM source s ORDER BY message_id
         """),
-            dict(build=build, channel=channel, day=day),
+            dict(
+                build=build,
+                channel=channel,
+                day=day,
+            ),
         )
 
         return [mapper.line(row=row) for row in rows.mappings()]
@@ -72,7 +86,11 @@ class Turns:
         day: date,
         lines: list[Line],
     ) -> None:
-        params = dict(build=build, channel=channel, day=day)
+        params = dict(
+            build=build,
+            channel=channel,
+            day=day,
+        )
         old = await self.session.execute(
             text("""
             SELECT message_id,turn_id,discussion FROM intelligence.turn_line
@@ -124,5 +142,8 @@ class Turns:
                         t.day=d.day
                     AND :changed)))
         """),
-            dict(**params, changed=changed),
+            dict(
+                **params,
+                changed=changed,
+            ),
         )

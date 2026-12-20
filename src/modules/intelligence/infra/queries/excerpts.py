@@ -63,7 +63,12 @@ class Excerpts:
     budget: int
 
     async def sample(
-        self, *, build: int, topic: int, window: Overview, seed: int
+        self,
+        *,
+        build: int,
+        topic: int,
+        window: Overview,
+        seed: int,
     ) -> list[Quote]:
         rows = await self.session.execute(
             text(sample_sql),

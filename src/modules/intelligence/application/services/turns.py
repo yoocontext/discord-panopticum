@@ -15,7 +15,11 @@ class Line:
     reason: str | None = None
 
 
-def join_lines(*, lines: list[Line], pause_ms: int) -> None:
+def join_lines(
+    *,
+    lines: list[Line],
+    pause_ms: int,
+) -> None:
     previous: Line | None = None
 
     for line in lines:
