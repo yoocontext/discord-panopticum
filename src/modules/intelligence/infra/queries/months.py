@@ -6,6 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from modules.intelligence.application.contracts.analytics import TopicEvidence
 from modules.intelligence.application.contracts.evolution import TopicMonth
+from modules.intelligence.infra.queries import direction_history as history
 from modules.intelligence.infra.queries.directions import evidence
 from modules.intelligence.infra.queries.lineage import alerts, links
 from modules.intelligence.infra.queries.mappers import months as mapper
@@ -182,6 +183,25 @@ class Months:
         version: str,
         membership: dict[int, int],
     ) -> None:
+        params = dict(
+            build=build,
+            topics=list(membership),
+            directions=list(membership.values()),
+        )
+        groups = (
+            await self.session.execute(text(history.resolve), params)
+        ).all()
+        identities = {r.local_id: r.id for r in groups}
+
+        await self.session.execute(
+            text(history.review),
+            dict(
+                build=build,
+                ids=list(identities.values()),
+                flags=[r.ambiguous for r in groups],
+            ),
+        )
+
         await self.session.execute(
             text(
                 "DELETE FROM intelligence.direction_member WHERE build=:build"
@@ -199,13 +219,15 @@ class Months:
                 dict(
                     build=build,
                     topics=list(membership),
-                    directions=list(membership.values()),
+                    directions=[identities[x] for x in membership.values()],
                 ),
             )
 
         await self.session.execute(
             text("""
-            UPDATE intelligence.analytics_build SET direction_version=:version
+            UPDATE intelligence.analytics_build SET direction_version=:version,
+                direction_revision=direction_revision+1,
+                    direction_published_at=now()
             WHERE id=:build
         """),
             dict(
