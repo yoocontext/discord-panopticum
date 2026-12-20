@@ -125,7 +125,6 @@ class DiscordHistory:
                 guild = self._guild(guild_id=guild_id)
 
                 with translate_errors():
-                    channels = {c.id: c for c in await guild.fetch_channels()}
                     bot = await guild.fetch_member(guild.me.id)
                     reader = await guild.fetch_member(reader_id)
 
@@ -136,7 +135,7 @@ class DiscordHistory:
                 try:
                     await self._readable_feed(
                         source=source,
-                        channel=channels.get(source.channel_id),
+                        channel=guild.get_channel(source.channel_id),
                         bot=bot,
                         reader=reader,
                     )
@@ -172,7 +171,6 @@ class DiscordHistory:
         reader: discord.Member,
     ) -> Feed:
         with translate_errors():
-            # guild channel listings exclude threads
             feed = channel or await self.client.fetch_channel(source.channel_id)
 
             if (
