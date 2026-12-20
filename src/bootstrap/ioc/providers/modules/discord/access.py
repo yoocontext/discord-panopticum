@@ -9,20 +9,12 @@ from modules.discord.application.contracts.sources import (
     ReadingScope,
     Source,
 )
-from modules.discord.application.interfaces.history_access import IHistoryAccess
 from modules.discord.application.use_cases.readable_sources import (
     ReadableSourcesUc,
 )
-from modules.discord.infra.disconnected import DisconnectedHistoryAccess
 
 
 class DiscordAccessProvider(Provider):
-    history_access = provide(
-        DisconnectedHistoryAccess,
-        provides=IHistoryAccess,
-        scope=Scope.APP,
-    )
-
     readable_sources = provide(
         ReadableSourcesUc,
         scope=Scope.REQUEST,

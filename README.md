@@ -19,7 +19,10 @@ just app
 
 Only PostgreSQL starts in Docker. The example uses loopback port 55432.
 The process logs the pgvector version and waits for Ctrl+C or SIGTERM.
-Step 1A needs no Discord token or model weights. Run `just pg-down` to
+Discord is disabled by default. See [Discord settings](docs/discord.md#доступ-к-истории)
+before enabling the client. The sync test creates and drops its own temporary
+database on the same PostgreSQL instance and needs CREATEDB privileges.
+The local Compose role has these privileges. Run `just pg-down` to
 stop PostgreSQL and keep its volume.
 
 For a containerized process use `just app-docker` in place of `just app`.

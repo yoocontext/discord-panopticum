@@ -1,0 +1,248 @@
+import asyncio
+import logging
+from collections.abc import (
+    Callable,
+    Coroutine,
+)
+
+import discord
+
+from modules.discord.application.api import (
+    ObserveCm,
+    Source,
+)
+from modules.discord.application.contracts.sources import ReadingScope
+from modules.discord.application.interfaces.history import IConnectionEvents
+from modules.discord.infra.sdk.messages import snapshot
+
+logger = logging.getLogger(__name__)
+
+
+class Bot(discord.Client):
+    def __init__(
+        self,
+        *,
+        scope: ReadingScope,
+        schedule: IConnectionEvents,
+        observe: Callable[[ObserveCm], Coroutine[object, object, None]],
+        content: bool,
+        timeout: float,
+    ) -> None:
+        super().__init__(
+            intents=discord.Intents(
+                guilds=True,
+                guild_messages=True,
+                message_content=content,
+            ),
+            member_cache_flags=discord.MemberCacheFlags.none(),
+            chunk_guilds_at_startup=False,
+            max_messages=None,
+            max_ratelimit_timeout=timeout,
+        )
+
+        self.scope = scope
+        self.schedule = schedule
+        self.observe = observe
+        self.connected = False
+        self.interrupted = False
+        self.pending: set[asyncio.Task[None]] = set()
+
+    async def on_ready(self) -> None:
+        self.schedule.invalidate(lost=self.interrupted)
+        self.interrupted = False
+        self.connected = True
+
+        logger.info(
+            "Discord ready, %d configured sources", len(self.scope.sources)
+        )
+
+    async def on_disconnect(self) -> None:
+        self.connected = False
+        self.interrupted = True
+        self.schedule.invalidate()
+
+    async def on_resumed(self) -> None:
+        self.connected = True
+        self.interrupted = False
+        self.schedule.invalidate()
+
+    async def on_guild_remove(
+        self,
+        guild: discord.Guild,
+    ) -> None:
+        self.schedule.removed.add(guild.id)
+        self.schedule.invalidate()
+
+    async def on_guild_join(
+        self,
+        guild: discord.Guild,
+    ) -> None:
+        self.schedule.removed.discard(guild.id)
+        self.schedule.invalidate()
+
+    async def on_guild_available(
+        self,
+        guild: discord.Guild,
+    ) -> None:
+        self.schedule.invalidate()
+
+    async def on_guild_unavailable(
+        self,
+        guild: discord.Guild,
+    ) -> None:
+        self.schedule.invalidate(lost=True)
+
+    async def on_guild_channel_create(
+        self,
+        channel: discord.abc.GuildChannel,
+    ) -> None:
+        self.schedule.invalidate()
+
+    async def on_thread_join(
+        self,
+        thread: discord.Thread,
+    ) -> None:
+        self.schedule.invalidate()
+
+    async def on_thread_create(
+        self,
+        thread: discord.Thread,
+    ) -> None:
+        self.schedule.invalidate()
+
+    async def on_guild_channel_update(
+        self,
+        before: discord.abc.GuildChannel,
+        after: discord.abc.GuildChannel,
+    ) -> None:
+        self.schedule.invalidate()
+
+    async def on_thread_update(
+        self,
+        before: discord.Thread,
+        after: discord.Thread,
+    ) -> None:
+        self.schedule.invalidate()
+
+    async def on_message(
+        self,
+        message: discord.Message,
+    ) -> None:
+        if message.guild is None:
+            return
+
+        source = Source(
+            guild_id=message.guild.id,
+            channel_id=message.channel.id,
+        )
+
+        if source not in self.scope.sources:
+            return
+
+        item = snapshot(
+            item=message,
+            content=self.intents.message_content,
+        )
+
+        if item:
+            await self._send(
+                command=ObserveCm(
+                    source=source,
+                    message=item,
+                )
+            )
+
+    async def on_raw_message_edit(
+        self,
+        payload: discord.RawMessageUpdateEvent,
+    ) -> None:
+        if payload.guild_id is None:
+            return
+
+        if not {"content", "attachments", "edited_timestamp"}.intersection(
+            payload.data,
+        ):
+            return
+
+        await self._send(
+            command=ObserveCm(
+                source=Source(
+                    guild_id=payload.guild_id,
+                    channel_id=payload.channel_id,
+                ),
+                refresh_id=payload.message_id,
+            )
+        )
+
+    async def on_raw_message_delete(
+        self,
+        payload: discord.RawMessageDeleteEvent,
+    ) -> None:
+        if payload.guild_id is not None:
+            await self._send(
+                command=ObserveCm(
+                    source=Source(
+                        guild_id=payload.guild_id,
+                        channel_id=payload.channel_id,
+                    ),
+                    deleted=frozenset({payload.message_id}),
+                )
+            )
+
+    async def on_raw_bulk_message_delete(
+        self,
+        payload: discord.RawBulkMessageDeleteEvent,
+    ) -> None:
+        if payload.guild_id is not None:
+            await self._send(
+                command=ObserveCm(
+                    source=Source(
+                        guild_id=payload.guild_id,
+                        channel_id=payload.channel_id,
+                    ),
+                    deleted=frozenset(payload.message_ids),
+                )
+            )
+
+    async def on_guild_channel_pins_update(
+        self,
+        channel: discord.abc.GuildChannel | discord.Thread,
+        last_pin: object,
+    ) -> None:
+        await self._send(
+            command=ObserveCm(
+                source=Source(
+                    guild_id=channel.guild.id,
+                    channel_id=channel.id,
+                ),
+                pins=True,
+            )
+        )
+
+    async def _send(
+        self,
+        *,
+        command: ObserveCm,
+    ) -> None:
+        if command.source not in self.scope.sources or self.is_closed():
+            return
+
+        task = asyncio.create_task(self.observe(command))
+        self.pending.add(task)
+
+        try:
+            await task
+
+        finally:
+            self.pending.discard(task)
+
+    async def on_error(
+        self,
+        event_method: str,
+        *args: object,
+        **kwargs: object,
+    ) -> None:
+        self.schedule.invalidate(lost=True)
+        logger.error(
+            "Discord handler failed (%s), resync pending", event_method
+        )

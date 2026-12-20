@@ -8,9 +8,50 @@ from dishka import AsyncContainer
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from bootstrap.background.discord.history_scheduler import HistoryScheduler
 from bootstrap.ioc.container import create_container
+from bootstrap.settings import Settings
 
 logger = logging.getLogger(__name__)
+
+
+@asynccontextmanager
+async def discord_runtime(
+    *,
+    container: AsyncContainer,
+) -> AsyncGenerator[None]:
+    config = (await container.get(Settings)).discord
+
+    if not config.enabled:
+        yield
+
+        return
+
+    if not config.token or not config.reader_id or not config.retention_days:
+        raise RuntimeError("Discord requires token, reader and retention days")
+
+    scheduler = await container.get(HistoryScheduler)
+    client = scheduler.client
+
+    async with asyncio.TaskGroup() as tasks:
+        gateway = tasks.create_task(
+            scheduler.connect(token=config.token.get_secret_value()),
+        )
+
+        worker = tasks.create_task(scheduler.run())
+
+        try:
+            yield
+
+        finally:
+            worker.cancel()
+            await client.close()
+            gateway.cancel()
+
+            for task in client.pending:
+                task.cancel()
+
+            await asyncio.gather(*client.pending, return_exceptions=True)
 
 
 @asynccontextmanager
@@ -32,7 +73,8 @@ async def lifespan() -> AsyncGenerator[AsyncContainer]:
 
         logger.info("PostgreSQL ready, pgvector %s", version)
 
-        yield container
+        async with discord_runtime(container=container):
+            yield container
 
     finally:
         await container.close()

@@ -1,5 +1,10 @@
 import asyncio
+from unittest.mock import (
+    AsyncMock,
+    Mock,
+)
 
+import discord
 import pytest
 from dishka import make_async_container
 from ioc.discord_access import (
@@ -16,6 +21,7 @@ from modules.discord.application.api import (
     Source,
 )
 from modules.discord.application.interfaces.history_access import IHistoryAccess
+from modules.discord.infra.sdk.client import Bot
 
 from .history import (
     Message,
@@ -127,6 +133,75 @@ async def _check_disconnected() -> None:
         async with container() as request:
             uc = await request.get(ReadableSourcesUc)
             assert not (await uc.act(command=ReadableSourcesCm())).sources
+
+    finally:
+        await container.close()
+
+
+def test_private_thread_requires_both_members(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("DISCORD__READER_ID", "101")
+    monkeypatch.setenv("DISCORD__SOURCES", '{"10":[13]}')
+    asyncio.run(_private_thread(monkeypatch=monkeypatch))
+
+
+async def _private_thread(
+    *,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    container = create_container()
+
+    try:
+        client = await container.get(Bot)
+        guild = Mock(
+            id=10,
+            unavailable=False,
+            me=Mock(id=99),
+        )
+        guild.fetch_member = AsyncMock(
+            side_effect=[Mock(id=i) for i in (99, 101, 99, 101, 99)]
+        )
+
+        thread = Mock(
+            spec=discord.Thread,
+            guild=guild,
+            parent=None,
+            parent_id=11,
+            type=discord.ChannelType.private_thread,
+        )
+
+        thread.permissions_for.return_value = discord.Permissions(
+            view_channel=True,
+            read_message_history=True,
+        )
+
+        thread.is_private.return_value = True
+        thread.fetch_member = AsyncMock(
+            side_effect=[
+                Mock(),
+                Mock(),
+                Mock(),
+                discord.ClientException(),
+                discord.ClientException(),
+            ],
+        )
+
+        monkeypatch.setattr(client, "get_guild", Mock(return_value=guild))
+        monkeypatch.setattr(
+            client, "fetch_channel", AsyncMock(return_value=thread)
+        )
+        monkeypatch.setattr(client, "is_ready", Mock(return_value=True))
+        await client.on_ready()
+
+        async with container() as request:
+            access = await request.get(ReadableSourcesUc)
+            command = ReadableSourcesCm()
+            assert (await access.act(command=command)).sources == {
+                private_thread
+            }
+            assert not (await access.act(command=command)).sources
+            assert not (await access.act(command=command)).sources
 
     finally:
         await container.close()

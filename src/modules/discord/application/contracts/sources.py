@@ -6,6 +6,10 @@ class Source:
     guild_id: int
     channel_id: int
 
+    def __post_init__(self) -> None:
+        if not (0 < self.guild_id < 2**63 and 0 < self.channel_id < 2**63):
+            raise ValueError("Source IDs outside positive bigint range")
+
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ReadingScope:

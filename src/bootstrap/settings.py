@@ -1,6 +1,9 @@
 from pydantic import (
+    AliasChoices,
     Field,
+    PositiveFloat,
     PositiveInt,
+    SecretStr,
 )
 from pydantic_settings import (
     BaseSettings,
@@ -73,9 +76,21 @@ class DiscordSettings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=".dev.env",
         env_prefix="DISCORD__",
+        populate_by_name=True,
         extra="ignore",
     )
 
+    enabled: bool = False
+    token: SecretStr | None = Field(
+        default=None,
+        validation_alias=AliasChoices("DISCORD__TOKEN", "DS__BOT_TOKEN"),
+    )
+    retention_days: PositiveInt | None = None
+    idle_seconds: PositiveFloat = 2
+    check_seconds: PositiveFloat = 60
+    max_retry: PositiveFloat = 300
+    rate_limit_timeout: float = Field(default=60, ge=30)
+    message_content: bool = True
     reader_id: PositiveInt | None = None
     sources: dict[PositiveInt, frozenset[PositiveInt]] = Field(
         default_factory=dict[int, frozenset[int]],

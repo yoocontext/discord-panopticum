@@ -1,5 +1,6 @@
 import asyncio
 
+import pytest
 from pgvector.sqlalchemy import VECTOR
 from sqlalchemy import (
     literal,
@@ -13,7 +14,10 @@ from sqlalchemy.ext.asyncio import (
 from bootstrap.main import lifespan
 
 
-def test_vector_roundtrip_across_request_scopes() -> None:
+def test_vector_roundtrip_across_request_scopes(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("DISCORD__ENABLED", "false")
     asyncio.run(_check_session_scope())
 
 
