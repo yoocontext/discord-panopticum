@@ -21,6 +21,7 @@ from modules.discord.application.interfaces.history_access import HistoryGrants
 from modules.discord.infra.sdk.history import DiscordHistory
 from modules.intelligence.application.api import BuildCm, BuildUc
 from modules.intelligence.application.contracts.analytics import Publication
+from modules.intelligence.application.contracts.embedding import Profile
 from modules.intelligence.application.contracts.selection import Point
 from modules.intelligence.application.interfaces.queries.analytics import (
     IAnalytics,
@@ -147,6 +148,21 @@ async def _publication(
         engine = await container.get(AsyncEngine)
         assert engine.url.database == database
         await seed_year(engine=engine)
+        profile = await container.get(Profile)
+
+        async with engine.begin() as conn:
+            await conn.execute(
+                text("""
+                INSERT INTO intelligence.embedding
+                    (channel_id,message_id,version,profile,embedding)
+                SELECT channel_id,message_id,
+                    sha256(convert_to(content,'UTF8')),:profile,
+                    array_fill(1::real,ARRAY[768])::vector
+                FROM discord.message WHERE author_id=1
+            """),
+                dict(profile=profile.text_key),
+            )
+
         sources = frozenset(p.record.source for p in year())
         scope = Publication(
             guild_id=10,
@@ -180,6 +196,26 @@ async def _publication(
                 job = await request.get(BuildUc)
                 result = await job.act(command=BuildCm(guild_id=10))
                 assert result.processed == expected
+
+        async with engine.connect() as conn:
+            row = (
+                await conn.execute(
+                    text("""
+                SELECT sum(messages),sum(texts),sum(indexed),
+                    (sum(vector_sum)::real[])[1]
+                FROM intelligence.activity
+            """)
+                )
+            ).one()
+            assert tuple(row) == (96, 96, 33, 33)
+            coverage = await conn.execute(
+                text("""
+                SELECT synced,gap FROM intelligence.day_coverage
+                WHERE day BETWEEN '2025-02-02' AND '2025-02-03'
+                ORDER BY day
+            """)
+            )
+            assert coverage.all() == [(True, True), (True, False)]
 
     finally:
         await container.close()

@@ -110,6 +110,23 @@ class Analytics:
                 WHERE build=:build AND built_at IS NULL
                 ORDER BY day DESC,channel_id LIMIT :limit
                 FOR UPDATE SKIP LOCKED
+            ), saved AS (
+                INSERT INTO intelligence.activity
+                SELECT b.build,b.channel_id,b.day,f.author_id,
+                    count(*), count(*) FILTER (WHERE f.has_text),
+                    count(f.embedding) FILTER (WHERE f.profile=v.profile),
+                    count(f.failure) FILTER (WHERE f.profile=v.profile),
+                    sum(f.embedding) FILTER (WHERE f.profile=v.profile)
+                FROM batch b
+                JOIN intelligence.analytics_build v ON v.id=b.build
+                CROSS JOIN LATERAL (
+                    SELECT * FROM intelligence.text_fact
+                    WHERE channel_id=b.channel_id
+                      AND message_id>=intelligence.day_id(b.day)
+                      AND message_id<intelligence.day_id(b.day+1)
+                    OFFSET 0
+                ) f
+                GROUP BY b.build,b.channel_id,b.day,f.author_id
             )
             UPDATE intelligence.analytics_day d SET built_at=:at
             FROM batch b WHERE (d.build,d.channel_id,d.day)=
