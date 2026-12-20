@@ -19,6 +19,10 @@ from modules.intelligence.application.contracts.embedding import (
     SemanticUnavailableError,
 )
 from modules.intelligence.application.contracts.excerpts import Quote
+from modules.intelligence.application.contracts.review import (
+    Review,
+    StaleCursorError,
+)
 from modules.intelligence.application.contracts.selection import Selection
 from modules.intelligence.application.use_cases.analytics import (
     AnalyticsCm,
@@ -39,6 +43,11 @@ from modules.intelligence.application.use_cases.index import (
     IndexRs,
     IndexUc,
 )
+from modules.intelligence.application.use_cases.label import (
+    LabelCm,
+    LabelRs,
+    LabelUc,
+)
 from modules.intelligence.application.use_cases.search import (
     Material,
     SearchCm,
@@ -53,6 +62,11 @@ from modules.intelligence.application.use_cases.selection import (
 )
 
 __all__ = [
+    "Review",
+    "StaleCursorError",
+    "LabelCm",
+    "LabelRs",
+    "LabelUc",
     "Activity",
     "TopicRank",
     "Quote",

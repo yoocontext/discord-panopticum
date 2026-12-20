@@ -34,18 +34,21 @@ from modules.intelligence.application.interfaces.queries.embeddings import (
 from modules.intelligence.application.interfaces.queries.excerpts import (
     IExcerpts,
 )
+from modules.intelligence.application.interfaces.queries.review import IReview
 from modules.intelligence.application.interfaces.queries.selection import (
     ISelectionQueries,
 )
 from modules.intelligence.application.interfaces.queries.topics import ITopics
 from modules.intelligence.application.interfaces.queries.turns import ITurns
 from modules.intelligence.application.services.snapshots import Snapshots
+from modules.intelligence.application.use_cases.label import Editor, LabelUc
 from modules.intelligence.application.use_cases.selection import SelectionUc
 from modules.intelligence.infra.embedding.gemma import Gemma
 from modules.intelligence.infra.embedding.media import Decoder
 from modules.intelligence.infra.queries.analytics import Analytics
 from modules.intelligence.infra.queries.embeddings import Embeddings
 from modules.intelligence.infra.queries.excerpts import Excerpts
+from modules.intelligence.infra.queries.review import ReviewQueries
 from modules.intelligence.infra.queries.selection import SelectionQueries
 from modules.intelligence.infra.queries.topics import Topics
 from modules.intelligence.infra.queries.turns import Turns
@@ -55,6 +58,17 @@ class IntelligenceProvider(Provider):
     scope = Scope.REQUEST
     analytics = provide(Analytics, provides=IAnalytics)
     report = provide(AnalyticsUc)
+    review = provide(ReviewQueries, provides=IReview)
+    label = provide(LabelUc)
+
+    @provide(scope=Scope.APP)
+    def editor(self, settings: Settings) -> Editor:
+        return Editor(
+            reader=settings.discord.reader_id
+            if settings.mcp.edit_topics
+            else None
+        )
+
     build = provide(BuildUc)
     topics = provide(Topics, provides=ITopics)
     turns = provide(Turns, provides=ITurns)

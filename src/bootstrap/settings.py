@@ -140,6 +140,7 @@ class EmbeddingSettings(BaseSettings):
 
 
 class McpSettings(BaseSettings):
+    edit_topics: bool = False
     model_config = SettingsConfigDict(
         env_file=".dev.env",
         env_prefix="MCP__",

@@ -43,6 +43,9 @@ def rank(
     row: RowMapping,
 ) -> TopicRank:
     return TopicRank(
+        status=row.status,
+        title=row.title,
+        revision=row.revision,
         topic=row.topic,
         kind=row.kind,
         turns=int(row.turns),

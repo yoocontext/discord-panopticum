@@ -164,7 +164,9 @@ def topic_summary(
     return dict(
         topic_id=str(rank.topic),
         kind=rank.kind,
-        status="unlabelled",
+        status=rank.status,
+        title=rank.title,
+        revision=rank.revision,
         turns=rank.turns,
         discussions=rank.discussions,
         authors=rank.authors,
@@ -259,3 +261,46 @@ def excerpts(
             )
 
     return list(discussions.values())
+
+
+def review(
+    *,
+    result: AnalyticsRs,
+    topic: str | None,
+) -> dict[str, Any]:
+    state = status(result=result)
+
+    if result.outside:
+        return dict(state="outside_window")
+
+    if (
+        not result.ready
+        or state["activity"]["built_channel_days"]
+        != state["activity"]["expected_channel_days"]
+    ):
+        return dict(state="building" if result.enabled else "paused")
+
+    if topic and not result.cards:
+        return dict(state="topic_unavailable")
+
+    cards = [
+        dict(
+            topic_id=str(card.candidate.topic),
+            revision=card.candidate.revision,
+            discussions=card.candidate.discussions,
+            authors=card.candidate.authors,
+            excerpts=excerpts(
+                quotes=card.quotes,
+                guild=result.publication.guild_id,
+            ),
+            _next=card.next_cursor,
+            _continuations=card.continuations,
+        )
+        for card in result.cards
+    ]
+
+    return dict(
+        state="ready",
+        remaining=result.cards[0].candidate.remaining if cards else 0,
+        cards=cards,
+    )

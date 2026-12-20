@@ -22,12 +22,19 @@ from modules.intelligence.application.contracts.analytics import (
 )
 from modules.intelligence.application.contracts.embedding import Profile
 from modules.intelligence.application.contracts.excerpts import Quote
+from modules.intelligence.application.contracts.review import (
+    Card,
+    Cursor,
+    Review,
+    StaleCursorError,
+)
 from modules.intelligence.application.interfaces.queries.analytics import (
     IAnalytics,
 )
 from modules.intelligence.application.interfaces.queries.excerpts import (
     IExcerpts,
 )
+from modules.intelligence.application.interfaces.queries.review import IReview
 from seedwork.application.command import BaseCm
 from seedwork.application.result import BaseRs
 from seedwork.application.use_case import BaseUc
@@ -44,6 +51,7 @@ class AnalyticsCm(BaseCm):
     topic: int | None = None
     seed: int | None = None
     limit: int = 10
+    review: Review | None = None
 
 
 @dataclass(
@@ -52,6 +60,7 @@ class AnalyticsCm(BaseCm):
     kw_only=True,
 )
 class AnalyticsRs(BaseRs):
+    cards: list[Card]
     publication: Publication
     build: int | None
     days: list[CoverageDay]
@@ -69,6 +78,7 @@ class AnalyticsRs(BaseRs):
 
 @dataclass(kw_only=True)
 class AnalyticsUc(BaseUc[AnalyticsCm, AnalyticsRs]):
+    _review: IReview
     _excerpts: IExcerpts
     _access: ReadableSourcesUc
     _policy: AnalyticsPolicy
@@ -107,6 +117,7 @@ class AnalyticsUc(BaseUc[AnalyticsCm, AnalyticsRs]):
 
         ranking: list[TopicRank] = []
         quotes: list[Quote] = []
+        cards: list[Card] = []
         seed = command.seed
 
         if window:
@@ -137,12 +148,22 @@ class AnalyticsUc(BaseUc[AnalyticsCm, AnalyticsRs]):
                 and len(days) == expected
                 and all(d.built == len(grants.sources) for d in days)
             ):
-                activity = await self._queries.activity(
-                    build=build,
-                    window=window,
-                )
+                if command.review and ready:
+                    cards = await self._cards(
+                        build=build,
+                        window=window,
+                        review=command.review,
+                        topic=command.topic,
+                        limit=command.limit,
+                    )
 
-                if ready:
+                if not command.review:
+                    activity = await self._queries.activity(
+                        build=build,
+                        window=window,
+                    )
+
+                if ready and not command.review:
                     ranking = await self._queries.ranking(
                         build=build,
                         window=window,
@@ -161,7 +182,11 @@ class AnalyticsUc(BaseUc[AnalyticsCm, AnalyticsRs]):
                             seed=seed,
                         )
 
+        if command.review and command.review.sample_cursor and not cards:
+            raise StaleCursorError
+
         return AnalyticsRs(
+            cards=cards,
             ready=ready,
             ranking=ranking,
             quotes=quotes,
@@ -178,3 +203,76 @@ class AnalyticsUc(BaseUc[AnalyticsCm, AnalyticsRs]):
             if self._profile.enabled
             else 0,
         )
+
+    async def _cards(
+        self,
+        *,
+        build: int,
+        window: Overview,
+        review: Review,
+        topic: int | None,
+        limit: int,
+    ) -> list[Card]:
+        queue = Cursor(
+            build=build,
+            window=window,
+            scope=f"queue:{review.status}",
+        )
+        after = queue.decode(value=review.cursor) if review.cursor else None
+        candidates = await self._review.queue(
+            build=build,
+            window=window,
+            status=review.status,
+            topic=topic,
+            after=after,
+            limit=limit + 1,
+        )
+        cards: list[Card] = []
+
+        for index, candidate in enumerate(candidates[:limit]):
+            sample = Cursor(
+                build=build,
+                window=window,
+                scope=f"sample:{candidate.topic}:{candidate.revision}",
+            )
+            seed, skipped = (
+                sample.decode(value=review.sample_cursor)
+                if review.sample_cursor
+                else (secrets.randbits(53), 0)
+            )
+            quotes, total = await self._excerpts.page(
+                build=build,
+                window=window,
+                topic=candidate.topic,
+                seed=seed,
+                skipped=skipped,
+            )
+            turns = len({q.turn for q in quotes})
+            continuations = [
+                sample.encode(
+                    first=seed,
+                    second=n,
+                )
+                if n < total
+                else None
+                for n in range(skipped + 1, skipped + turns + 1)
+            ]
+            following = (
+                queue.encode(
+                    first=candidate.authors,
+                    second=candidate.topic,
+                )
+                if index + 1 < len(candidates)
+                else None
+            )
+
+            cards.append(
+                Card(
+                    candidate=candidate,
+                    quotes=quotes,
+                    next_cursor=following,
+                    continuations=continuations,
+                )
+            )
+
+        return cards

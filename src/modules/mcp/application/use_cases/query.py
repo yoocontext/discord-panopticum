@@ -15,8 +15,11 @@ from modules.intelligence.application.api import (
     AnalyticsUc,
     ContextCm,
     ContextUc,
+    LabelCm,
+    LabelUc,
     Material,
     Overview,
+    Review,
     SearchCm,
     SearchUc,
     SelectionUc,
@@ -28,9 +31,11 @@ from modules.mcp.application.contracts.items import (
     Compare,
     Context,
     Item,
+    LabelTopic,
     Page,
     Periods,
     Read,
+    ReviewTopics,
     Search,
     Select,
     ServerOverview,
@@ -81,6 +86,7 @@ class QueryRs(BaseRs):
 
 @dataclass(kw_only=True)
 class QueryUc(BaseUc[QueryCm, QueryRs]):
+    _label: LabelUc
     _analytics: AnalyticsUc
     _search: SearchUc
     _context: ContextUc
@@ -111,6 +117,30 @@ class QueryUc(BaseUc[QueryCm, QueryRs]):
         *,
         command: QueryCm,
     ) -> QueryRs:
+        item = command.item
+
+        if isinstance(item, LabelTopic):
+            decision = await self._label.act(
+                command=LabelCm(
+                    guild_id=int(item.guild_id),
+                    topic=int(item.topic_id),
+                    expected=item.expected_revision,
+                    action=item.action,
+                    title=item.title,
+                )
+            )
+
+            if decision.revision is None:
+                return QueryRs(data=dict(error="stale_revision"))
+
+            return QueryRs(
+                data=dict(
+                    topic_id=item.topic_id,
+                    revision=decision.revision,
+                    status=decision.status,
+                )
+            )
+
         access = ReadableSourcesCm(sources=self._client.sources)
         sources = (await self._access.act(command=access)).sources
 
@@ -136,32 +166,11 @@ class QueryUc(BaseUc[QueryCm, QueryRs]):
         item = command.item
         limit = command.limit
 
+        if isinstance(item, ReviewTopics):
+            return await self._review(item=item)
+
         if isinstance(item, (ServerOverview, TopicDetails)):
-            window = Overview(
-                period=item.period.period(),
-                bucket=item.bucket,
-            )
-            report = await self._analytics.act(
-                command=AnalyticsCm(
-                    guild_id=int(item.guild_id),
-                    window=window,
-                    topic=int(item.topic_id)
-                    if isinstance(item, TopicDetails)
-                    else None,
-                    seed=item.seed if isinstance(item, TopicDetails) else None,
-                    limit=item.limit if isinstance(item, ServerOverview) else 1,
-                ),
-            )
-
-            if isinstance(item, TopicDetails):
-                return analytics.details(
-                    result=report, window=window, topic=item.topic_id
-                )
-
-            return analytics.overview(
-                result=report,
-                window=window,
-            )
+            return await self._topics(item=item)
 
         if isinstance(item, AnalyticsStatus):
             report = await self._analytics.act(
@@ -367,3 +376,66 @@ class QueryUc(BaseUc[QueryCm, QueryRs]):
             )
 
         return data
+
+    async def _review(
+        self,
+        *,
+        item: ReviewTopics,
+    ) -> Data:
+        if (item.topic_id and item.cursor) or (
+            item.sample_cursor and not item.topic_id
+        ):
+            raise ValueError
+
+        report = await self._analytics.act(
+            command=AnalyticsCm(
+                guild_id=int(item.guild_id),
+                window=Overview(
+                    period=item.period.period(),
+                    bucket="month",
+                ),
+                topic=int(item.topic_id) if item.topic_id else None,
+                limit=item.limit,
+                review=Review(
+                    status=item.status,
+                    cursor=item.cursor,
+                    sample_cursor=item.sample_cursor,
+                ),
+            )
+        )
+
+        return analytics.review(
+            result=report,
+            topic=item.topic_id,
+        )
+
+    async def _topics(
+        self,
+        *,
+        item: ServerOverview | TopicDetails,
+    ) -> Data:
+        window = Overview(
+            period=item.period.period(),
+            bucket=item.bucket,
+        )
+        report = await self._analytics.act(
+            command=AnalyticsCm(
+                guild_id=int(item.guild_id),
+                window=window,
+                topic=int(item.topic_id)
+                if isinstance(item, TopicDetails)
+                else None,
+                seed=item.seed if isinstance(item, TopicDetails) else None,
+                limit=item.limit if isinstance(item, ServerOverview) else 1,
+            ),
+        )
+
+        if isinstance(item, TopicDetails):
+            return analytics.details(
+                result=report, window=window, topic=item.topic_id
+            )
+
+        return analytics.overview(
+            result=report,
+            window=window,
+        )

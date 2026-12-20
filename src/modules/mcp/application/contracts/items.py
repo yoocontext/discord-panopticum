@@ -220,3 +220,33 @@ class ServerOverview(TopicWindow):
 class TopicDetails(TopicWindow):
     topic_id: Id
     seed: int | None = Field(default=None, ge=0, le=2**53 - 1)
+
+
+class ReviewTopics(AnalyticsStatus):
+    period: Window
+    limit: int = Field(
+        default=3,
+        ge=1,
+        le=10,
+    )
+    status: Literal["unlabelled", "deferred", "mixed", "labelled"] = (
+        "unlabelled"
+    )
+    cursor: Ref | None = None
+    topic_id: Id | None = None
+    sample_cursor: Ref | None = None
+
+
+class LabelTopic(AnalyticsStatus):
+    topic_id: Id
+    expected_revision: int = Field(
+        ge=1,
+        lt=2**63,
+    )
+    action: Literal["label", "mixed", "defer"]
+    title: str | None = Field(
+        default=None,
+        min_length=1,
+        max_length=120,
+        pattern=r"^[^\x00-\x1f]+$",
+    )

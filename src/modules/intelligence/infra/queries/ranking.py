@@ -42,11 +42,12 @@ ranking_sql = """
         FROM daily ORDER BY topic,turns DESC,day
     )
     SELECT s.topic,s.volume,s.turns,t.discussions,t.authors,t.days,t.channels,
-        p.day peak,k.kind
+        p.day peak,k.kind,r.status,r.title,r.revision
     FROM series s JOIN top t USING(topic) JOIN peaks p USING(topic)
     JOIN intelligence.topic k ON k.build=:build AND k.topic=s.topic
+    JOIN intelligence.topic_review r ON r.build=:build AND r.topic=s.topic
     UNION ALL
-    SELECT NULL,volume,turns,0,0,0,ARRAY[]::bigint[],:first,NULL
+    SELECT NULL,volume,turns,0,0,0,ARRAY[]::bigint[],:first,NULL,NULL,NULL,NULL
     FROM series WHERE topic IS NULL
     ORDER BY turns DESC,topic NULLS FIRST
 """

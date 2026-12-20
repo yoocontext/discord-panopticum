@@ -38,7 +38,7 @@ from modules.intelligence.application.interfaces.queries.excerpts import (
 from modules.intelligence.application.services.geometry import clusters
 from modules.intelligence.application.use_cases import analytics as reporting
 from modules.intelligence.application.use_cases import build as worker
-from modules.mcp.delivery.api.v1.http.handlers import Handlers
+from modules.mcp.delivery.api.v1.http.handlers import Handlers, definitions
 
 
 def year() -> list[Point]:
@@ -298,6 +298,11 @@ async def _publication(
         history = AsyncMock()
         monkeypatch.setattr(DiscordHistory, "page", history)
         topic = await _overview(container=container)
+        await _review(
+            container=container,
+            monkeypatch=monkeypatch,
+            engine=engine,
+        )
         history.assert_not_awaited()
 
         await _changes(
@@ -672,6 +677,43 @@ async def _long_excerpt(
         assert numbers == list(range(numbers[0], numbers[0] + 10))
         assert numbers[0] % 2 == 0
 
+    async with container() as request:
+        handler = replace(await request.get(Handlers), budget=2400)
+        item: dict[str, Any] = dict(
+            key="long",
+            guild_id="10",
+            topic_id=str(topic),
+            period=dict(
+                start=window.period.start.isoformat(),
+                end=window.period.end.isoformat(),
+            ),
+        )
+        seen: set[str] = set()
+
+        for _ in range(20):
+            page = await handler.call(
+                name="list_topics_for_review",
+                arguments=dict(items=[item]),
+            )
+            card = page["items"][0]["cards"][0]
+            (group,) = card["excerpts"]
+
+            for turn in group["turns"]:
+                assert len(turn["messages"]) == 2
+                assert turn["turn_id"] not in seen
+                seen.add(turn["turn_id"])
+
+            if not card["has_more"]:
+                assert card["sample_cursor"] is None
+                break
+
+            item["sample_cursor"] = card["sample_cursor"]
+
+        else:
+            pytest.fail("sample cursor never exhausted")
+
+        assert len(seen) == 20
+
     async with engine.begin() as conn:
         await conn.execute(
             text("""
@@ -787,3 +829,225 @@ async def _single_day_batches(
 
     finally:
         await container.close()
+
+
+async def _review(
+    *,
+    container: AsyncContainer,
+    monkeypatch: pytest.MonkeyPatch,
+    engine: AsyncEngine,
+) -> None:
+    listing = "list_topics_for_review"
+    write = "label_topics"
+    period = _arguments(topic="1")["items"][0]["period"]
+    base = dict(
+        key="queue",
+        guild_id="10",
+        period=period,
+        limit=1,
+    )
+    args = dict(items=[base])
+
+    async with container() as request:
+        handler = await request.get(Handlers)
+        page = (
+            await handler.call(
+                name=listing,
+                arguments=args,
+            )
+        )["items"][0]
+        assert page["remaining"] == 2
+        first = page["cards"][0]
+        assert len(first["excerpts"]) == 3
+        assert "title" not in first
+        follow = dict(
+            items=[
+                dict(
+                    base,
+                    topic_id=first["topic_id"],
+                    sample_cursor=first["sample_cursor"],
+                )
+            ]
+        )
+        more = await handler.call(
+            name=listing,
+            arguments=follow,
+        )
+        assert more == await handler.call(
+            name=listing,
+            arguments=follow,
+        )
+        groups = first["excerpts"] + more["items"][0]["cards"][0]["excerpts"]
+        assert len({g["discussion_id"] for g in groups}) == 6
+        small = replace(handler, budget=1800)
+        limited = (
+            await small.call(
+                name=listing,
+                arguments=args,
+            )
+        )["items"][0]
+        assert limited["limited"]
+        assert limited["cards"][0]["has_more"]
+        assert limited["cards"][0]["excerpts"][0]["turns"][0]["messages"]
+        other = await handler.call(
+            name=listing,
+            arguments=dict(
+                items=[dict(base, cursor=page["next_cursor"])],
+            ),
+        )
+        second = other["items"][0]["cards"][0]
+        assert first["topic_id"] != second["topic_id"]
+        assert other["items"][0]["next_cursor"] is None
+        label = dict(
+            key="save",
+            guild_id="10",
+            topic_id=first["topic_id"],
+            expected_revision=first["revision"],
+            action="label",
+            title="Tournament",
+        )
+        denied = await handler.call(
+            name=write,
+            arguments=dict(items=[label]),
+        )
+        assert denied["items"][0]["error"] == "unavailable_or_stale"
+
+    monkeypatch.setenv("MCP__EDIT_TOPICS", "true")
+    editor = create_container()
+
+    try:
+        tool = next(
+            t
+            for t in definitions(
+                batch=10,
+                editor=True,
+            )
+            if t.name == write
+        )
+        assert tool.annotations and tool.annotations.readOnlyHint is False
+
+        async with editor() as request:
+            handler = await request.get(Handlers)
+            defer = dict(
+                key="later",
+                guild_id="10",
+                topic_id=second["topic_id"],
+                expected_revision=second["revision"],
+                action="defer",
+            )
+            response = await handler.call(
+                name=write,
+                arguments=dict(
+                    items=[
+                        label,
+                        dict(label, key="conflict", title="Other"),
+                        dict(label, key="foreign", guild_id="20"),
+                        defer,
+                    ]
+                ),
+            )
+            saved, conflict, foreign, later = response["items"]
+            assert saved["revision"] == first["revision"] + 1
+            assert conflict["error"] == "stale_revision"
+            assert foreign["error"] == "unavailable_or_stale"
+            assert later["status"] == "deferred"
+            replay = await handler.call(
+                name=write,
+                arguments=dict(items=[label]),
+            )
+            assert replay["items"] == [saved]
+            stale = await handler.call(
+                name=listing,
+                arguments=follow,
+            )
+            assert stale["items"][0]["error"] == "stale_cursor"
+            mixed = dict(
+                defer,
+                expected_revision=later["revision"],
+                action="mixed",
+            )
+            sources = frozenset(
+                {
+                    Source(
+                        guild_id=10,
+                        channel_id=11,
+                    )
+                }
+            )
+            allowed = HistoryGrants(
+                bot=sources,
+                reader=sources,
+            )
+            revoked = HistoryGrants(
+                bot=sources,
+                reader=frozenset(),
+            )
+
+            with monkeypatch.context() as patch:
+                patch.setattr(
+                    DiscordHistory,
+                    "current",
+                    AsyncMock(side_effect=[allowed, revoked]),
+                )
+                failed = await handler.call(
+                    name=write,
+                    arguments=dict(items=[mixed]),
+                )
+                assert failed["items"][0]["error"] == "unavailable_or_stale"
+
+            pending = await handler.call(
+                name=listing,
+                arguments=dict(items=[dict(base, status="deferred")]),
+            )
+            assert pending["items"][0]["remaining"] == 1
+            changed = await handler.call(
+                name=write,
+                arguments=dict(items=[mixed]),
+            )
+            assert changed["items"][0]["status"] == "mixed"
+
+            rename = dict(
+                label,
+                expected_revision=saved["revision"],
+                title="Cup",
+            )
+            renamed = await handler.call(
+                name=write,
+                arguments=dict(items=[rename]),
+            )
+            assert renamed["items"][0]["revision"] == saved["revision"] + 1
+
+    finally:
+        await editor.close()
+
+    async with container() as request:
+        handler = await request.get(Handlers)
+        empty = await handler.call(
+            name=listing,
+            arguments=args,
+        )
+        assert empty["items"][0]["remaining"] == 0
+        flagged = await handler.call(
+            name=listing,
+            arguments=dict(items=[dict(base, status="mixed")]),
+        )
+        assert flagged["items"][0]["cards"][0]["topic_id"] == second["topic_id"]
+        data = await handler.call(
+            name="server_overview",
+            arguments=dict(items=[dict(base, limit=2)]),
+        )
+        assert {t["title"] for t in data["items"][0]["top_topics"]} == {
+            None,
+            "Cup",
+        }
+
+    async with engine.connect() as conn:
+        assert (
+            await conn.scalar(
+                text(
+                    "SELECT count(*) FROM intelligence.topic_decision "
+                    "WHERE editor=101"
+                )
+            )
+            == 4
+        )

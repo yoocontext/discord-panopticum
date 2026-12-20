@@ -22,7 +22,7 @@ sample_sql = """
         GROUP BY t.discussion,t.turn_id HAVING max(t.message_id)<:hi
     ), picked AS (
         SELECT discussion,md5(concat(CAST(:seed AS bigint),'d',discussion)) draw
-        FROM eligible GROUP BY discussion ORDER BY draw LIMIT :samples
+        FROM eligible GROUP BY discussion ORDER BY draw,discussion LIMIT :pool
     ), numbered AS (
         SELECT e.*,p.draw,
             row_number() OVER (PARTITION BY discussion ORDER BY turn_id) n,
@@ -33,25 +33,39 @@ sample_sql = """
         SELECT DISTINCT ON (discussion) discussion,n AS focal,
             greatest(1,least(n-CAST(:width AS int)/2,total-:width+1)) AS start_n
         FROM numbered ORDER BY discussion,toss
-    ), excerpt AS (
-        SELECT n.*,n.n=f.focal focal
+    ), chunks AS (
+        SELECT n.*,n.n=f.focal focal,
+            floor((n.n-f.start_n)::numeric/:width) part
         FROM numbered n JOIN focus f USING(discussion)
-        WHERE n.n>=f.start_n AND n.n<f.start_n+:width
+    ), ordered AS (
+        SELECT *,count(*) OVER () available,
+            dense_rank() OVER (ORDER BY abs(part),part,draw,discussion) chunk
+        FROM chunks
+    ), rest AS (
+        SELECT * FROM ordered ORDER BY chunk,n OFFSET :skipped
+    ), page AS (
+        SELECT *,first_value(part) OVER (ORDER BY chunk,n) first_part,
+            min(chunk) OVER () first_chunk
+        FROM rest
+    ), excerpt AS (
+        SELECT * FROM page WHERE part=first_part AND chunk<first_chunk+:samples
     ), lines AS (
-        SELECT e.draw,e.focal,t.*,m.reply_to_id,m.author_id,m.content,
+        SELECT e.available,e.draw,e.focal,t.*,m.reply_to_id,m.author_id,
+            m.content,
             sum(octet_length(m.content)+160) OVER (PARTITION BY t.turn_id) size
         FROM excerpt e JOIN intelligence.turn_line t
             ON t.build=:build AND t.turn_id=e.turn_id
         JOIN discord.message m USING(channel_id,message_id)
     )
-    SELECT l.discussion,l.channel_id,l.turn_id,l.message_id,l.reply_to_id,
+    SELECT l.available,l.discussion,l.channel_id,l.turn_id,l.message_id,
+        l.reply_to_id,
         l.author_id,coalesce(u.nick,u.global_name,u.username) AS name,
         CASE WHEN l.size<=:budget THEN l.content END content,l.focal
     FROM lines l JOIN intelligence.analytics_build b ON l.build=b.id
     LEFT JOIN discord.member u ON u.guild_id=b.guild_id AND
         u.user_id=l.author_id
     WHERE l.size<=:budget OR l.turn_id=l.message_id
-    ORDER BY l.draw,l.message_id
+    ORDER BY l.draw,l.discussion,l.message_id
 """
 
 
@@ -70,6 +84,27 @@ class Excerpts:
         window: Overview,
         seed: int,
     ) -> list[Quote]:
+        quotes, _ = await self.page(
+            build=build,
+            topic=topic,
+            window=window,
+            seed=seed,
+            skipped=0,
+            first_only=True,
+        )
+
+        return quotes
+
+    async def page(
+        self,
+        *,
+        build: int,
+        topic: int,
+        window: Overview,
+        seed: int,
+        skipped: int,
+        first_only: bool = False,
+    ) -> tuple[list[Quote], int]:
         rows = await self.session.execute(
             text(sample_sql),
             dict(
@@ -78,10 +113,16 @@ class Excerpts:
                 lo=boundary(at=window.period.start),
                 hi=boundary(at=window.period.end),
                 seed=seed,
+                pool=self.samples if first_only else None,
+                skipped=skipped,
                 width=self.width,
                 samples=self.samples,
                 budget=self.budget,
             ),
         )
 
-        return [mapper.quote(row=row) for row in rows.mappings()]
+        data = rows.mappings().all()
+
+        return [mapper.quote(row=row) for row in data], data[
+            0
+        ].available if data else 0

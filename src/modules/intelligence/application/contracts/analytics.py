@@ -139,6 +139,9 @@ def boundary(
     kw_only=True,
 )
 class TopicRank:
+    status: str | None
+    title: str | None
+    revision: int | None
     topic: int | None
     kind: str | None
     turns: int

@@ -159,7 +159,24 @@ async def _check(
     engine: AsyncEngine,
     grants: AsyncMock,
 ) -> None:
-    assert len((await session.list_tools()).tools) == 19
+    tools = (await session.list_tools()).tools
+    assert len(tools) == 20
+    assert "label_topics" not in {tool.name for tool in tools}
+    review = await _call(
+        session=session,
+        name="list_topics_for_review",
+        items=[
+            dict(
+                key="review",
+                guild_id="10",
+                period=dict(
+                    start="2025-01-01T00:00:00Z",
+                    end="2026-01-01T00:00:00Z",
+                ),
+            )
+        ],
+    )
+    assert review["items"][0]["state"] == "building"
     details = await _call(
         session=session,
         name="topic_details",
