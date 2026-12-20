@@ -66,7 +66,10 @@ def share(*, row: TopicMonth, state: str) -> float | None:
 
 
 def timeline(
-    *, rows: list[TopicMonth], states: dict[date, str]
+    *,
+    rows: list[TopicMonth],
+    states: dict[date, str],
+    direction: bool = False,
 ) -> list[dict[str, Any]]:
     history: list[dict[str, Any]] = []
     previous = None
@@ -126,6 +129,9 @@ def timeline(
             )
         )
 
+    if direction:
+        _direction_events(history=history, rows=rows)
+
     return history
 
 
@@ -180,3 +186,46 @@ def compare(*, result: AnalyticsRs, data: dict[str, Any]) -> None:
             if before is not None and baseline.complete
             else None,
         )
+
+
+def _direction_events(
+    *,
+    history: list[dict[str, Any]],
+    rows: list[TopicMonth],
+) -> None:
+    seen = False
+
+    for item, row in zip(history, rows, strict=True):
+        for key in ("active_days", "indexed_days", "spread", "day_spread"):
+            item.pop(key)
+
+        item["direction_indexed"] = item.pop("topic_indexed")
+        item["topic_ids"] = (
+            [str(t) for t in row.members]
+            if item["coverage"] != "partial"
+            else None
+        )
+        events: set[str] = set()
+
+        for edge in item["parents"] + item["children"]:
+            edge["direction_id"] = edge.pop("topic_id")
+
+            if edge["kind"] in {"split", "merge", "split_merge"}:
+                events.add(edge["kind"])
+
+        change = item["change_pp"]
+
+        if row.turns and not seen and item["coverage"] != "partial":
+            events.add("first_observed")
+            seen = True
+
+        if change is not None and change != 0:
+            events.add("growth" if change > 0 else "decline")
+
+            if not row.turns:
+                events.add("inactive")
+
+        if any(p["kind"] == "return" for p in item["parents"]):
+            events.add("return")
+
+        item["events"] = sorted(events)

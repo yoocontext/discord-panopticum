@@ -59,6 +59,7 @@ class AnalyticsCm(BaseCm):
     seed: int | None = None
     limit: int = 10
     review: Review | None = None
+    direction: bool = False
     evolution: bool = False
     compare: bool = False
 
@@ -172,6 +173,7 @@ class AnalyticsUc(BaseUc[AnalyticsCm, AnalyticsRs]):
                         build=build,
                         window=window,
                         review=command.review,
+                        direction=command.direction,
                         topic=command.topic,
                         limit=command.limit,
                     )
@@ -186,12 +188,13 @@ class AnalyticsUc(BaseUc[AnalyticsCm, AnalyticsRs]):
                     ranking = await self._queries.ranking(
                         build=build,
                         window=window,
-                        topic=command.topic,
-                        limit=command.limit,
+                        topic=None if command.direction else command.topic,
+                        limit=0 if command.direction else command.limit,
                     )
 
-                    if command.topic is None:
+                    if command.topic is None or command.direction:
                         directions = await self._queries.directions(
+                            direction=command.topic,
                             build=build,
                             window=window,
                             limit=command.limit,
@@ -210,13 +213,14 @@ class AnalyticsUc(BaseUc[AnalyticsCm, AnalyticsRs]):
                         build=build,
                         window=window,
                         ranking=ranking,
+                        directions=directions,
                     )
 
                 if ready and window.bucket == "month" and not command.review:
                     months = await self._history(
+                        command=command,
                         build=build,
                         window=window,
-                        topic=command.topic,
                         ranking=ranking,
                     )
 
@@ -251,13 +255,14 @@ class AnalyticsUc(BaseUc[AnalyticsCm, AnalyticsRs]):
         build: int,
         window: Overview,
         review: Review,
+        direction: bool,
         topic: int | None,
         limit: int,
     ) -> list[Card]:
         queue = Cursor(
             build=build,
             window=window,
-            scope=f"queue:{review.status}",
+            scope=f"{direction}:queue:{review.status}",
         )
         after = queue.decode(value=review.cursor) if review.cursor else None
         candidates = await self._review.queue(
@@ -266,6 +271,7 @@ class AnalyticsUc(BaseUc[AnalyticsCm, AnalyticsRs]):
             status=review.status,
             topic=topic,
             after=after,
+            direction=direction,
             limit=limit + 1,
         )
         cards: list[Card] = []
@@ -274,7 +280,7 @@ class AnalyticsUc(BaseUc[AnalyticsCm, AnalyticsRs]):
             sample = Cursor(
                 build=build,
                 window=window,
-                scope=f"sample:{candidate.topic}:{candidate.revision}",
+                scope=f"{direction}:sample:{candidate.topic}:{candidate.revision}",
             )
             seed, skipped = (
                 sample.decode(value=review.sample_cursor)
@@ -287,6 +293,7 @@ class AnalyticsUc(BaseUc[AnalyticsCm, AnalyticsRs]):
                 topic=candidate.topic,
                 seed=seed,
                 skipped=skipped,
+                direction=direction,
             )
             turns = len({q.turn for q in quotes})
             continuations = [
@@ -323,9 +330,22 @@ class AnalyticsUc(BaseUc[AnalyticsCm, AnalyticsRs]):
         *,
         build: int,
         window: Overview,
-        topic: int | None,
+        command: AnalyticsCm,
         ranking: list[TopicRank],
     ) -> list[TopicMonth]:
+        topic = command.topic
+
+        if command.direction:
+            if not command.evolution or not topic:
+                return []
+
+            return await self._months.direction_history(
+                build=build,
+                direction=topic,
+                first=window.first.replace(day=1),
+                last=window.last,
+            )
+
         topics = (
             [topic]
             if topic
@@ -349,14 +369,18 @@ class AnalyticsUc(BaseUc[AnalyticsCm, AnalyticsRs]):
         build: int,
         window: Overview,
         ranking: list[TopicRank],
+        directions: list[DirectionTopic],
     ) -> tuple[int | None, list[Quote]]:
-        if command.topic is None or len(ranking) < 2:
+        available = bool(directions) if command.direction else len(ranking) >= 2
+
+        if command.topic is None or not available:
             return command.seed, []
 
         seed = (
             command.seed if command.seed is not None else secrets.randbits(53)
         )
         quotes = await self._excerpts.sample(
+            direction=command.direction,
             build=build,
             topic=command.topic,
             window=window,

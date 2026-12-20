@@ -12,6 +12,7 @@ class IReview(Protocol):
         window: Overview,
         status: str,
         topic: int | None,
+        direction: bool,
         after: tuple[int, int] | None,
         limit: int,
     ) -> list[Candidate]: ...
@@ -21,6 +22,7 @@ class IReview(Protocol):
         build: int,
         topic: int,
         editor: int,
+        direction: bool,
         expected: int,
         status: str,
         title: str | None,

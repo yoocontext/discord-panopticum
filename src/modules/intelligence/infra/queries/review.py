@@ -27,9 +27,9 @@ queue_sql = """
         SELECT r.topic,r.revision,r.reason,count(DISTINCT a.discussion)
             discussions,
             count(DISTINCT a.author_id) authors
-        FROM activity a JOIN intelligence.discussion d ON d.id=a.discussion
+        FROM activity a JOIN intelligence.{source} d ON d.id=a.discussion
             AND d.build=:build
-        JOIN intelligence.topic_review r USING(build,topic)
+        JOIN intelligence.{level}_review r USING(build,topic)
         WHERE (CAST(:topic AS bigint) IS NULL AND (r.status=:status OR
             (:status='pending' AND r.status IN ('unlabelled',
                 'needs_review')))) OR
@@ -56,11 +56,17 @@ class ReviewQueries:
         window: Overview,
         status: str,
         topic: int | None,
+        direction: bool,
         after: tuple[int, int] | None,
         limit: int,
     ) -> list[Candidate]:
         rows = await self.session.execute(
-            text(queue_sql),
+            text(
+                queue_sql.format(
+                    source="direction_source" if direction else "discussion",
+                    level="direction" if direction else "topic",
+                )
+            ),
             dict(
                 build=build,
                 first=window.first,
@@ -85,10 +91,13 @@ class ReviewQueries:
         build: int,
         topic: int,
         editor: int,
+        direction: bool,
         expected: int,
         status: str,
         title: str | None,
     ) -> int | None:
+        level = "direction" if direction else "topic"
+        source = "direction_source" if direction else "discussion"
         params = dict(
             build=build,
             topic=topic,
@@ -98,16 +107,16 @@ class ReviewQueries:
             title=title,
         )
         revision = await self.session.scalar(
-            text("""
+            text(f"""
             WITH changed AS (
-                UPDATE intelligence.topic_review r SET
+                UPDATE intelligence.{level}_review r SET
                     revision=revision+1,status=:status,title=:title,reason=NULL
                 WHERE build=:build AND topic=:topic AND revision=:expected
-                    AND EXISTS (SELECT FROM intelligence.discussion
+                    AND EXISTS (SELECT FROM intelligence.{source}
                         WHERE build=:build AND topic=:topic)
                 RETURNING build,topic,revision,status,title
             )
-            INSERT INTO intelligence.topic_decision(build,topic,revision,
+            INSERT INTO intelligence.{level}_decision(build,topic,revision,
                 editor,status,title)
             SELECT build,topic,revision,:editor,status,title FROM changed
             RETURNING revision
@@ -121,12 +130,12 @@ class ReviewQueries:
         # a concurrent writer may have committed while the update waited
         row = (
             await self.session.execute(
-                text("""
+                text(f"""
             SELECT r.revision, d.editor=:editor AND d.status=:status
                 AND d.title IS NOT DISTINCT FROM CAST(:title AS text) AS replay
-            FROM intelligence.topic_review r
-            JOIN intelligence.discussion c USING(build,topic)
-            LEFT JOIN intelligence.topic_decision d
+            FROM intelligence.{level}_review r
+            JOIN intelligence.{source} c USING(build,topic)
+            LEFT JOIN intelligence.{level}_decision d
                 USING(build,topic,revision)
             WHERE r.build=:build AND r.topic=:topic LIMIT 1
         """),

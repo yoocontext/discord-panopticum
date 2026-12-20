@@ -216,26 +216,34 @@ def details(
     result: AnalyticsRs,
     window: Overview,
     topic: str,
+    direction: bool = False,
 ) -> dict[str, Any]:
     data = overview(
         result=result,
         window=window,
     )
-    data["topic_id"] = topic
+    data["direction_id" if direction else "topic_id"] = topic
 
     if not result.activity or not result.ready:
         return data
 
-    data.pop("top_directions", None)
+    groups = data.pop("top_directions")
     topics = data.pop("top_topics")
 
-    if not topics:
-        data["state"] = "topic_unavailable"
+    if not (groups if direction else topics):
+        data["state"] = (
+            "direction_unavailable" if direction else "topic_unavailable"
+        )
         return data
 
+    if direction:
+        data["direction"] = groups[0]
+
+    else:
+        data["topic"] = topics[0]
+        data["channels"] = [str(c) for c in result.ranking[1].channels]
+
     data.update(
-        topic=topics[0],
-        channels=[str(c) for c in result.ranking[1].channels],
         seed=result.seed,
         excerpts=excerpts(
             quotes=result.quotes,
@@ -260,6 +268,7 @@ def excerpts(
         group = discussions.setdefault(
             quote.discussion,
             dict(
+                topic_id=str(quote.topic),
                 discussion_id=str(quote.discussion),
                 channel_id=str(channel),
                 turns=[],
@@ -296,6 +305,7 @@ def review(
     *,
     result: AnalyticsRs,
     topic: str | None,
+    direction: bool = False,
 ) -> dict[str, Any]:
     state = status(result=result)
 
@@ -310,11 +320,17 @@ def review(
         return dict(state="building" if result.enabled else "paused")
 
     if topic and not result.cards:
-        return dict(state="topic_unavailable")
+        return dict(
+            state="direction_unavailable" if direction else "topic_unavailable"
+        )
 
     cards = [
         dict(
-            topic_id=str(card.candidate.topic),
+            **{
+                ("direction_id" if direction else "topic_id"): str(
+                    card.candidate.topic
+                )
+            },
             revision=card.candidate.revision,
             reason=card.candidate.reason,
             discussions=card.candidate.discussions,
@@ -337,10 +353,14 @@ def review(
 
 
 def evolution(
-    *, result: AnalyticsRs, window: Overview, topic: str
+    *,
+    result: AnalyticsRs,
+    window: Overview,
+    topic: str,
+    direction: bool = False,
 ) -> dict[str, Any]:
     data = status(result=result)
-    data["topic_id"] = topic
+    data["direction_id" if direction else "topic_id"] = topic
 
     if result.outside:
         data["state"] = "outside_window"
@@ -349,7 +369,9 @@ def evolution(
         data["state"] = "building" if result.enabled else "paused"
 
     elif not result.months:
-        data["state"] = "topic_unavailable"
+        data["state"] = (
+            "direction_unavailable" if direction else "topic_unavailable"
+        )
 
     else:
         first = result.months[0]
@@ -357,6 +379,7 @@ def evolution(
             title=first.title,
             status=first.status,
             months=dynamics.timeline(
+                direction=direction,
                 rows=result.months,
                 states=dynamics.coverage(result=result, window=window),
             ),
@@ -378,6 +401,9 @@ def direction_summaries(
             member.direction,
             dict(
                 direction_id=str(member.direction),
+                title=member.group_title,
+                status=member.group_status,
+                revision=member.revision,
                 turns=0,
                 turns_by_bucket=[0] * len(dates),
                 topics=[],

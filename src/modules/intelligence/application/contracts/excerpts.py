@@ -3,6 +3,7 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class Quote:
+    topic: int
     discussion: int
     channel: int
     turn: int

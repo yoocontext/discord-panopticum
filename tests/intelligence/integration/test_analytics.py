@@ -11,7 +11,10 @@ import pytest
 from dishka import AsyncContainer
 from ioc.database import isolated
 from sqlalchemy import text
-from sqlalchemy.ext.asyncio import AsyncEngine
+from sqlalchemy.ext.asyncio import (
+    AsyncEngine,
+    AsyncSession,
+)
 
 from bootstrap.ioc.container import create_container
 from modules.discord.application.api import (
@@ -35,6 +38,7 @@ from modules.intelligence.application.interfaces.queries.analytics import (
 from modules.intelligence.application.interfaces.queries.excerpts import (
     IExcerpts,
 )
+from modules.intelligence.application.interfaces.queries.months import IMonths
 from modules.intelligence.application.services.geometry import clusters
 from modules.intelligence.application.use_cases import analytics as reporting
 from modules.intelligence.application.use_cases import build as worker
@@ -1372,6 +1376,12 @@ async def _verify_directions(
         assert direction["share"] == 0.666667
         assert len(direction["topics"]) == 2
 
+        await _direction_tools(
+            handler=handler,
+            direction=direction,
+            base=base,
+        )
+
         for member in direction["topics"]:
             details = await handler.call(
                 name="topic_details",
@@ -1381,6 +1391,32 @@ async def _verify_directions(
                 details["items"][0]["topic"]["direction_id"]
                 == direction["direction_id"]
             )
+
+    async with engine.begin() as conn:
+        await conn.execute(
+            text("""
+            UPDATE intelligence.analytics_build SET direction_version=NULL
+        """)
+        )
+
+    async with container() as request:
+        job = await request.get(BuildUc)
+        await job.act(command=BuildCm(guild_id=10))
+        handler = await request.get(Handlers)
+        refreshed = await handler.call(
+            name="server_overview",
+            arguments=dict(items=[base]),
+        )
+        (saved,) = refreshed["items"][0]["top_directions"]
+        assert saved["title"] == "Space"
+        assert saved["direction_id"] == direction["direction_id"]
+        assert saved["revision"] > direction["revision"]
+
+    await _direction_regrouping(
+        container=container,
+        members=[int(m["topic_id"]) for m in saved["topics"]],
+        original=int(saved["direction_id"]),
+    )
 
     async with engine.begin() as conn:
         await conn.execute(
@@ -1404,3 +1440,133 @@ async def _verify_directions(
             arguments=dict(items=[base]),
         )
         assert response["items"][0]["top_directions"] == []
+
+
+async def _direction_tools(
+    *,
+    handler: Handlers,
+    direction: dict[str, Any],
+    base: dict[str, Any],
+) -> None:
+    target = dict(base, direction_id=direction["direction_id"])
+    target.pop("limit")
+    listing = "list_directions_for_review"
+    response = await handler.call(name=listing, arguments=dict(items=[base]))
+    (card,) = response["items"][0]["cards"]
+    assert card["direction_id"] == target["direction_id"]
+    assert "title" not in card
+    members = {m["topic_id"] for m in direction["topics"]}
+    assert {e["topic_id"] for e in card["excerpts"][:2]} == members
+    continuation = await handler.call(
+        name=listing,
+        arguments=dict(
+            items=[dict(target, sample_cursor=card["sample_cursor"])]
+        ),
+    )
+    (more,) = continuation["items"][0]["cards"]
+    assert not more["has_more"]
+    assert (
+        len({e["discussion_id"] for e in card["excerpts"] + more["excerpts"]})
+        == 4
+    )
+    label = dict(
+        key="save",
+        guild_id="10",
+        direction_id=card["direction_id"],
+        expected_revision=card["revision"],
+        title="Space",
+        action="label",
+    )
+    saved = await handler.call(
+        name="label_directions",
+        arguments=dict(
+            items=[
+                label,
+                dict(label, key="retry"),
+                dict(label, key="stale", title="Other"),
+            ]
+        ),
+    )
+    first, replay, conflict = saved["items"]
+    assert first["revision"] == replay["revision"] == card["revision"] + 1
+    assert conflict["error"] == "stale_revision"
+
+
+async def _direction_regrouping(
+    *,
+    container: AsyncContainer,
+    members: list[int],
+    original: int,
+) -> None:
+    async with container() as request:
+        months = await request.get(IMonths)
+        session = await request.get(AsyncSession)
+        rows = (
+            await session.execute(
+                text("""
+            SELECT build,topic FROM intelligence.topic_month
+            WHERE month='2025-02-01' ORDER BY topic
+        """)
+            )
+        ).all()
+        left, right = rows
+        build = left.build
+        first, second = members
+
+        # force a tie between two heirs of a labelled direction
+        await months.replace_directions(
+            build=build,
+            version="test",
+            membership={
+                first: first,
+                left.topic: first,
+                second: second,
+                right.topic: second,
+            },
+        )
+        groups = (
+            await session.execute(
+                text("""
+            SELECT DISTINCT r.topic,r.title,r.status FROM
+                intelligence.direction_review r
+            JOIN intelligence.direction_member g ON g.build=r.build AND
+                g.direction=r.topic
+        """)
+            )
+        ).all()
+        assert len(groups) == 2
+
+        for group in groups:
+            assert group.topic != original
+            assert group.title is None and group.status == "needs_review"
+
+        kinds = list(
+            await session.scalars(
+                text("""
+            SELECT kind FROM intelligence.direction_link
+            WHERE month IN ('2025-02-01','2025-03-01') ORDER BY month
+        """)
+            )
+        )
+        assert kinds == ["split", "split", "merge", "merge"]
+
+        await months.replace_directions(
+            build=build,
+            version="test",
+            membership={
+                first: first,
+                left.topic: first,
+                second: first,
+                right.topic: first,
+            },
+        )
+        links = list(
+            await session.scalars(
+                text("""
+            SELECT kind FROM intelligence.direction_link
+            WHERE month IN ('2025-02-01','2025-03-01') ORDER BY month
+        """)
+            )
+        )
+        assert links == ["continuation", "continuation"]
+        await session.rollback()

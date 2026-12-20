@@ -28,6 +28,7 @@ class Editor:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class LabelCm(BaseCm):
+    direction: bool = False
     guild_id: int
     topic: int
     expected: int
@@ -106,6 +107,7 @@ class LabelUc(BaseUc[LabelCm, LabelRs]):
                 status=status,
                 title=title,
                 editor=reader,
+                direction=command.direction,
             )
 
             if sources != (await self._access.act(command=access)).sources:

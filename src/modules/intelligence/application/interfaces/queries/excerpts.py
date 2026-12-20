@@ -12,6 +12,7 @@ class IExcerpts(Protocol):
         topic: int,
         window: Overview,
         seed: int,
+        direction: bool = False,
     ) -> list[Quote]: ...
 
     async def page(
@@ -21,6 +22,7 @@ class IExcerpts(Protocol):
         topic: int,
         window: Overview,
         seed: int,
+        direction: bool = False,
         skipped: int,
         first_only: bool = False,
     ) -> tuple[list[Quote], int]: ...

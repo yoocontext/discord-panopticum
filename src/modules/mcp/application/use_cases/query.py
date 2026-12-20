@@ -30,11 +30,15 @@ from modules.mcp.application.contracts.items import (
     Cluster,
     Compare,
     Context,
+    DirectionDetails,
+    DirectionEvolution,
     Item,
+    LabelDirection,
     LabelTopic,
     Page,
     Periods,
     Read,
+    ReviewDirections,
     ReviewTopics,
     Search,
     Select,
@@ -120,11 +124,18 @@ class QueryUc(BaseUc[QueryCm, QueryRs]):
     ) -> QueryRs:
         item = command.item
 
-        if isinstance(item, LabelTopic):
+        if isinstance(item, (LabelTopic, LabelDirection)):
+            identity = (
+                item.direction_id
+                if isinstance(item, LabelDirection)
+                else item.topic_id
+            )
+            direction = isinstance(item, LabelDirection)
             decision = await self._label.act(
                 command=LabelCm(
                     guild_id=int(item.guild_id),
-                    topic=int(item.topic_id),
+                    topic=int(identity),
+                    direction=direction,
                     expected=item.expected_revision,
                     action=item.action,
                     title=item.title,
@@ -136,7 +147,11 @@ class QueryUc(BaseUc[QueryCm, QueryRs]):
 
             return QueryRs(
                 data=dict(
-                    topic_id=item.topic_id,
+                    **(
+                        {"direction_id": identity}
+                        if direction
+                        else {"topic_id": identity}
+                    ),
                     revision=decision.revision,
                     status=decision.status,
                 )
@@ -167,10 +182,19 @@ class QueryUc(BaseUc[QueryCm, QueryRs]):
         item = command.item
         limit = command.limit
 
-        if isinstance(item, ReviewTopics):
+        if isinstance(item, (ReviewTopics, ReviewDirections)):
             return await self._review(item=item)
 
-        if isinstance(item, (ServerOverview, TopicDetails, TopicEvolution)):
+        if isinstance(
+            item,
+            (
+                ServerOverview,
+                TopicDetails,
+                TopicEvolution,
+                DirectionEvolution,
+                DirectionDetails,
+            ),
+        ):
             return await self._topics(item=item)
 
         if isinstance(item, AnalyticsStatus):
@@ -381,11 +405,15 @@ class QueryUc(BaseUc[QueryCm, QueryRs]):
     async def _review(
         self,
         *,
-        item: ReviewTopics,
+        item: ReviewTopics | ReviewDirections,
     ) -> Data:
-        if (item.topic_id and item.cursor) or (
-            item.sample_cursor and not item.topic_id
-        ):
+        identity = (
+            item.direction_id
+            if isinstance(item, ReviewDirections)
+            else item.topic_id
+        )
+
+        if (identity and item.cursor) or (item.sample_cursor and not identity):
             raise ValueError
 
         report = await self._analytics.act(
@@ -395,7 +423,8 @@ class QueryUc(BaseUc[QueryCm, QueryRs]):
                     period=item.period.period(),
                     bucket="month",
                 ),
-                topic=int(item.topic_id) if item.topic_id else None,
+                topic=int(identity) if identity else None,
+                direction=isinstance(item, ReviewDirections),
                 limit=item.limit,
                 review=Review(
                     status=item.status,
@@ -407,43 +436,59 @@ class QueryUc(BaseUc[QueryCm, QueryRs]):
 
         return analytics.review(
             result=report,
-            topic=item.topic_id,
+            topic=identity,
+            direction=isinstance(item, ReviewDirections),
         )
 
     async def _topics(
         self,
         *,
-        item: ServerOverview | TopicDetails | TopicEvolution,
+        item: ServerOverview
+        | TopicDetails
+        | TopicEvolution
+        | DirectionDetails
+        | DirectionEvolution,
     ) -> Data:
+        evolution = isinstance(item, (TopicEvolution, DirectionEvolution))
+        direction = isinstance(item, (DirectionDetails, DirectionEvolution))
+        identity = None
+
+        if isinstance(item, (DirectionDetails, DirectionEvolution)):
+            identity = item.direction_id
+
+        elif isinstance(item, (TopicDetails, TopicEvolution)):
+            identity = item.topic_id
+
         window = Overview(
             period=item.period.period(),
-            bucket="month" if isinstance(item, TopicEvolution) else item.bucket,
+            bucket="month"
+            if isinstance(item, (TopicEvolution, DirectionEvolution))
+            else item.bucket,
         )
         report = await self._analytics.act(
             command=AnalyticsCm(
                 guild_id=int(item.guild_id),
                 window=window,
-                topic=int(item.topic_id)
-                if not isinstance(item, ServerOverview)
-                else None,
-                evolution=isinstance(item, TopicEvolution),
+                topic=int(identity) if identity else None,
+                direction=direction,
+                evolution=evolution,
                 compare=isinstance(item, ServerOverview)
                 and item.compare_to is not None,
-                seed=item.seed if isinstance(item, TopicDetails) else None,
+                seed=item.seed
+                if isinstance(item, (TopicDetails, DirectionDetails))
+                else None,
                 limit=item.limit if isinstance(item, ServerOverview) else 1,
             ),
         )
 
-        if isinstance(item, TopicEvolution):
-            return analytics.evolution(
+        if identity:
+            render = analytics.evolution if evolution else analytics.details
+
+            return render(
                 result=report,
                 window=window,
-                topic=item.topic_id,
-            )
-
-        if isinstance(item, TopicDetails):
-            return analytics.details(
-                result=report, window=window, topic=item.topic_id
+                topic=identity,
+                direction=direction,
             )
 
         return analytics.overview(

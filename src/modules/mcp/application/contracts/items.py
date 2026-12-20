@@ -228,7 +228,7 @@ class TopicDetails(TopicWindow):
     seed: int | None = Field(default=None, ge=0, le=2**53 - 1)
 
 
-class ReviewTopics(AnalyticsStatus):
+class ReviewWindow(AnalyticsStatus):
     period: Window
     limit: int = Field(
         default=3,
@@ -239,12 +239,10 @@ class ReviewTopics(AnalyticsStatus):
         "pending", "needs_review", "unlabelled", "deferred", "mixed", "labelled"
     ] = "pending"
     cursor: Ref | None = None
-    topic_id: Id | None = None
     sample_cursor: Ref | None = None
 
 
-class LabelTopic(AnalyticsStatus):
-    topic_id: Id
+class Decision(AnalyticsStatus):
     expected_revision: int = Field(
         ge=1,
         lt=2**63,
@@ -256,3 +254,29 @@ class LabelTopic(AnalyticsStatus):
         max_length=120,
         pattern=r"^[^\x00-\x1f]+$",
     )
+
+
+class ReviewTopics(ReviewWindow):
+    topic_id: Id | None = None
+
+
+class ReviewDirections(ReviewWindow):
+    direction_id: Id | None = None
+
+
+class LabelTopic(Decision):
+    topic_id: Id
+
+
+class LabelDirection(Decision):
+    direction_id: Id
+
+
+class DirectionEvolution(AnalyticsStatus):
+    period: Window
+    direction_id: Id
+
+
+class DirectionDetails(TopicWindow):
+    direction_id: Id
+    seed: int | None = Field(default=None, ge=0, le=2**53 - 1)

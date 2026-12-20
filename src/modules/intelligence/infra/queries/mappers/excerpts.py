@@ -8,6 +8,7 @@ def quote(
     row: RowMapping,
 ) -> Quote:
     return Quote(
+        topic=row["topic"],
         discussion=row["discussion"],
         channel=row["channel_id"],
         turn=row["turn_id"],
