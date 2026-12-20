@@ -1,3 +1,4 @@
+import asyncio
 from dataclasses import dataclass
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -11,6 +12,7 @@ from modules.discord.application.api import (
 from modules.intelligence.application.contracts.embedding import (
     Encoded,
     FileKind,
+    Page,
     Part,
     Profile,
     SemanticUnavailableError,
@@ -31,6 +33,7 @@ from seedwork.application.use_case import BaseUc
 @dataclass(frozen=True, slots=True, kw_only=True)
 class IndexCm(BaseCm):
     hint: tuple[int, int] | None = None
+    related: frozenset[int] = frozenset()
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -57,24 +60,7 @@ class IndexUc(BaseUc[IndexCm, IndexRs]):
         if not self._profile.enabled:
             raise SemanticUnavailableError()
 
-        sources = self._profile.sources
-
-        if command.hint is not None:
-            channel, _ = command.hint
-            sources = frozenset(s for s in sources if s.channel_id == channel)
-
-        access = await self._catalog.act(command=CatalogCm(sources=sources))
-
-        if access.catalog is None:
-            return IndexRs(done=True)
-
-        async with self._session.begin():
-            page = await self._queries.page(
-                catalog=access.catalog,
-                profile=self._profile,
-                hint=command.hint,
-            )
-
+        page = await self._page(command=command)
         saved = 0
         values = await self._encode(pending=page.pending)
 
@@ -94,6 +80,51 @@ class IndexUc(BaseUc[IndexCm, IndexRs]):
             failed=sum(
                 v.failure is not None and v.failure != "empty" for v in values
             ),
+        )
+
+    async def _page(
+        self,
+        *,
+        command: IndexCm,
+    ) -> Page:
+        ids: frozenset[int] = frozenset()
+
+        if command.hint is None:
+            async with self._session.begin():
+                cursor = await self._queries.position()
+
+        else:
+            cursor = command.hint
+            ids = command.related | {cursor[1]}
+
+        # channel IDs are globally unique and lead the scan's ordering
+        for source in sorted(self._profile.sources, key=lambda s: s.channel_id):
+            if source.channel_id < cursor[0] or (
+                ids and source.channel_id != cursor[0]
+            ):
+                continue
+
+            access = await self._catalog.act(
+                command=CatalogCm(sources=frozenset({source})),
+            )
+
+            if access.catalog is None:
+                continue
+
+            async with self._session.begin():
+                page = await self._queries.page(
+                    catalog=access.catalog,
+                    profile=self._profile,
+                    cursor=cursor,
+                    ids=ids,
+                )
+
+            if page.cursor is not None:
+                return page
+
+        return Page(
+            pending=(),
+            cursor=None,
         )
 
     async def _publish(
@@ -122,41 +153,66 @@ class IndexUc(BaseUc[IndexCm, IndexRs]):
         texts = [
             p for p in pending if p.attachment_id is None and p.content.strip()
         ]
-        values: list[Encoded] = []
+        files = [p for p in pending if p.attachment_id is not None]
+        values = [
+            Encoded(part=p, failure="empty")
+            for p in pending
+            if p.attachment_id is None and not p.content.strip()
+        ]
+        limit = asyncio.Semaphore(self._profile.media_concurrency)
 
-        if texts:
-            vectors = await self._encoder.texts(
-                texts=[p.content for p in texts],
-                query=False,
-            )
-            values.extend(
-                Encoded(
-                    part=p,
-                    vector=v,
-                )
-                for p, v in zip(texts, vectors, strict=True)
-            )
+        try:
+            async with asyncio.TaskGroup() as group:
+                batch = group.create_task(self._texts(parts=texts))
+                media = [
+                    group.create_task(self._visual(part=part, limit=limit))
+                    for part in files
+                ]
 
-        for part in pending:
-            if part.attachment_id is not None:
-                values.append(
-                    await self._visual(
-                        part=part,
-                        attachment_id=part.attachment_id,
-                    )
-                )
+        except* SemanticUnavailableError as errors:
+            raise SemanticUnavailableError() from errors
 
-            elif not part.content.strip():
-                values.append(
-                    Encoded(
-                        part=part,
-                        failure="empty",
-                    )
-                )
+        values.extend(batch.result())
+        values.extend(task.result() for task in media)
 
         return values
 
+    async def _texts(
+        self,
+        *,
+        parts: list[Part],
+    ) -> list[Encoded]:
+        if not parts:
+            return []
+
+        vectors = await self._encoder.texts(
+            texts=[p.content for p in parts],
+            query=False,
+        )
+
+        return [
+            Encoded(
+                part=p,
+                vector=v,
+            )
+            for p, v in zip(parts, vectors, strict=True)
+        ]
+
     async def _visual(
+        self,
+        *,
+        part: Part,
+        limit: asyncio.Semaphore,
+    ) -> Encoded:
+        assert part.attachment_id is not None
+
+        async with limit:
+            return await self._attachment(
+                part=part,
+                attachment_id=part.attachment_id,
+            )
+
+    async def _attachment(
         self,
         *,
         part: Part,

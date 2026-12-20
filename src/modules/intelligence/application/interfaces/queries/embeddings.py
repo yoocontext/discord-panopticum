@@ -11,12 +11,15 @@ from modules.intelligence.application.contracts.embedding import (
 
 
 class IEmbeddings(Protocol):
+    async def position(self) -> tuple[int, int]: ...
+
     async def page(
         self,
         *,
         catalog: Catalog,
         profile: Profile,
-        hint: tuple[int, int] | None,
+        cursor: tuple[int, int],
+        ids: frozenset[int],
     ) -> Page: ...
 
     async def save(

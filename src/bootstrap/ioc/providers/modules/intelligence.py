@@ -96,6 +96,7 @@ class IntelligenceProvider(Provider):
             image_key=image,
             video_key=f"{image}/mean/{config.frames}/{config.max_seconds}",
             page_size=config.page_size,
+            media_concurrency=config.media_concurrency,
             max_bytes=config.max_bytes,
         )
 

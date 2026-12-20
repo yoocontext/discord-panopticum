@@ -1,5 +1,6 @@
 import asyncio
 import logging
+from collections.abc import Callable
 from dataclasses import (
     dataclass,
     field,
@@ -39,10 +40,19 @@ class EmbeddingScheduler:
         if self.pending:
             self.wake.set()
 
-    async def run(self) -> None:
+    async def run(
+        self,
+        *,
+        ready: Callable[[], bool],
+    ) -> None:
         while True:
+            # an offline gateway makes every channel look inaccessible
+            if not ready():
+                await asyncio.sleep(self.interval)
+                continue
+
             try:
-                await self._cycle()
+                await self._cycle(ready=ready)
 
             except SemanticUnavailableError:
                 logger.warning("Embedding model unavailable, retrying later")
@@ -55,10 +65,17 @@ class EmbeddingScheduler:
                 )
                 await asyncio.sleep(self.interval)
 
-    async def _cycle(self) -> None:
-        while True:
+    async def _cycle(
+        self,
+        *,
+        ready: Callable[[], bool],
+    ) -> None:
+        while ready():
             if self.pending:
                 await self._step(hint=self.pending.pop())
+
+            if not ready():
+                return
 
             if await self._step(hint=None):
                 break
@@ -67,7 +84,7 @@ class EmbeddingScheduler:
         loop = asyncio.get_running_loop()
         deadline = loop.time() + self.interval
 
-        while loop.time() < deadline:
+        while ready() and loop.time() < deadline:
             if self.pending:
                 await self._step(hint=self.pending.pop())
 
@@ -86,8 +103,22 @@ class EmbeddingScheduler:
         *,
         hint: tuple[int, int] | None,
     ) -> bool:
+        related = frozenset(
+            message
+            for channel, message in self.pending
+            if hint is not None and channel == hint[0]
+        )
+
+        if hint is not None:
+            self.pending.difference_update((hint[0], m) for m in related)
+
         async with self.container() as request:
             index = await request.get(IndexUc)
-            result = await index.act(command=IndexCm(hint=hint))
+            result = await index.act(
+                command=IndexCm(
+                    hint=hint,
+                    related=related,
+                ),
+            )
 
         return result.done

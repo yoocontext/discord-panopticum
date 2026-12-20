@@ -37,6 +37,7 @@ class Profile:
     video_key: str
     page_size: int
     max_bytes: int
+    media_concurrency: int
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

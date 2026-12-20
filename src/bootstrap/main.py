@@ -61,7 +61,7 @@ async def discord_runtime(
         worker = tasks.create_task(scheduler.run())
         embedding = (await container.get(Settings)).embedding
         index = (
-            tasks.create_task(scheduler.embeddings.run())
+            tasks.create_task(scheduler.embeddings.run(ready=client.is_ready))
             if embedding.enabled and embedding.sources
             else None
         )

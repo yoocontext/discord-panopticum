@@ -25,25 +25,34 @@ _profile = """
 class Embeddings:
     session: AsyncSession
 
+    async def position(self) -> tuple[int, int]:
+        result = await self.session.execute(
+            text("SELECT channel_id,message_id FROM intelligence.scan")
+        )
+        row = result.first()
+
+        return (row[0], row[1]) if row else (0, 0)
+
     async def page(
         self,
         *,
         catalog: Catalog,
         profile: Profile,
-        hint: tuple[int, int] | None,
+        cursor: tuple[int, int],
+        ids: frozenset[int],
     ) -> Page:
-        position = await self.session.execute(
-            text("SELECT channel_id,message_id FROM intelligence.scan")
+        condition = (
+            "channel_id=:channel AND message_id=ANY(CAST(:pick AS bigint[]))"
+            if ids
+            else "(channel_id,message_id)>(:channel,:message)"
         )
-        cursor = hint or position.first() or (0, 0)
-        operator = "=" if hint else ">"
 
         rows = await self.session.execute(
             text(f"""
             WITH messages AS NOT MATERIALIZED ({catalog.messages}),
             batch AS MATERIALIZED (
                 SELECT guild_id,channel_id,message_id,content FROM messages
-                WHERE (channel_id,message_id){operator}(:channel,:message)
+                WHERE {condition}
                 ORDER BY channel_id,message_id LIMIT :batch
             )
             SELECT m.*,p.*,
@@ -61,6 +70,7 @@ class Embeddings:
             dict(
                 catalog.params,
                 channel=cursor[0],
+                pick=list(ids),
                 message=cursor[1],
                 batch=profile.page_size,
                 text_key=profile.text_key,

@@ -47,7 +47,7 @@ def test_reconcile(
     monkeypatch.setenv("DISCORD__MESSAGE_CONTENT", "true")
     monkeypatch.setenv("DISCORD__RETENTION_DAYS", "36500")
     monkeypatch.setenv("EMBEDDING__ENABLED", "true")
-    monkeypatch.setenv("EMBEDDING__SOURCES", '{"10":[11]}')
+    monkeypatch.setenv("EMBEDDING__SOURCES", '{"10":[11,12]}')
     monkeypatch.setenv("EMBEDDING__PAGE_SIZE", "2")
     monkeypatch.setenv("EMBEDDING__MAX_BYTES", "32")
     asyncio.run(
@@ -115,6 +115,15 @@ async def _seed(
             await conn.execute(text(stmt))
 
 
+async def _check(
+    *,
+    source: Source,
+    reader_id: int,
+) -> None:
+    if source.channel_id == 12:
+        raise UnavailableError(reason="forbidden")
+
+
 async def _exercise(
     *,
     monkeypatch: pytest.MonkeyPatch,
@@ -123,7 +132,8 @@ async def _exercise(
     encoder = Encoder()
     monkeypatch.setattr(Gemma, "texts", encoder.texts)
     monkeypatch.setattr(Gemma, "visual", encoder.visual)
-    monkeypatch.setattr(DiscordHistory, "channel", AsyncMock())
+    channel = AsyncMock(side_effect=_check)
+    monkeypatch.setattr(DiscordHistory, "channel", channel)
     media = AsyncMock(side_effect=[b"a", b"b"])
     monkeypatch.setattr(DiscordHistory, "media", media)
     container = create_container()
@@ -140,6 +150,11 @@ async def _exercise(
             async with asyncio.timeout(5):
                 await encoder.started.wait()
 
+            assert all(
+                call.kwargs["source"].channel_id == 11
+                for call in channel.await_args_list
+            )
+
             async with engine.begin() as conn:
                 await conn.execute(
                     text("""
@@ -148,6 +163,7 @@ async def _exercise(
                 """)
                 )
 
+            assert media.await_count == 2
             encoder.resume.set()
             assert (await task).saved == 3
             assert encoder.files == [b"a", b"b"]
@@ -253,6 +269,21 @@ async def _restart(
                 len(filtered.matches) == 1
                 and filtered.matches[0].best_file == 45
             )
+
+            async with session.begin():
+                await session.execute(
+                    text("""
+                    UPDATE discord.message SET content='changed'
+                    WHERE channel_id=11 AND message_id IN (1,2)
+                    """)
+                )
+
+            hints = IndexCm(
+                hint=(11, 2),
+                related=frozenset({1}),
+            )
+            assert (await index.act(command=hints)).saved == 2
+            assert encoder.docs[-2:] == ["changed", "changed"]
 
             monkeypatch.setattr(
                 DiscordHistory,

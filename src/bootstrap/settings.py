@@ -118,6 +118,7 @@ class EmbeddingSettings(BaseSettings):
         ge=1,
         le=128,
     )
+    media_concurrency: int = Field(default=2, ge=1, le=8)
     tokens: int = Field(
         default=512,
         ge=32,
