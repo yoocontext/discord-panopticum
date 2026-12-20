@@ -16,5 +16,4 @@ class ITurns(Protocol):
         channel: int,
         day: date,
         lines: list[Line],
-        pause_ms: int,
     ) -> None: ...

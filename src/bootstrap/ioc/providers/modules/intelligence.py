@@ -65,6 +65,9 @@ class IntelligenceProvider(Provider):
             days=min(
                 settings.analytics.days, settings.discord.retention_days or 0
             ),
+            discussion_ms=settings.analytics.discussion_ms,
+            discussion_similarity=settings.analytics.discussion_similarity,
+            neighbors=settings.analytics.neighbors,
             turn_ms=settings.analytics.turn_ms,
             batch=settings.analytics.batch,
             enabled=settings.analytics.enabled,

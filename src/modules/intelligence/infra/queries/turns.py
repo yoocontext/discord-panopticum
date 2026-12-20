@@ -33,11 +33,15 @@ class Turns:
                 SELECT m.message_id,m.author_id,m.reply_to_id,
                     CASE WHEN m.content ~ '[^[:space:]]' THEN m.content END
                         content,
-                    t.turn_id, b.guild_id,
+                    t.turn_id,t.discussion,t.reason,t.parent,b.guild_id,
+                    f.embedding::real[] AS embedding,
                     timestamptz '2015-01-01 UTC'+
                         (m.message_id>>22)*interval '1 millisecond' stamp
                 FROM discord.message m JOIN intelligence.analytics_build b ON
                     b.id=:build
+                LEFT JOIN intelligence.text_fact f
+                    ON (f.channel_id,f.message_id)=(m.channel_id,m.message_id)
+                    AND f.profile=b.profile
                 LEFT JOIN intelligence.turn_line t ON t.build=b.id
                     AND t.channel_id=m.channel_id AND t.message_id=m.message_id
                     AND t.day<:day
@@ -67,9 +71,20 @@ class Turns:
         channel: int,
         day: date,
         lines: list[Line],
-        pause_ms: int,
     ) -> None:
-        params = dict(build=build, channel=channel, day=day, pause=pause_ms)
+        params = dict(build=build, channel=channel, day=day)
+        old = await self.session.execute(
+            text("""
+            SELECT message_id,turn_id,discussion FROM intelligence.turn_line
+            WHERE build=:build AND channel_id=:channel AND day=:day
+            ORDER BY message_id
+        """),
+            params,
+        )
+        changed = old.all() != [
+            (line.id, line.turn, line.discussion) for line in lines
+        ]
+
         await self.session.execute(
             text("""
             DELETE FROM intelligence.turn_line
@@ -82,10 +97,21 @@ class Turns:
             await self.session.execute(
                 text("""
                 INSERT INTO intelligence.turn_line(build,channel_id,day,
-                    message_id,turn_id)
-                VALUES (:build,:channel,:day,:id,:turn)
+                    message_id,turn_id,discussion,parent,reason)
+                VALUES (:build,:channel,:day,:id,:turn,:discussion,:parent,
+                    :reason)
             """),
-                [dict(**params, id=line.id, turn=line.turn) for line in lines],
+                [
+                    dict(
+                        **params,
+                        id=line.id,
+                        turn=line.turn,
+                        discussion=line.discussion,
+                        parent=line.parent,
+                        reason=line.reason,
+                    )
+                    for line in lines
+                ],
             )
 
         await self.session.execute(
@@ -96,9 +122,7 @@ class Turns:
                     SELECT FROM intelligence.turn_line t
                     WHERE t.build=d.build AND t.channel_id=d.channel_id AND
                         t.day=d.day
-                    AND (t.turn_id<intelligence.day_id(d.day) OR t.message_id
-                        < intelligence.day_id(d.day) + (CAST(:pause AS bigint)
-                        << 22)))))
+                    AND :changed)))
         """),
-            params,
+            dict(**params, changed=changed),
         )

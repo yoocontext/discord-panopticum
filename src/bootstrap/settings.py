@@ -172,6 +172,9 @@ class McpSettings(BaseSettings):
 
 
 class AnalyticsSettings(BaseSettings):
+    discussion_ms: int = Field(default=600000, ge=0, le=86400000)
+    discussion_similarity: float = Field(default=0.72, ge=0, le=1)
+    neighbors: int = Field(default=12, ge=1, le=100)
     turn_ms: int = Field(default=30000, ge=0, le=86400000)
     model_config = SettingsConfigDict(
         env_file=".dev.env",

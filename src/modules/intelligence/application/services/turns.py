@@ -8,7 +8,11 @@ class Line:
     reply: int | None
     content: str | None
     segment: int
+    vector: tuple[float, ...] | None
     turn: int = 0
+    discussion: int | None = None
+    parent: int | None = None
+    reason: str | None = None
 
 
 def join_lines(*, lines: list[Line], pause_ms: int) -> None:

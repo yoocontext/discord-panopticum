@@ -14,6 +14,7 @@ from modules.intelligence.application.interfaces.queries.analytics import (
     IAnalytics,
 )
 from modules.intelligence.application.interfaces.queries.turns import ITurns
+from modules.intelligence.application.services.discussions import discuss
 from modules.intelligence.application.services.turns import join_lines
 from seedwork.application.command import BaseCm
 from seedwork.application.result import BaseRs
@@ -94,6 +95,7 @@ class BuildUc(BaseUc[BuildCm, BuildRs]):
                     build=build, channel=channel, day=day
                 )
                 join_lines(lines=lines, pause_ms=self._policy.turn_ms)
+                discuss(lines=lines, policy=self._policy)
                 start = boundary(
                     at=now.replace(
                         year=day.year,
@@ -110,7 +112,6 @@ class BuildUc(BaseUc[BuildCm, BuildRs]):
                     channel=channel,
                     day=day,
                     lines=[line for line in lines if line.id >= start],
-                    pause_ms=self._policy.turn_ms,
                 )
                 rebuilt += 1
 

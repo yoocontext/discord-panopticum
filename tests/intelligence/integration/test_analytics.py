@@ -449,7 +449,8 @@ async def _midnight(*, container: AsyncContainer, engine: AsyncEngine) -> None:
             (channel_id,message_id,author_id,first_seen_at,kind,first_source,
                 content,reply_to_id)
             SELECT 11,intelligence.day_id('2026-01-01')+(ms::bigint<<22),
-                author,now(),0,1,'part',reply
+                author,now(),0,1,'part',
+                CASE WHEN reply=1 THEN intelligence.day_id('2026-01-01') END
             FROM (VALUES (-30000,5,NULL),(25000,5,NULL),(26000,5,1),
                 (27000,5,NULL),(28000,6,NULL)) v(ms,author,reply)
         """)
@@ -469,6 +470,23 @@ async def _midnight(*, container: AsyncContainer, engine: AsyncEngine) -> None:
             """)
             )
             assert list(sizes) == expected
+            groups = await conn.scalars(
+                text("""
+                SELECT count(*) FROM intelligence.turn_line
+                WHERE day>='2025-12-31'
+                GROUP BY discussion ORDER BY discussion
+            """)
+            )
+            assert list(groups) == ([6] if len(expected) == 3 else [1, 5])
+            assert (
+                await conn.scalar(
+                    text("""
+                SELECT count(*) FROM intelligence.turn_line
+                WHERE reason='reply'
+            """)
+                )
+                == 1
+            )
 
             if len(expected) == 3:
                 await conn.execute(

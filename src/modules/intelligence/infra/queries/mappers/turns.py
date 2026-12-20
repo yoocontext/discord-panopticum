@@ -10,5 +10,9 @@ def line(*, row: RowMapping) -> Line:
         reply=row["reply_to_id"],
         content=row["content"],
         segment=row["segment"],
+        vector=tuple(row["embedding"]) if row["embedding"] else None,
+        discussion=row["discussion"],
+        reason=row["reason"],
+        parent=row["parent"],
         turn=row["turn_id"] or 0,
     )
