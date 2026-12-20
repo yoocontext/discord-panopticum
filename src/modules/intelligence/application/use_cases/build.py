@@ -13,6 +13,7 @@ from modules.intelligence.application.contracts.embedding import Profile
 from modules.intelligence.application.interfaces.queries.analytics import (
     IAnalytics,
 )
+from modules.intelligence.application.interfaces.queries.topics import ITopics
 from modules.intelligence.application.interfaces.queries.turns import ITurns
 from modules.intelligence.application.services.discussions import discuss
 from modules.intelligence.application.services.turns import join_lines
@@ -37,6 +38,7 @@ class BuildUc(BaseUc[BuildCm, BuildRs]):
     _access: ReadableSourcesUc
     _policy: AnalyticsPolicy
     _profile: Profile
+    _topics: ITopics
     _turns: ITurns
     _queries: IAnalytics
     _session: AsyncSession
@@ -60,6 +62,7 @@ class BuildUc(BaseUc[BuildCm, BuildRs]):
             guild_id=command.guild_id,
             sources=grants.sources,
             profile=self._profile.text_key,
+            algorithm=self._policy.algorithm,
         )
         now = datetime.now(UTC)
         first = now.date() - timedelta(days=self._policy.days - 1)
@@ -115,4 +118,13 @@ class BuildUc(BaseUc[BuildCm, BuildRs]):
                 )
                 rebuilt += 1
 
-        return BuildRs(processed=count, rebuilt=rebuilt)
+        async with self._session.begin():
+            await self._queries.snapshot_for_write()
+            matched = await self._topics.match(
+                build=build,
+                limit=self._policy.batch,
+                neighbors=self._policy.neighbors,
+                threshold=self._policy.topic_similarity,
+            )
+
+        return BuildRs(processed=count, rebuilt=rebuilt + matched)

@@ -37,12 +37,20 @@ class Publication:
 class AnalyticsPolicy:
     sources: frozenset[Source]
     days: int
+    topic_similarity: float
     discussion_ms: int
     discussion_similarity: float
     neighbors: int
     turn_ms: int
     batch: int
     enabled: bool
+
+    @property
+    def algorithm(self) -> str:
+        return (
+            f"topics/v1/{self.turn_ms}/{self.discussion_ms}/"
+            f"{self.discussion_similarity}/{self.neighbors}/{self.topic_similarity}"
+        )
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

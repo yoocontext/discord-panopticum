@@ -73,6 +73,7 @@ class AnalyticsUc(BaseUc[AnalyticsCm, AnalyticsRs]):
             guild_id=command.guild_id,
             sources=grants.sources,
             profile=self._profile.text_key,
+            algorithm=self._policy.algorithm,
         )
         now = datetime.now(UTC)
         first = now.date() - timedelta(days=self._policy.days - 1)

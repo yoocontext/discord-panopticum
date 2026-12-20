@@ -33,6 +33,7 @@ from modules.intelligence.application.interfaces.queries.embeddings import (
 from modules.intelligence.application.interfaces.queries.selection import (
     ISelectionQueries,
 )
+from modules.intelligence.application.interfaces.queries.topics import ITopics
 from modules.intelligence.application.interfaces.queries.turns import ITurns
 from modules.intelligence.application.services.snapshots import Snapshots
 from modules.intelligence.application.use_cases.selection import SelectionUc
@@ -41,6 +42,7 @@ from modules.intelligence.infra.embedding.media import Decoder
 from modules.intelligence.infra.queries.analytics import Analytics
 from modules.intelligence.infra.queries.embeddings import Embeddings
 from modules.intelligence.infra.queries.selection import SelectionQueries
+from modules.intelligence.infra.queries.topics import Topics
 from modules.intelligence.infra.queries.turns import Turns
 
 
@@ -49,6 +51,7 @@ class IntelligenceProvider(Provider):
     analytics = provide(Analytics, provides=IAnalytics)
     report = provide(AnalyticsUc)
     build = provide(BuildUc)
+    topics = provide(Topics, provides=ITopics)
     turns = provide(Turns, provides=ITurns)
 
     @provide(scope=Scope.APP)
@@ -65,6 +68,7 @@ class IntelligenceProvider(Provider):
             days=min(
                 settings.analytics.days, settings.discord.retention_days or 0
             ),
+            topic_similarity=settings.analytics.topic_similarity,
             discussion_ms=settings.analytics.discussion_ms,
             discussion_similarity=settings.analytics.discussion_similarity,
             neighbors=settings.analytics.neighbors,

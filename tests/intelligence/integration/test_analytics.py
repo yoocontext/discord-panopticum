@@ -213,6 +213,21 @@ async def _publication(
                 )
             ).one()
             assert tuple(row) == (96, 96, 33, 33)
+            catalogue = await conn.execute(
+                text("""
+                SELECT kind,discussions FROM intelligence.topic
+                ORDER BY discussions
+            """)
+            )
+            assert catalogue.all() == [("recurring", 9), ("recurring", 12)]
+            assert (
+                await conn.scalar(
+                    text("""
+                SELECT count(*) FROM intelligence.discussion WHERE topic IS NULL
+            """)
+                )
+                == 12
+            )
             coverage = await conn.execute(
                 text("""
                 SELECT synced,gap FROM intelligence.day_coverage
@@ -255,6 +270,16 @@ async def _publication(
         async with container() as request:
             job = await request.get(BuildUc)
             assert (await job.act(command=BuildCm(guild_id=10))).processed == 1
+
+        async with engine.connect() as conn:
+            assert (
+                await conn.scalar(
+                    text("""
+                SELECT count(*) FROM intelligence.topic WHERE kind='episode'
+            """)
+                )
+                == 1
+            )
 
         history = AsyncMock()
         monkeypatch.setattr(DiscordHistory, "page", history)
