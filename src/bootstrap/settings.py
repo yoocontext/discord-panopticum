@@ -1,4 +1,7 @@
-from pydantic import Field
+from pydantic import (
+    Field,
+    PositiveInt,
+)
 from pydantic_settings import (
     BaseSettings,
     SettingsConfigDict,
@@ -66,6 +69,19 @@ class MinioSettings(BaseSettings):
     aws_secret_access_key: str = "minioadmin"
 
 
+class DiscordSettings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=".dev.env",
+        env_prefix="DISCORD__",
+        extra="ignore",
+    )
+
+    reader_id: PositiveInt | None = None
+    sources: dict[PositiveInt, frozenset[PositiveInt]] = Field(
+        default_factory=dict[int, frozenset[int]],
+    )
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=".dev.env",
@@ -73,6 +89,7 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
+    discord: DiscordSettings = Field(default_factory=DiscordSettings)
     pg: PgSettings = Field(default_factory=PgSettings)
     redis: RedisSettings = RedisSettings()
     rmq: RmqSettings = RmqSettings()
