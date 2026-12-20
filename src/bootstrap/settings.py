@@ -89,7 +89,10 @@ class DiscordSettings(BaseSettings):
     idle_seconds: PositiveFloat = 2
     check_seconds: PositiveFloat = 60
     max_retry: PositiveFloat = 300
-    rate_limit_timeout: float = Field(default=60, ge=30)
+    rate_limit_timeout: float = Field(
+        default=60,
+        ge=30,
+    )
     message_content: bool = True
     reader_id: PositiveInt | None = None
     sources: dict[PositiveInt, frozenset[PositiveInt]] = Field(
@@ -133,6 +136,38 @@ class EmbeddingSettings(BaseSettings):
     )
 
 
+class McpSettings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=".dev.env",
+        env_prefix="MCP__",
+        extra="ignore",
+    )
+
+    enabled: bool = False
+    token: SecretStr | None = None
+    port: int = Field(
+        default=8765,
+        ge=1024,
+        le=65535,
+    )
+    sources: dict[PositiveInt, frozenset[PositiveInt]] = Field(
+        default_factory=dict[int, frozenset[int]],
+    )
+    ttl: PositiveInt = 600
+    capacity: PositiveInt = 256
+    max_messages: int = Field(
+        default=1000,
+        ge=3,
+        le=2000,
+    )
+    batch: int = Field(
+        default=10,
+        ge=1,
+        le=10,
+    )
+    budget: PositiveInt = 32000
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=".dev.env",
@@ -140,6 +175,7 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
+    mcp: McpSettings = Field(default_factory=McpSettings)
     embedding: EmbeddingSettings = Field(default_factory=EmbeddingSettings)
     discord: DiscordSettings = Field(default_factory=DiscordSettings)
     pg: PgSettings = Field(default_factory=PgSettings)

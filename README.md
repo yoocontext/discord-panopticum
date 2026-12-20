@@ -35,6 +35,10 @@ Architecture rules for coding agents live in `AGENTS.md`. The root file contains
 project-wide rules, while files inside specific directories add instructions for
 the layer or module an agent is currently working with.
 
+The optional [read-only MCP endpoint](docs/mcp.md) runs on loopback in the
+same process. It is disabled by default and has a separate export scope.
+See [Selection](docs/intelligence.md#selection) for snapshot limits.
+
 ## Synchronizing agent instructions
 
 `scripts/sync_agents.py` reads the `[[tool.discord_panopticum.agents]]` configuration

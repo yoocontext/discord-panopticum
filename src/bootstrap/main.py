@@ -4,6 +4,7 @@ import signal
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
+import uvicorn
 from dishka import AsyncContainer
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -11,6 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from bootstrap.background.discord.history_scheduler import HistoryScheduler
 from bootstrap.background.discord.voice import VoiceScheduler
 from bootstrap.ioc.container import create_container
+from bootstrap.ioc.providers.modules.mcp import Endpoint
 from bootstrap.settings import Settings
 from modules.discord.delivery.api.v1.events.gateway import Bot
 
@@ -118,8 +120,23 @@ async def main() -> None:
         loop.add_signal_handler(sig, stop.set)
 
     try:
-        async with lifespan():
-            await stop.wait()
+        async with lifespan() as container:
+            settings = await container.get(Settings)
+
+            if settings.mcp.enabled:
+                if not settings.discord.enabled or not settings.mcp.sources:
+                    raise RuntimeError(
+                        "MCP needs active Discord and explicit sources"
+                    )
+
+                endpoint = await container.get(Endpoint)
+                server = await container.get(uvicorn.Server)
+
+                async with endpoint.manager.run():
+                    await server.serve()
+
+            else:
+                await stop.wait()
 
     finally:
         for sig in signals:

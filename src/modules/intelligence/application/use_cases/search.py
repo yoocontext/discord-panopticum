@@ -14,6 +14,7 @@ from modules.discord.application.api import (
     LookupCm,
     LookupUc,
     Match,
+    Source,
 )
 from modules.intelligence.application.contracts.embedding import (
     Profile,
@@ -40,11 +41,16 @@ class Material(IntEnum):
     VIDEO = 3
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
+@dataclass(
+    frozen=True,
+    slots=True,
+    kw_only=True,
+)
 class SearchCm(BaseCm):
     query: str
     mode: SearchMode
     filters: Filters = Filters()
+    sources: frozenset[Source] | None = None
     limit: int = 20
     materials: frozenset[Material] = frozenset(Material)
 
@@ -53,7 +59,11 @@ class SearchCm(BaseCm):
             raise ValueError("Expected text and a limit between 1 and 100")
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
+@dataclass(
+    frozen=True,
+    slots=True,
+    kw_only=True,
+)
 class SearchRs(BaseRs):
     matches: tuple[Match, ...]
     missing: int = 0
@@ -80,6 +90,7 @@ class SearchUc(BaseUc[SearchCm, SearchRs]):
         result = await self._lookup.act(
             command=LookupCm(
                 query=command.query,
+                sources=command.sources,
                 mode=LexicalMode(command.mode.value),
                 filters=command.filters,
                 limit=command.limit,
@@ -97,7 +108,9 @@ class SearchUc(BaseUc[SearchCm, SearchRs]):
             raise SemanticUnavailableError("Enable local message_search first")
 
         scope = CatalogCm(
-            sources=self._profile.sources,
+            sources=self._profile.sources
+            if command.sources is None
+            else self._profile.sources & command.sources,
             filters=command.filters,
         )
         access = await self._catalog.act(command=scope)

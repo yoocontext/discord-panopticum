@@ -23,13 +23,32 @@ from modules.intelligence.application.interfaces.encoder import IEncoder
 from modules.intelligence.application.interfaces.queries.embeddings import (
     IEmbeddings,
 )
+from modules.intelligence.application.interfaces.queries.selection import (
+    ISelectionQueries,
+)
+from modules.intelligence.application.services.snapshots import Snapshots
+from modules.intelligence.application.use_cases.selection import SelectionUc
 from modules.intelligence.infra.embedding.gemma import Gemma
 from modules.intelligence.infra.embedding.media import Decoder
 from modules.intelligence.infra.queries.embeddings import Embeddings
+from modules.intelligence.infra.queries.selection import SelectionQueries
 
 
 class IntelligenceProvider(Provider):
     scope = Scope.REQUEST
+    selection = provide(SelectionUc)
+    points = provide(SelectionQueries, provides=ISelectionQueries)
+
+    @provide(scope=Scope.APP)
+    def snapshots(self, settings: Settings) -> Snapshots:
+        config = settings.mcp
+
+        return Snapshots(
+            ttl=config.ttl,
+            capacity=config.capacity,
+            limit=config.max_messages,
+        )
+
     search = provide(SearchUc)
     context = provide(ContextUc)
     index = provide(IndexUc)

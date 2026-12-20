@@ -18,12 +18,14 @@ from bootstrap.ioc.providers.modules.discord.infra.sdk import (
     DiscordSdkProvider,
 )
 from bootstrap.ioc.providers.modules.intelligence import IntelligenceProvider
+from bootstrap.ioc.providers.modules.mcp import McpProvider
 from bootstrap.ioc.providers.seedwork.infra.alchemy import AlchemyProvider
 
 
 def create_container() -> AsyncContainer:
     return make_async_container(
         SettingsProvider(),
+        McpProvider(),
         AlchemyProvider(),
         DiscordAccessProvider(),
         DiscordUseCasesProvider(),

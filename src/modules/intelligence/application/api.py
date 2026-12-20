@@ -13,6 +13,7 @@ from modules.intelligence.application.contracts.context import (
 from modules.intelligence.application.contracts.embedding import (
     SemanticUnavailableError,
 )
+from modules.intelligence.application.contracts.selection import Selection
 from modules.intelligence.application.use_cases.context import (
     ContextCm,
     ContextRs,
@@ -30,8 +31,17 @@ from modules.intelligence.application.use_cases.search import (
     SearchRs,
     SearchUc,
 )
+from modules.intelligence.application.use_cases.selection import (
+    SelectionCm,
+    SelectionRs,
+    SelectionUc,
+)
 
 __all__ = [
+    "Selection",
+    "SelectionCm",
+    "SelectionRs",
+    "SelectionUc",
     "IndexCm",
     "IndexRs",
     "IndexUc",

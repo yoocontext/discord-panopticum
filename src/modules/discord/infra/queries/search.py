@@ -9,7 +9,10 @@ from modules.discord.application.contracts.search import (
     LexicalMode,
     Match,
 )
-from modules.discord.application.contracts.sources import Source
+from modules.discord.application.contracts.sources import (
+    DirectoryEntry,
+    Source,
+)
 from modules.discord.infra.queries.bounds import bounds
 from modules.discord.infra.queries.mappers import search as mapper
 from modules.discord.infra.queries.surroundings import (
@@ -190,6 +193,39 @@ class SearchQueries(WindowQueries):
         )
 
         return params
+
+    async def directory(
+        self,
+        *,
+        sources: frozenset[Source],
+    ) -> tuple[DirectoryEntry, ...]:
+        rows = await self.session.execute(
+            text("""
+            SELECT c.guild_id,c.channel_id,g.name guild,c.name,c.kind,
+                s.since_id,s.state=2 AND NOT s.revisit
+                AND s.verified_at IS NOT NULL AS complete
+            FROM discord.channel c JOIN discord.guild g USING(guild_id)
+            LEFT JOIN discord.channel_sync s USING(channel_id)
+            WHERE c.channel_id=ANY(CAST(:scope AS bigint[]))
+            ORDER BY c.guild_id,c.channel_id
+        """),
+            dict(scope=[s.channel_id for s in sources]),
+        )
+
+        return tuple(
+            DirectoryEntry(
+                source=Source(
+                    guild_id=r.guild_id,
+                    channel_id=r.channel_id,
+                ),
+                guild=r.guild,
+                channel=r.name,
+                kind=r.kind,
+                since_id=r.since_id,
+                complete=bool(r.complete),
+            )
+            for r in rows
+        )
 
     def catalog(
         self,

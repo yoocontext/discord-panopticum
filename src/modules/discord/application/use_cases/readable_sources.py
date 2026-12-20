@@ -1,4 +1,9 @@
-from dataclasses import dataclass
+from collections.abc import AsyncGenerator
+from contextlib import asynccontextmanager
+from dataclasses import (
+    dataclass,
+    field,
+)
 
 from modules.discord.application.contracts.sources import (
     ReadingScope,
@@ -10,12 +15,20 @@ from seedwork.application.result import BaseRs
 from seedwork.application.use_case import BaseUc
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
+@dataclass(
+    frozen=True,
+    slots=True,
+    kw_only=True,
+)
 class ReadableSourcesCm(BaseCm):
     sources: frozenset[Source] | None = None
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
+@dataclass(
+    frozen=True,
+    slots=True,
+    kw_only=True,
+)
 class ReadableSourcesRs(BaseRs):
     sources: frozenset[Source]
 
@@ -24,6 +37,34 @@ class ReadableSourcesRs(BaseRs):
 class ReadableSourcesUc(BaseUc[ReadableSourcesCm, ReadableSourcesRs]):
     _scope: ReadingScope
     _access: IHistoryAccess
+
+    _batch: frozenset[Source] | None = field(
+        default=None,
+        init=False,
+    )
+
+    @asynccontextmanager
+    async def batch(
+        self,
+        *,
+        sources: frozenset[Source],
+    ) -> AsyncGenerator[frozenset[Source]]:
+        """Share one request’s checks. Discard results on revocation."""
+        if self._batch is not None:
+            raise RuntimeError("Nested read batch")
+
+        command = ReadableSourcesCm(sources=sources)
+        allowed = (await self.act(command=command)).sources
+        self._batch = allowed
+
+        try:
+            yield allowed
+
+        finally:
+            self._batch = None
+
+        if not allowed <= (await self.act(command=command)).sources:
+            raise PermissionError
 
     async def act(
         self,
@@ -37,6 +78,9 @@ class ReadableSourcesUc(BaseUc[ReadableSourcesCm, ReadableSourcesRs]):
 
         if self._scope.reader_id is None or not candidates:
             return ReadableSourcesRs(sources=frozenset())
+
+        if self._batch is not None:
+            return ReadableSourcesRs(sources=candidates & self._batch)
 
         grants = await self._access.current(
             reader_id=self._scope.reader_id,

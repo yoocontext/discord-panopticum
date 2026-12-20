@@ -11,7 +11,10 @@ from modules.discord.application.contracts.search import (
     LexicalMode,
     Match,
 )
-from modules.discord.application.contracts.sources import ReadingScope
+from modules.discord.application.contracts.sources import (
+    ReadingScope,
+    Source,
+)
 from modules.discord.application.interfaces.history import IHistory
 from modules.discord.application.interfaces.queries.search import ISearchQueries
 from modules.discord.application.services.schedule import Policy
@@ -24,11 +27,16 @@ from seedwork.application.result import BaseRs
 from seedwork.application.use_case import BaseUc
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
+@dataclass(
+    frozen=True,
+    slots=True,
+    kw_only=True,
+)
 class LookupCm(BaseCm):
     query: str
     mode: LexicalMode
     filters: Filters = Filters()
+    sources: frozenset[Source] | None = None
     limit: int = 20
 
     def __post_init__(self) -> None:
@@ -36,7 +44,11 @@ class LookupCm(BaseCm):
             raise ValueError("Expected text and a limit between 1 and 100")
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
+@dataclass(
+    frozen=True,
+    slots=True,
+    kw_only=True,
+)
 class LookupRs(BaseRs):
     matches: tuple[Match, ...] = ()
 
@@ -59,7 +71,8 @@ class LookupUc(BaseUc[LookupCm, LookupRs]):
         candidates = frozenset(
             s
             for s in self._scope.sources
-            if (f.guild_ids is None or s.guild_id in f.guild_ids)
+            if (command.sources is None or s in command.sources)
+            and (f.guild_ids is None or s.guild_id in f.guild_ids)
             and (f.thread_ids is None or s.channel_id in f.thread_ids)
         )
         access = await self._readable.act(

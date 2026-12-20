@@ -7,11 +7,20 @@ from modules.discord.application.contracts.search import (
     Match,
     Surroundings,
 )
-from modules.discord.application.contracts.sources import Source
+from modules.discord.application.contracts.sources import (
+    DirectoryEntry,
+    Source,
+)
 from modules.discord.application.contracts.statistics import Period
 
 
 class ISearchQueries(Protocol):
+    async def directory(
+        self,
+        *,
+        sources: frozenset[Source],
+    ) -> tuple[DirectoryEntry, ...]: ...
+
     def catalog(
         self,
         *,

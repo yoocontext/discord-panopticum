@@ -6,7 +6,10 @@ from modules.discord.application.contracts.history import (
     Cursor,
     Gap,
 )
-from modules.discord.application.contracts.sources import Source
+from modules.discord.application.contracts.sources import (
+    DirectoryEntry,
+    Source,
+)
 from modules.discord.application.interfaces.history import (
     Connection,
     IHistory,
@@ -14,6 +17,7 @@ from modules.discord.application.interfaces.history import (
 from modules.discord.application.interfaces.queries.history import (
     IHistoryQueries,
 )
+from modules.discord.application.interfaces.queries.search import ISearchQueries
 from modules.discord.application.services.schedule import Schedule
 from modules.discord.application.use_cases.readable_sources import (
     ReadableSourcesCm,
@@ -24,13 +28,22 @@ from seedwork.application.result import BaseRs
 from seedwork.application.use_case import BaseUc
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
+@dataclass(
+    frozen=True,
+    slots=True,
+    kw_only=True,
+)
 class DiagnosticsCm(BaseCm):
-    pass
+    sources: frozenset[Source] | None = None
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
+@dataclass(
+    frozen=True,
+    slots=True,
+    kw_only=True,
+)
 class DiagnosticsRs(BaseRs):
+    directory: tuple[DirectoryEntry, ...]
     connection: Connection
     channels: tuple[Cursor, ...]
     gaps: tuple[Gap, ...]
@@ -39,6 +52,7 @@ class DiagnosticsRs(BaseRs):
 
 @dataclass(kw_only=True)
 class DiagnosticsUc(BaseUc[DiagnosticsCm, DiagnosticsRs]):
+    _search: ISearchQueries
     _session: AsyncSession
     _queries: IHistoryQueries
     _history: IHistory
@@ -50,9 +64,13 @@ class DiagnosticsUc(BaseUc[DiagnosticsCm, DiagnosticsRs]):
         *,
         command: DiagnosticsCm,
     ) -> DiagnosticsRs:
-        access = await self._readable.act(command=ReadableSourcesCm())
+        access = await self._readable.act(
+            command=ReadableSourcesCm(sources=command.sources)
+        )
 
         async with self._session.begin():
+            directory = await self._search.directory(sources=access.sources)
+
             channels = tuple(
                 c
                 for c in await self._queries.cursors()
@@ -64,6 +82,7 @@ class DiagnosticsUc(BaseUc[DiagnosticsCm, DiagnosticsRs]):
             )
 
         return DiagnosticsRs(
+            directory=tuple(e for e in directory if e.source in access.sources),
             connection=self._history.status(),
             channels=channels,
             gaps=gaps,
